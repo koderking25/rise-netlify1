@@ -407,12 +407,30 @@ const STORAGE_KEY = "numbercode-translator";
 const DEFAULTS = { sep: " ", wordSep: "/", caseMode: "sentence", shift: 0, pad: false, reverse: false };
 
 let mode = "encode";
-let settings = { ...DEFAULTS };
+let settings = assign({}, DEFAULTS);
 let lastPlain = "";
 
 const $ = id => document.getElementById(id);
 
 /* ---------- Core cipher ---------- */
+
+function assign() { return Object.assign.apply(Object, arguments); }
+
+// Older browsers (e.g. Safari before 13) have no String.prototype.matchAll
+function allMatches(re, str) {
+    const found = [];
+    let m;
+    re.lastIndex = 0;
+    while ((m = re.exec(str)) !== null) {
+        found.push(m);
+        if (m[0] === "") re.lastIndex++;
+    }
+    return found;
+}
+
+function stripAccents(s) {
+    return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+}
 
 const mod26 = n => ((n % 26) + 26) % 26;
 
@@ -434,7 +452,7 @@ function numberToLetter(n) {
 const escapePunct = s => s.replace(/[\\/|#]/g, "\\$&");
 
 function encodeLine(line) {
-    const plain = line.normalize("NFD").replace(/[̀-ͯ]/g, "");
+    const plain = stripAccents(line);
     const words = plain.trim().split(/\s+/).filter(Boolean);
 
     return words.map(word => {
@@ -445,7 +463,8 @@ function encodeLine(line) {
             letters = [];
         };
 
-        for (const [token] of word.matchAll(/[A-Za-z]|\d+|[^A-Za-z\d]+/g)) {
+        for (const match of allMatches(/[A-Za-z]|\d+|[^A-Za-z\d]+/g, word)) {
+            const token = match[0];
             if (/^[A-Za-z]$/.test(token)) {
                 letters.push(letterToNumber(token.toUpperCase()));
             } else {
@@ -483,7 +502,7 @@ function decodeLine(line) {
         if (pendingSpace) { add(" "); pendingSpace = false; }
 
         // Tokens: \x escape, #digits literal, digits, separator/punctuation runs
-        const tokens = [...chunk.matchAll(/\\(.)|#(\d+)|(\d+)|([^\d\\#]+|#)/g)];
+        const tokens = allMatches(/\\(.)|#(\d+)|(\d+)|([^\d\\#]+|#)/g, chunk);
         tokens.forEach((m, idx) => {
             const [, escaped, literal, digits, other] = m;
             if (escaped !== undefined) return add(escaped);
@@ -522,7 +541,7 @@ function applyCase(segments) {
         if (settings.caseMode === "sentence") {
             text = text.replace(/(^|[^A-Za-z'])i(?=$|[^A-Za-z])/g, "$1I");
         }
-        return { ...seg, text };
+        return assign({}, seg, { text: text });
     });
 }
 
@@ -531,7 +550,7 @@ function decode(text) {
     const segments = [];
     lines.forEach((line, i) => {
         if (i > 0) segments.push({ text: "\n" });
-        segments.push(...line);
+        line.forEach(seg => segments.push(seg));
     });
     return applyCase(segments);
 }
@@ -541,7 +560,7 @@ function decode(text) {
 function render() {
     const input = $("input").value;
     const out = $("output");
-    out.replaceChildren();
+    out.textContent = "";
 
     let segments;
     if (mode === "encode") {
@@ -575,7 +594,7 @@ function render() {
     const bad = segments.filter(s => s.bad);
     $("problems").textContent = bad.length
         ? `${bad.length} number${bad.length > 1 ? "s" : ""} couldn't be decoded (${
-            [...new Set(bad.map(s => s.text))].slice(0, 5).join(", ")
+            bad.map(s => s.text).filter((t, i, all) => all.indexOf(t) === i).slice(0, 5).join(", ")
           }). Only 1–26 are letters. Hover the red ? for details.`
         : "";
 
@@ -636,7 +655,7 @@ function swap() {
 
 function renderGrid() {
     const grid = $("grid");
-    grid.replaceChildren();
+    grid.textContent = "";
     for (const letter of ALPHABET) {
         const num = letterToNumber(letter);
         const btn = document.createElement("button");
@@ -645,16 +664,22 @@ function renderGrid() {
         btn.querySelector("b").textContent = letter;
         btn.querySelector("small").textContent = num;
         btn.setAttribute("aria-label", `${letter} is ${num}`);
-        btn.addEventListener("click", () => insertAtCursor(mode === "encode" ? letter : num + " "));
+        btn.addEventListener("click", () => {
+            if (mode === "encode") return insertAtCursor(letter);
+            const box = $("input");
+            const before = box.value.slice(0, typeof box.selectionStart === "number" ? box.selectionStart : box.value.length);
+            insertAtCursor((/\d$/.test(before) ? " " : "") + num + " ");
+        });
         grid.append(btn);
     }
 }
 
 function insertAtCursor(text) {
     const box = $("input");
-    const start = box.selectionStart ?? box.value.length;
-    const end = box.selectionEnd ?? box.value.length;
-    box.setRangeText(text, start, end, "end");
+    const start = typeof box.selectionStart === "number" ? box.selectionStart : box.value.length;
+    const end = typeof box.selectionEnd === "number" ? box.selectionEnd : box.value.length;
+    box.value = box.value.slice(0, start) + text + box.value.slice(end);
+    box.selectionStart = box.selectionEnd = start + text.length;
     box.focus();
     render();
 }
@@ -699,7 +724,7 @@ async function copyText(text) {
     try {
         await navigator.clipboard.writeText(text);
         return true;
-    } catch {
+    } catch (e) {
         const tmp = document.createElement("textarea");
         tmp.value = text;
         tmp.setAttribute("readonly", "");
@@ -708,7 +733,7 @@ async function copyText(text) {
         document.body.append(tmp);
         tmp.select();
         let ok = false;
-        try { ok = document.execCommand("copy"); } catch {}
+        try { ok = document.execCommand("copy"); } catch (e) {}
         tmp.remove();
         return ok;
     }
@@ -740,15 +765,14 @@ function readHash() {
     if (!location.hash.slice(1)) return false;
     const p = new URLSearchParams(location.hash.slice(1));
     if (!p.has("t")) return false;
-    settings = {
-        ...DEFAULTS,
+    settings = assign({}, DEFAULTS, {
         shift: mod26(parseInt(p.get("k"), 10) || 0),
         reverse: p.get("r") === "1",
         pad: p.get("p") === "1",
         sep: [" ", "-", ",", "."].includes(p.get("s")) ? p.get("s") : " ",
         wordSep: p.get("w") === "|" ? "|" : "/",
         caseMode: settings.caseMode,
-    };
+    });
     mode = p.get("m") === "d" ? "decode" : "encode";
     $("input").value = p.get("t");
     history.replaceState(null, "", location.pathname + location.search);
@@ -810,22 +834,33 @@ function hideToast() { $("toast").classList.remove("show"); }
 function save() {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode, settings, input: $("input").value }));
-    } catch {}
+    } catch (e) {}
 }
 
 function load() {
     try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
         if (!saved) return;
-        settings = { ...DEFAULTS, ...saved.settings };
+        settings = assign({}, DEFAULTS, saved.settings);
         mode = saved.mode === "decode" ? "decode" : "encode";
         $("input").value = saved.input || "";
-    } catch {}
+    } catch (e) {}
 }
 
 /* ---------- Wire up ---------- */
 
-$("input").addEventListener("input", render);
+function safeRender() {
+    try {
+        render();
+    } catch (err) {
+        const out = $("output");
+        out.classList.remove("empty");
+        out.textContent = "Something went wrong translating this. Try refreshing the page. (" + err.message + ")";
+    }
+}
+$("input").addEventListener("input", safeRender);
+$("input").addEventListener("keyup", safeRender);
+$("input").addEventListener("change", safeRender);
 $("encodeTab").addEventListener("click", () => setMode("encode", { focus: true }));
 $("decodeTab").addEventListener("click", () => setMode("decode", { focus: true }));
 $("swapBtn").addEventListener("click", swap);
@@ -834,7 +869,7 @@ $("copyBtn").addEventListener("click", copyTranslation);
 $("shareBtn").addEventListener("click", shareLink);
 $("speakBtn").addEventListener("click", speak);
 $("clearBtn").addEventListener("click", clearText);
-$("resetBtn").addEventListener("click", () => { settings = { ...DEFAULTS }; writeOptions(); readOptions(); });
+$("resetBtn").addEventListener("click", () => { settings = assign({}, DEFAULTS); writeOptions(); readOptions(); });
 ["optSep", "optWordSep", "optCase", "optShift", "optPad", "optReverse"]
     .forEach(id => $(id).addEventListener(id === "optShift" ? "input" : "change", readOptions));
 
@@ -859,8 +894,16 @@ document.addEventListener("keydown", e => {
 
 load();
 if (readHash()) $("optionsBox").open = settings.shift !== 0 || settings.reverse;
-writeOptions();
-setMode(mode);
+try {
+    writeOptions();
+    setMode(mode);
+} catch (err) {
+    // A bad saved state must never stop the translator working
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    settings = assign({}, DEFAULTS);
+    mode = "encode";
+    safeRender();
+}
 </script>
 
 </body>
