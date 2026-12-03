@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark light">
-<title>NumberCode Translator</title>
+<title>Code Translator</title>
 
 <style>
 :root {
@@ -87,6 +87,47 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
+.ciphers { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.ciphers button {
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    border-radius: 999px;
+    padding: 9px 16px;
+}
+.ciphers button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+.player {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin-top: 15px;
+    padding: 14px 15px;
+    background: var(--field);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+.player[hidden] { display: none; }
+.lamp {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--soft);
+    border: 2px solid var(--border-strong);
+    transition: background .03s, box-shadow .03s;
+}
+.lamp.on { background: #ffcc33; border-color: #ffcc33; box-shadow: 0 0 18px 4px rgba(255, 204, 51, .55); }
+.now { flex: none; width: 26px; font-size: 22px; font-weight: 700; text-align: center; }
+.player .play { background: var(--accent); color: var(--accent-text); min-width: 140px; }
+.player .play:hover { opacity: .9; }
+.sliders { flex: 1 1 220px; display: grid; gap: 8px; }
+.slider { display: grid; grid-template-columns: 52px 1fr 64px; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.slider input { width: 100%; accent-color: var(--accent); }
+.slider output { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.player-note { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--muted); }
+.player-note:empty { display: none; }
+
 .tabs-row { display: flex; gap: 8px; margin-bottom: 20px; }
 .tabs {
     flex: 1;
@@ -162,6 +203,11 @@ textarea:focus { border-color: var(--focus); }
     overflow-wrap: anywhere;
 }
 .output-text.empty { color: var(--muted); font-size: 16px; }
+.output-text.morse, textarea.morse {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
 .output-text .bad {
     color: var(--bad);
     background: var(--bad-bg);
@@ -227,7 +273,9 @@ summary .tag { color: var(--muted); font-weight: 400; font-size: 13px; margin-le
 }
 .grid button:hover { background: var(--soft); }
 .grid b { font-size: 16px; }
-.grid small { color: var(--muted); font-size: 12px; font-weight: 500; }
+.grid small { color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: .04em; }
+.grid.morse { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+.grid.morse small { font-size: 15px; font-weight: 700; color: var(--text); }
 .grid-note { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
 
 .footer { margin-top: 20px; font-size: 12px; color: var(--muted); line-height: 1.7; }
@@ -288,8 +336,13 @@ summary .tag { color: var(--muted); font-weight: 400; font-size: 13px; margin-le
 
 <main class="container">
 
-<h1>NumberCode Translator</h1>
-<p class="subtitle">Translate English into NumberCode and back as you type.</p>
+<h1>Code Translator</h1>
+<p class="subtitle" id="subtitle">Translate English into NumberCode and back as you type.</p>
+
+<div class="ciphers" role="tablist" aria-label="Which code">
+    <button type="button" role="tab" id="numberTab" aria-selected="true">NumberCode</button>
+    <button type="button" role="tab" id="morseTab" aria-selected="false">Morse code</button>
+</div>
 
 <div class="tabs-row">
     <div class="tabs" role="tablist" aria-label="Translation direction">
@@ -316,6 +369,17 @@ summary .tag { color: var(--muted); font-weight: 400; font-size: 13px; margin-le
         <div class="output-label" id="outputLabel">TRANSLATION</div>
         <div class="output-text empty" id="output" aria-live="polite">Your translation will appear here...</div>
         <div class="problems" id="problems"></div>
+    </div>
+
+    <div class="player" id="player" hidden>
+        <div class="lamp" id="lamp" aria-hidden="true"></div>
+        <div class="now" id="nowChar" aria-hidden="true"></div>
+        <button type="button" class="play" id="playBtn" title="Alt + P">▶ Play Morse</button>
+        <div class="sliders">
+            <label class="slider">Speed <input type="range" id="wpm" min="5" max="30" step="1" value="15"><output id="wpmVal">15 WPM</output></label>
+            <label class="slider">Tone <input type="range" id="pitch" min="300" max="1000" step="10" value="600"><output id="pitchVal">600 Hz</output></label>
+        </div>
+        <p class="player-note" id="playerNote"></p>
     </div>
 
     <div class="actions">
@@ -376,19 +440,24 @@ summary .tag { color: var(--muted); font-weight: 400; font-size: 13px; margin-le
 </details>
 
 <details id="chartBox">
-    <summary>Letter chart</summary>
+    <summary id="chartTitle">Letter chart</summary>
     <div class="details-body">
-        <p class="grid-note">Tap a letter to add it to your message.</p>
+        <p class="grid-note" id="gridNote">Tap a letter to add it to your message.</p>
         <div class="grid" id="grid"></div>
     </div>
 </details>
 
 <div class="footer">
-    NumberCode uses A1Z26: A = 1, B = 2, C = 3 … Z = 26. Words are separated with
+    <span id="footerNumber">NumberCode uses A1Z26: A = 1, B = 2, C = 3 … Z = 26. Words are separated with
     <code>/</code>. Accents are dropped (é → E), and real numbers in your message are kept
     with a <code>#</code> so they don't turn into letters (<code>#42</code> → 42).
-    Decoding is forgiving: spaces, dashes, commas and dots between numbers all work.<br>
-    Shortcuts: <kbd>Ctrl/⌘ + Enter</kbd> copy · <kbd>Alt + S</kbd> swap.
+    Decoding is forgiving: spaces, dashes, commas and dots between numbers all work.</span>
+    <span id="footerMorse" hidden>Morse code uses dots (<code>.</code>) and dashes (<code>-</code>): A is
+    <code>.-</code>, B is <code>-...</code>. Letters are separated by a space and words by <code>/</code>.
+    Letters, numbers and common punctuation are supported, and decoding also accepts <code>•</code>,
+    <code>_</code> and <code>—</code>. Press Play to hear it at standard timing: a dash is three dots long.
+    On iPhone, turn off silent mode to hear the sound.</span><br>
+    Shortcuts: <kbd>Ctrl/⌘ + Enter</kbd> copy · <kbd>Alt + S</kbd> swap · <kbd>Alt + P</kbd> play Morse.
 </div>
 
 </main>
@@ -407,7 +476,10 @@ const STORAGE_KEY = "numbercode-translator";
 const DEFAULTS = { sep: " ", wordSep: "/", caseMode: "sentence", shift: 0, pad: false, reverse: false };
 
 let mode = "encode";
+let cipher = "number";
 let settings = assign({}, DEFAULTS);
+let morseSettings = { wpm: 15, pitch: 600 };
+let hintAction = null;
 let lastPlain = "";
 
 const $ = id => document.getElementById(id);
@@ -555,6 +627,175 @@ function decode(text) {
     return applyCase(segments);
 }
 
+/* ---------- Morse code ---------- */
+
+const MORSE = {
+    A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..",
+    J: ".---", K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.", Q: "--.-", R: ".-.",
+    S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-", Y: "-.--", Z: "--..",
+    0: "-----", 1: ".----", 2: "..---", 3: "...--", 4: "....-", 5: ".....", 6: "-....",
+    7: "--...", 8: "---..", 9: "----.",
+    ".": ".-.-.-", ",": "--..--", "?": "..--..", "'": ".----.", "!": "-.-.--", "/": "-..-.",
+    "(": "-.--.", ")": "-.--.-", "&": ".-...", ":": "---...", ";": "-.-.-.", "=": "-...-",
+    "+": ".-.-.", "-": "-....-", "_": "..--.-", "\"": ".-..-.", "$": "...-..-", "@": ".--.-.",
+};
+const FROM_MORSE = {};
+Object.keys(MORSE).forEach(k => { FROM_MORSE[MORSE[k]] = k; });
+
+const SMART = { "\u2018": "'", "\u2019": "'", "\u201C": "\"", "\u201D": "\"", "\u2013": "-", "\u2014": "-" };
+
+// Join tokens into segments, keeping bad tokens separate so they can be highlighted
+function joinSegments(lines) {
+    const segments = [];
+    const add = seg => {
+        const last = segments[segments.length - 1];
+        if (!seg.bad && last && !last.bad) last.text += seg.text;
+        else segments.push(seg.bad ? seg : { text: seg.text });
+    };
+    lines.forEach((line, i) => {
+        if (i > 0) add({ text: "\n" });
+        line.forEach(add);
+    });
+    return segments;
+}
+
+function morseEncode(text) {
+    return joinSegments(text.split("\n").map(line => {
+        const out = [];
+        stripAccents(line).trim().split(/\s+/).filter(Boolean).forEach((word, w) => {
+            if (w > 0) out.push({ text: " / " });
+            Array.from(word).forEach((ch, c) => {
+                if (c > 0) out.push({ text: " " });
+                const code = MORSE[(SMART[ch] || ch).toUpperCase()];
+                out.push(code ? { text: code } : { text: ch, bad: `"${ch}" has no Morse code` });
+            });
+        });
+        return out;
+    }));
+}
+
+function normalizeMorse(text) {
+    return text
+        .replace(/[\u2022\u00B7\u2219\u22C5]/g, ".")
+        .replace(/[\u2212\u2013\u2014_]/g, "-")
+        .replace(/[ \t]{3,}/g, " / ");
+}
+
+function morseDecode(text) {
+    return applyCase(joinSegments(normalizeMorse(text).split("\n").map(line => {
+        const out = [];
+        let pendingSpace = false;
+        line.trim().split(/\s+/).filter(Boolean).forEach(chunk => {
+            if (/^[\/|]+$/.test(chunk)) { pendingSpace = out.length > 0; return; }
+            if (pendingSpace) { out.push({ text: " " }); pendingSpace = false; }
+            if (/^[.-]+$/.test(chunk)) {
+                const letter = FROM_MORSE[chunk];
+                out.push(letter ? { text: letter } : { text: chunk, bad: `${chunk} isn't a Morse code letter` });
+            } else {
+                out.push({ text: chunk });
+            }
+        });
+        return out;
+    })));
+}
+
+/* ---------- Morse sound ---------- */
+
+let player = null;
+
+function morseToPlay() {
+    return mode === "encode" ? lastPlain : $("input").value;
+}
+
+function buildTimeline(code) {
+    const unit = 1.2 / morseSettings.wpm;
+    const tones = [];
+    const letters = [];
+    let t = 0;
+    normalizeMorse(code).split(/\n|\s*[\/|]+\s*/).forEach(word => {
+        const codes = word.trim().split(/\s+/).filter(c => /^[.-]+$/.test(c));
+        if (!codes.length) return;
+        if (tones.length) t += 4 * unit; // a word gap is 7 units, 3 already added
+        codes.forEach(c => {
+            const start = t;
+            Array.from(c).forEach((sym, i) => {
+                if (i > 0) t += unit;
+                const dur = sym === "." ? unit : 3 * unit;
+                tones.push({ start: t, end: t + dur });
+                t += dur;
+            });
+            letters.push({ start, end: t, label: FROM_MORSE[c] || "?" });
+            t += 3 * unit;
+        });
+    });
+    return { tones, letters, length: t };
+}
+
+function stopMorse() {
+    if (!player) return;
+    const p = player;
+    player = null;
+    cancelAnimationFrame(p.raf);
+    try { p.osc.stop(); } catch (e) {}
+    try { p.ctx.close(); } catch (e) {}
+    $("lamp").classList.remove("on");
+    $("nowChar").textContent = "";
+    updatePlayer();
+}
+
+function playMorse() {
+    if (player) return stopMorse();
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return toast("This browser can't play sound");
+    const timeline = buildTimeline(morseToPlay());
+    if (!timeline.tones.length) return;
+
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = morseSettings.pitch;
+    gain.gain.value = 0;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    const t0 = ctx.currentTime + 0.1;
+    const ramp = 0.005; // soft edges stop the speaker clicking
+    timeline.tones.forEach(({ start, end }) => {
+        gain.gain.setValueAtTime(0, t0 + start);
+        gain.gain.linearRampToValueAtTime(0.5, t0 + start + ramp);
+        gain.gain.setValueAtTime(0.5, t0 + end - ramp);
+        gain.gain.linearRampToValueAtTime(0, t0 + end);
+    });
+    osc.start(t0);
+    osc.stop(t0 + timeline.length + 0.1);
+    if (ctx.state === "suspended") ctx.resume();
+
+    player = { ctx, osc, raf: 0 };
+    const tick = () => {
+        if (!player || player.ctx !== ctx) return;
+        const t = ctx.currentTime - t0;
+        if (t > timeline.length) return stopMorse();
+        const on = timeline.tones.some(x => t >= x.start && t < x.end);
+        const letter = timeline.letters.find(x => t >= x.start && t < x.end + 0.0001);
+        $("lamp").classList.toggle("on", on);
+        $("nowChar").textContent = letter ? letter.label : "";
+        player.raf = requestAnimationFrame(tick);
+    };
+    player.raf = requestAnimationFrame(tick);
+    updatePlayer();
+}
+
+function updatePlayer() {
+    $("player").hidden = cipher !== "morse";
+    const hasCode = /[.\-\u2022\u00B7_\u2013\u2014]/.test(morseToPlay()) && buildTimeline(morseToPlay()).tones.length > 0;
+    $("playBtn").disabled = !hasCode && !player;
+    $("playBtn").textContent = player ? "■ Stop" : "▶ Play Morse";
+    $("wpmVal").textContent = morseSettings.wpm + " WPM";
+    $("pitchVal").textContent = morseSettings.pitch + " Hz";
+    $("playerNote").textContent = hasCode || player ? "" : "Type a message to hear it in Morse code.";
+}
+
 /* ---------- UI ---------- */
 
 function render() {
@@ -563,7 +804,9 @@ function render() {
     out.textContent = "";
 
     let segments;
-    if (mode === "encode") {
+    if (cipher === "morse") {
+        segments = mode === "encode" ? morseEncode(input) : morseDecode(input);
+    } else if (mode === "encode") {
         const encoded = encode(input);
         segments = encoded.trim() ? [{ text: encoded }] : [];
     } else {
@@ -592,15 +835,22 @@ function render() {
     }
 
     const bad = segments.filter(s => s.bad);
-    $("problems").textContent = bad.length
-        ? `${bad.length} number${bad.length > 1 ? "s" : ""} couldn't be decoded (${
-            bad.map(s => s.text).filter((t, i, all) => all.indexOf(t) === i).slice(0, 5).join(", ")
-          }). Only 1–26 are letters. Hover the red ? for details.`
-        : "";
+    const list = bad.map(s => s.text).filter((t, i, all) => all.indexOf(t) === i).slice(0, 5).join(", ");
+    const many = bad.length > 1;
+    let problem = "";
+    if (bad.length && cipher === "number") {
+        problem = `${bad.length} number${many ? "s" : ""} couldn't be decoded (${list}). Only 1–26 are letters.`;
+    } else if (bad.length && mode === "decode") {
+        problem = `${bad.length} code${many ? "s aren't" : " isn't a"} Morse letter${many ? "s" : ""} (${list}).`;
+    } else if (bad.length) {
+        problem = `${bad.length} character${many ? "s have" : " has"} no Morse code (${list}).`;
+    }
+    $("problems").textContent = problem ? problem + " Hover the red ? for details." : "";
 
     ["copyBtn", "shareBtn", "clearBtn", "swapBtn"].forEach(id => $(id).disabled = !input.trim());
     $("copyBtn").disabled = !hasOutput;
     updateSpeak();
+    updatePlayer();
     updateCount(input);
     updateHint(input);
     save();
@@ -612,6 +862,9 @@ function updateCount(input) {
         const letters = (input.match(/[A-Za-z]/g) || []).length;
         const words = input.trim().split(/\s+/).length;
         $("inputCount").textContent = `${letters} letter${letters === 1 ? "" : "s"} · ${words} word${words === 1 ? "" : "s"}`;
+    } else if (cipher === "morse") {
+        const codes = normalizeMorse(input).split(/\s+/).filter(c => /^[.-]+$/.test(c)).length;
+        $("inputCount").textContent = `${codes} code${codes === 1 ? "" : "s"}`;
     } else {
         const nums = (input.match(/(^|[^#\d])\d+/g) || []).length;
         $("inputCount").textContent = `${nums} number${nums === 1 ? "" : "s"}`;
@@ -621,10 +874,21 @@ function updateCount(input) {
 function updateHint(input) {
     const text = input.trim();
     let message = "";
-    if (mode === "encode" && /\d/.test(text) && !/[A-Za-z]/.test(text)) {
-        message = "This looks like NumberCode. Decode it instead?";
-    } else if (mode === "decode" && /[A-Za-z]{2,}/.test(text)) {
+    hintAction = null;
+    const looksMorse = /[.\-\u2022\u00B7_\u2013\u2014]/.test(text) && /^[.\-\u2022\u00B7\u2219\u22C5\u2212\u2013\u2014_\/|\s]+$/.test(text);
+    const looksNumber = !/[A-Za-z]/.test(text) && (cipher === "number" ? /\d/.test(text) : /\d+\s*[\s\/|,-]\s*\d+/.test(text));
+    const looksEnglish = /[A-Za-z]{2,}/.test(text);
+    const go = (c, m) => () => { setCipher(c); setMode(m, { focus: true }); };
+
+    if (looksMorse && !(cipher === "morse" && mode === "decode")) {
+        message = "This looks like Morse code. Decode it as Morse?";
+        hintAction = go("morse", "decode");
+    } else if (looksNumber && !(cipher === "number" && mode === "decode") && !looksMorse) {
+        message = "This looks like NumberCode. Decode it as NumberCode?";
+        hintAction = go("number", "decode");
+    } else if (mode === "decode" && looksEnglish) {
         message = "This looks like English. Encode it instead?";
+        hintAction = go(cipher, "encode");
     }
     $("hintText").textContent = message;
     $("hint").classList.toggle("show", !!message);
@@ -637,12 +901,33 @@ function setMode(newMode, { focus = false } = {}) {
     $("decodeTab").setAttribute("aria-selected", !enc);
     $("encodeTab").tabIndex = enc ? 0 : -1;
     $("decodeTab").tabIndex = enc ? -1 : 0;
-    $("inputLabel").textContent = enc ? "Enter English" : "Enter NumberCode";
-    $("outputLabel").textContent = enc ? "NUMBERCODE" : "ENGLISH";
-    $("input").placeholder = enc ? "Type your message here..." : "Example: 8 5 12 12 15 / 23 15 18 12 4";
+    const name = cipher === "morse" ? "Morse code" : "NumberCode";
+    stopMorse();
+    $("output").classList.toggle("morse", cipher === "morse" && enc);
+    $("input").classList.toggle("morse", cipher === "morse" && !enc);
+    $("inputLabel").textContent = enc ? "Enter English" : "Enter " + name;
+    $("outputLabel").textContent = enc ? name.toUpperCase() : "ENGLISH";
+    $("input").placeholder = enc ? "Type your message here..."
+        : cipher === "morse" ? "Example: .... . .-.. .-.. --- / .-- --- .-. .-.. -.."
+        : "Example: 8 5 12 12 15 / 23 15 18 12 4";
     renderGrid();
     render();
     if (focus) $("input").focus();
+}
+
+function setCipher(newCipher, { focus = false } = {}) {
+    cipher = newCipher === "morse" ? "morse" : "number";
+    const morse = cipher === "morse";
+    $("numberTab").setAttribute("aria-selected", !morse);
+    $("morseTab").setAttribute("aria-selected", morse);
+    $("numberTab").tabIndex = morse ? -1 : 0;
+    $("morseTab").tabIndex = morse ? 0 : -1;
+    $("subtitle").textContent = `Translate English into ${morse ? "Morse code" : "NumberCode"} and back as you type.`;
+    $("optionsBox").hidden = morse;
+    $("footerNumber").hidden = morse;
+    $("footerMorse").hidden = !morse;
+    $("chartTitle").textContent = morse ? "Morse chart" : "Letter chart";
+    setMode(mode, { focus });
 }
 
 function swap() {
@@ -656,19 +941,28 @@ function swap() {
 function renderGrid() {
     const grid = $("grid");
     grid.textContent = "";
-    for (const letter of ALPHABET) {
-        const num = letterToNumber(letter);
+    const morse = cipher === "morse";
+    grid.classList.toggle("morse", morse);
+    $("gridNote").textContent = mode === "encode"
+        ? "Tap a letter to add it to your message."
+        : `Tap a letter to add its ${morse ? "Morse code" : "number"} to your message.`;
+    const keys = morse ? Object.keys(MORSE).filter(k => /[A-Z0-9]/.test(k)).sort((a, b) =>
+        (/\d/.test(a) - /\d/.test(b)) || a.localeCompare(b)) : ALPHABET.split("");
+    for (const letter of keys) {
+        const num = morse ? MORSE[letter] : letterToNumber(letter);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.innerHTML = `<b></b><small></small>`;
         btn.querySelector("b").textContent = letter;
         btn.querySelector("small").textContent = num;
-        btn.setAttribute("aria-label", `${letter} is ${num}`);
+        btn.setAttribute("aria-label", morse
+            ? `${letter} is ${num.replace(/\./g, "dot ").replace(/-/g, "dash ").trim()}`
+            : `${letter} is ${num}`);
         btn.addEventListener("click", () => {
             if (mode === "encode") return insertAtCursor(letter);
             const box = $("input");
             const before = box.value.slice(0, typeof box.selectionStart === "number" ? box.selectionStart : box.value.length);
-            insertAtCursor((/\d$/.test(before) ? " " : "") + num + " ");
+            insertAtCursor((/[\d.-]$/.test(before) ? " " : "") + num + " ");
         });
         grid.append(btn);
     }
@@ -747,6 +1041,7 @@ async function copyTranslation() {
 function shareUrl() {
     const params = new URLSearchParams();
     params.set("m", mode === "encode" ? "e" : "d");
+    if (cipher === "morse") params.set("c", "m");
     params.set("t", $("input").value);
     if (settings.shift) params.set("k", settings.shift);
     if (settings.reverse) params.set("r", "1");
@@ -774,6 +1069,7 @@ function readHash() {
         caseMode: settings.caseMode,
     });
     mode = p.get("m") === "d" ? "decode" : "encode";
+    cipher = p.get("c") === "m" ? "morse" : "number";
     $("input").value = p.get("t");
     history.replaceState(null, "", location.pathname + location.search);
     return true;
@@ -833,7 +1129,7 @@ function hideToast() { $("toast").classList.remove("show"); }
 
 function save() {
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode, settings, input: $("input").value }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode, cipher, settings, morse: morseSettings, input: $("input").value }));
     } catch (e) {}
 }
 
@@ -843,6 +1139,13 @@ function load() {
         if (!saved) return;
         settings = assign({}, DEFAULTS, saved.settings);
         mode = saved.mode === "decode" ? "decode" : "encode";
+        cipher = saved.cipher === "morse" ? "morse" : "number";
+        if (saved.morse) {
+            morseSettings = {
+                wpm: Math.min(30, Math.max(5, Number(saved.morse.wpm) || 15)),
+                pitch: Math.min(1000, Math.max(300, Number(saved.morse.pitch) || 600)),
+            };
+        }
         $("input").value = saved.input || "";
     } catch (e) {}
 }
@@ -864,7 +1167,29 @@ $("input").addEventListener("change", safeRender);
 $("encodeTab").addEventListener("click", () => setMode("encode", { focus: true }));
 $("decodeTab").addEventListener("click", () => setMode("decode", { focus: true }));
 $("swapBtn").addEventListener("click", swap);
-$("hintBtn").addEventListener("click", () => setMode(mode === "encode" ? "decode" : "encode", { focus: true }));
+$("hintBtn").addEventListener("click", () => { if (hintAction) hintAction(); });
+$("numberTab").addEventListener("click", () => setCipher("number", { focus: true }));
+$("morseTab").addEventListener("click", () => setCipher("morse", { focus: true }));
+$("playBtn").addEventListener("click", playMorse);
+$("wpm").addEventListener("input", () => {
+    morseSettings.wpm = Number($("wpm").value);
+    if (player) stopMorse();
+    updatePlayer();
+    save();
+});
+$("pitch").addEventListener("input", () => {
+    morseSettings.pitch = Number($("pitch").value);
+    if (player) player.osc.frequency.value = morseSettings.pitch;
+    updatePlayer();
+    save();
+});
+document.querySelector(".ciphers").addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        setCipher(cipher === "morse" ? "number" : "morse");
+        $(cipher === "morse" ? "morseTab" : "numberTab").focus();
+    }
+});
 $("copyBtn").addEventListener("click", copyTranslation);
 $("shareBtn").addEventListener("click", shareLink);
 $("speakBtn").addEventListener("click", speak);
@@ -889,6 +1214,9 @@ document.addEventListener("keydown", e => {
     } else if (e.altKey && (e.code === "KeyS")) {
         e.preventDefault();
         swap();
+    } else if (e.altKey && e.code === "KeyP" && cipher === "morse") {
+        e.preventDefault();
+        playMorse();
     }
 });
 
@@ -901,12 +1229,15 @@ load();
 if (readHash()) $("optionsBox").open = settings.shift !== 0 || settings.reverse;
 try {
     writeOptions();
-    setMode(mode);
+    $("wpm").value = morseSettings.wpm;
+    $("pitch").value = morseSettings.pitch;
+    setCipher(cipher);
 } catch (err) {
     // A bad saved state must never stop the translator working
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     settings = assign({}, DEFAULTS);
     mode = "encode";
+    cipher = "number";
     safeRender();
 }
 </script>
