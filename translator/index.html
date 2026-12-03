@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>NumberCode Translator</title>
+
+<style>
+:root {
+    --bg: #101114;
+    --panel: #1b1d22;
+    --field: #111216;
+    --border: #34363d;
+    --border-strong: #41434b;
+    --text: #ffffff;
+    --muted: #a4a6ae;
+    --soft: #30323a;
+    --soft-hover: #3b3d46;
+    --accent: #ffffff;
+    --accent-text: #111111;
+    --bad: #ff7b72;
+    --bad-bg: rgba(255, 123, 114, 0.14);
+    --hint-bg: #23262e;
+    --focus: #8ab4ff;
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        --bg: #f3f4f6;
+        --panel: #ffffff;
+        --field: #f8f9fb;
+        --border: #dcdee3;
+        --border-strong: #c7cad1;
+        --text: #15171c;
+        --muted: #5c606b;
+        --soft: #e8eaee;
+        --soft-hover: #dcdfe5;
+        --accent: #15171c;
+        --accent-text: #ffffff;
+        --bad: #c4291c;
+        --bad-bg: rgba(196, 41, 28, 0.1);
+        --hint-bg: #eef1f6;
+        --focus: #2f6fe0;
+    }
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 30px 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.container {
+    max-width: 680px;
+    margin: auto;
+    padding: 25px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+
+h1 { margin: 0 0 6px; font-size: 27px; }
+
+.subtitle { color: var(--muted); margin: 0 0 22px; }
+
+button, select, input, textarea { font: inherit; color: inherit; }
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 9px;
+    padding: 11px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    background: var(--soft);
+    color: var(--text);
+    transition: background .15s, transform .05s;
+}
+button:hover { background: var(--soft-hover); }
+button:active { transform: scale(.98); }
+button:disabled { opacity: .45; cursor: default; transform: none; }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.tabs-row { display: flex; gap: 8px; margin-bottom: 20px; }
+.tabs {
+    flex: 1;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--field);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+.tabs button { flex: 1; background: transparent; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); }
+.swap { font-size: 18px; padding: 0 16px; }
+
+.field-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 9px;
+}
+label, .label { font-weight: 600; }
+.count { color: var(--muted); font-size: 13px; }
+
+textarea {
+    width: 100%;
+    min-height: 125px;
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--field);
+    font-size: 16px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+}
+textarea:focus { border-color: var(--focus); }
+
+.hint {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    background: var(--hint-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+.hint.show { display: flex; }
+.hint button { padding: 7px 12px; font-size: 13px; }
+
+.output {
+    position: relative;
+    margin-top: 20px;
+    padding: 17px;
+    min-height: 125px;
+    background: var(--field);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+.output-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    margin-bottom: 10px;
+}
+.output-text {
+    font-size: 19px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.output-text.empty { color: var(--muted); font-size: 16px; }
+.output-text .bad {
+    color: var(--bad);
+    background: var(--bad-bg);
+    border-radius: 4px;
+    padding: 0 3px;
+    cursor: help;
+    text-decoration: underline dotted;
+}
+.problems { margin-top: 10px; font-size: 13px; color: var(--bad); }
+.problems:empty { display: none; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+.actions .primary { background: var(--accent); color: var(--accent-text); flex: 1 1 160px; }
+.actions .primary:hover { opacity: .9; }
+
+details {
+    margin-top: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--field);
+}
+summary {
+    cursor: pointer;
+    padding: 13px 15px;
+    font-weight: 600;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--muted); }
+details[open] summary::after { content: "–"; }
+summary .tag { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: auto; margin-right: 12px; }
+.details-body { padding: 4px 15px 16px; }
+
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+.opt { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.opt > span { color: var(--muted); font-size: 13px; }
+.opt select, .opt input[type="number"] {
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--panel);
+}
+.check { flex-direction: row; align-items: center; gap: 8px; }
+.check input { width: 17px; height: 17px; accent-color: var(--accent); }
+.opt-note { grid-column: 1 / -1; color: var(--muted); font-size: 13px; margin: 0; line-height: 1.5; }
+.reset { grid-column: 1 / -1; justify-self: start; padding: 7px 12px; font-size: 13px; }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 6px;
+}
+.grid button {
+    padding: 7px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.2;
+    background: var(--panel);
+    border: 1px solid var(--border);
+}
+.grid button:hover { background: var(--soft); }
+.grid b { font-size: 16px; }
+.grid small { color: var(--muted); font-size: 12px; font-weight: 500; }
+.grid-note { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+
+.footer { margin-top: 20px; font-size: 12px; color: var(--muted); line-height: 1.7; }
+.footer code, kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--soft);
+}
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 20px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    border-radius: 11px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 8px 30px rgba(0,0,0,.3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast button {
+    padding: 5px 10px;
+    font-size: 13px;
+    background: transparent;
+    color: inherit;
+    border: 1px solid currentColor;
+}
+
+.sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+@media (max-width: 520px) {
+    .container { padding: 18px; }
+    .options { grid-template-columns: 1fr; }
+    .tabs button { padding: 10px 6px; font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+<h1>NumberCode Translator</h1>
+<p class="subtitle">Translate English into NumberCode and back as you type.</p>
+
+<div class="tabs-row">
+    <div class="tabs" role="tablist" aria-label="Translation direction">
+        <button type="button" role="tab" id="encodeTab" aria-selected="true" aria-controls="panel">English → Code</button>
+        <button type="button" role="tab" id="decodeTab" aria-selected="false" aria-controls="panel">Code → English</button>
+    </div>
+    <button type="button" class="swap" id="swapBtn" title="Swap: use the translation as the new input (Alt+S)" aria-label="Swap direction and use the translation as input">⇅</button>
+</div>
+
+<section id="panel" role="tabpanel">
+    <div class="field-head">
+        <label for="input" id="inputLabel">Enter English</label>
+        <span class="count" id="inputCount"></span>
+    </div>
+
+    <textarea id="input" spellcheck="false" placeholder="Type your message here..."></textarea>
+
+    <div class="hint" id="hint" role="status">
+        <span id="hintText"></span>
+        <button type="button" id="hintBtn">Switch</button>
+    </div>
+
+    <div class="output">
+        <div class="output-label" id="outputLabel">TRANSLATION</div>
+        <div class="output-text empty" id="output" aria-live="polite">Your translation will appear here...</div>
+        <div class="problems" id="problems"></div>
+    </div>
+
+    <div class="actions">
+        <button type="button" class="primary" id="copyBtn" title="Ctrl/⌘ + Enter">Copy translation</button>
+        <button type="button" id="shareBtn" title="Copy a link that opens this exact message">Copy link</button>
+        <button type="button" id="speakBtn" title="Read the English aloud">🔊 Speak</button>
+        <button type="button" id="clearBtn">Clear</button>
+    </div>
+</section>
+
+<details id="optionsBox">
+    <summary>Options <span class="tag" id="optionsTag">Standard A1Z26</span></summary>
+    <div class="details-body">
+        <div class="options">
+            <label class="opt">
+                <span>Between letters</span>
+                <select id="optSep">
+                    <option value=" ">Space &nbsp;(8 5 12)</option>
+                    <option value="-">Dash &nbsp;(8-5-12)</option>
+                    <option value=",">Comma &nbsp;(8,5,12)</option>
+                    <option value=".">Dot &nbsp;(8.5.12)</option>
+                </select>
+            </label>
+            <label class="opt">
+                <span>Between words</span>
+                <select id="optWordSep">
+                    <option value="/">Slash &nbsp;( / )</option>
+                    <option value="|">Bar &nbsp;( | )</option>
+                </select>
+            </label>
+            <label class="opt">
+                <span>Decoded text style</span>
+                <select id="optCase">
+                    <option value="sentence">Sentence case</option>
+                    <option value="upper">UPPERCASE</option>
+                    <option value="lower">lowercase</option>
+                </select>
+            </label>
+            <label class="opt">
+                <span>Secret shift (0 = none)</span>
+                <input type="number" id="optShift" min="0" max="25" step="1" value="0" inputmode="numeric">
+            </label>
+            <label class="opt check">
+                <input type="checkbox" id="optPad">
+                Two digits for every letter (A = 01)
+            </label>
+            <label class="opt check">
+                <input type="checkbox" id="optReverse">
+                Reverse alphabet (A = 26, Z = 1)
+            </label>
+            <p class="opt-note">
+                Shift and reverse turn NumberCode into a simple secret code: whoever decodes
+                your message needs the same settings. The share link carries them along.
+            </p>
+            <button type="button" class="reset" id="resetBtn">Reset to standard</button>
+        </div>
+    </div>
+</details>
+
+<details id="chartBox">
+    <summary>Letter chart</summary>
+    <div class="details-body">
+        <p class="grid-note">Tap a letter to add it to your message.</p>
+        <div class="grid" id="grid"></div>
+    </div>
+</details>
+
+<div class="footer">
+    NumberCode uses A1Z26: A = 1, B = 2, C = 3 … Z = 26. Words are separated with
+    <code>/</code>. Accents are dropped (é → E), and real numbers in your message are kept
+    with a <code>#</code> so they don't turn into letters (<code>#42</code> → 42).
+    Decoding is forgiving: spaces, dashes, commas and dots between numbers all work.<br>
+    Shortcuts: <kbd>Ctrl/⌘ + Enter</kbd> copy · <kbd>Alt + S</kbd> swap.
+</div>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button type="button" id="toastAction" hidden>Undo</button>
+</div>
+
+<script>
+"use strict";
+
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const PLACEHOLDER = "Your translation will appear here...";
+const STORAGE_KEY = "numbercode-translator";
+const DEFAULTS = { sep: " ", wordSep: "/", caseMode: "sentence", shift: 0, pad: false, reverse: false };
+
+let mode = "encode";
+let settings = { ...DEFAULTS };
+let lastPlain = "";
+
+const $ = id => document.getElementById(id);
+
+/* ---------- Core cipher ---------- */
+
+const mod26 = n => ((n % 26) + 26) % 26;
+
+function letterToNumber(letter) {
+    let i = ALPHABET.indexOf(letter);
+    if (settings.reverse) i = 25 - i;
+    const n = mod26(i + settings.shift) + 1;
+    return settings.pad && n < 10 ? "0" + n : String(n);
+}
+
+function numberToLetter(n) {
+    if (n < 1 || n > 26) return null;
+    let i = mod26(n - 1 - settings.shift);
+    if (settings.reverse) i = 25 - i;
+    return ALPHABET[i];
+}
+
+// Characters that mean something to the decoder get a backslash so they survive a round trip.
+const escapePunct = s => s.replace(/[\\/|#]/g, "\\$&");
+
+function encodeLine(line) {
+    const plain = line.normalize("NFD").replace(/[̀-ͯ]/g, "");
+    const words = plain.trim().split(/\s+/).filter(Boolean);
+
+    return words.map(word => {
+        const parts = [];
+        let letters = [];
+        const flush = () => {
+            if (letters.length) parts.push(letters.join(settings.sep));
+            letters = [];
+        };
+
+        for (const [token] of word.matchAll(/[A-Za-z]|\d+|[^A-Za-z\d]+/g)) {
+            if (/^[A-Za-z]$/.test(token)) {
+                letters.push(letterToNumber(token.toUpperCase()));
+            } else {
+                flush();
+                parts.push(/^\d/.test(token) ? "#" + token : escapePunct(token));
+            }
+        }
+        flush();
+        return parts.join(" ");
+    }).join(` ${settings.wordSep} `);
+}
+
+function encode(text) {
+    return text.split("\n").map(encodeLine).join("\n");
+}
+
+/* Decoding returns segments so invalid numbers can be highlighted:
+   { text, bad?: "why" } */
+function decodeLine(line) {
+    const segments = [];
+    const add = (text, bad) => {
+        const last = segments[segments.length - 1];
+        if (!bad && last && !last.bad) last.text += text;
+        else segments.push(bad ? { text, bad } : { text });
+    };
+
+    const chunks = line.trim().split(/\s+/).filter(Boolean);
+    let pendingSpace = false;
+
+    for (const chunk of chunks) {
+        if (chunk === "/" || chunk === "|") {
+            pendingSpace = segments.length > 0;
+            continue;
+        }
+        if (pendingSpace) { add(" "); pendingSpace = false; }
+
+        // Tokens: \x escape, #digits literal, digits, separator/punctuation runs
+        const tokens = [...chunk.matchAll(/\\(.)|#(\d+)|(\d+)|([^\d\\#]+|#)/g)];
+        tokens.forEach((m, idx) => {
+            const [, escaped, literal, digits, other] = m;
+            if (escaped !== undefined) return add(escaped);
+            if (literal !== undefined) return add(literal);
+            if (digits !== undefined) {
+                const letter = numberToLetter(Number(digits));
+                return letter
+                    ? add(letter)
+                    : add(digits, `${digits} isn't a letter: NumberCode only goes from 1 to 26`);
+            }
+            // A single separator between two numbers (8-5, 8,5, 8.5) is just spacing
+            const prev = tokens[idx - 1], next = tokens[idx + 1];
+            const betweenNumbers = prev && prev[3] !== undefined && next && next[3] !== undefined;
+            if (betweenNumbers && /^[-,.;:_·]$/.test(other)) return;
+            add(other);
+        });
+    }
+    return segments;
+}
+
+function applyCase(segments) {
+    if (settings.caseMode === "upper") return segments;
+    let capNext = true;
+    return segments.map(seg => {
+        if (seg.bad) return seg;
+        let text = "";
+        for (const ch of seg.text) {
+            if (/[A-Za-z]/.test(ch)) {
+                text += settings.caseMode === "sentence" && capNext ? ch.toUpperCase() : ch.toLowerCase();
+                capNext = false;
+            } else {
+                if (/[.!?\n]/.test(ch)) capNext = true;
+                text += ch;
+            }
+        }
+        if (settings.caseMode === "sentence") {
+            text = text.replace(/(^|[^A-Za-z'])i(?=$|[^A-Za-z])/g, "$1I");
+        }
+        return { ...seg, text };
+    });
+}
+
+function decode(text) {
+    const lines = text.split("\n").map(decodeLine);
+    const segments = [];
+    lines.forEach((line, i) => {
+        if (i > 0) segments.push({ text: "\n" });
+        segments.push(...line);
+    });
+    return applyCase(segments);
+}
+
+/* ---------- UI ---------- */
+
+function render() {
+    const input = $("input").value;
+    const out = $("output");
+    out.replaceChildren();
+
+    let segments;
+    if (mode === "encode") {
+        const encoded = encode(input);
+        segments = encoded.trim() ? [{ text: encoded }] : [];
+    } else {
+        segments = decode(input);
+    }
+
+    lastPlain = segments.map(s => s.bad ? "?" : s.text).join("");
+    const hasOutput = lastPlain.trim().length > 0;
+
+    if (!hasOutput) {
+        out.textContent = PLACEHOLDER;
+        out.classList.add("empty");
+    } else {
+        out.classList.remove("empty");
+        for (const seg of segments) {
+            if (seg.bad) {
+                const span = document.createElement("span");
+                span.className = "bad";
+                span.textContent = "?";
+                span.title = seg.bad;
+                out.append(span);
+            } else {
+                out.append(seg.text);
+            }
+        }
+    }
+
+    const bad = segments.filter(s => s.bad);
+    $("problems").textContent = bad.length
+        ? `${bad.length} number${bad.length > 1 ? "s" : ""} couldn't be decoded (${
+            [...new Set(bad.map(s => s.text))].slice(0, 5).join(", ")
+          }). Only 1–26 are letters. Hover the red ? for details.`
+        : "";
+
+    ["copyBtn", "shareBtn", "clearBtn", "swapBtn"].forEach(id => $(id).disabled = !input.trim());
+    $("copyBtn").disabled = !hasOutput;
+    updateSpeak();
+    updateCount(input);
+    updateHint(input);
+    save();
+}
+
+function updateCount(input) {
+    if (!input.trim()) { $("inputCount").textContent = ""; return; }
+    if (mode === "encode") {
+        const letters = (input.match(/[A-Za-z]/g) || []).length;
+        const words = input.trim().split(/\s+/).length;
+        $("inputCount").textContent = `${letters} letter${letters === 1 ? "" : "s"} · ${words} word${words === 1 ? "" : "s"}`;
+    } else {
+        const nums = (input.match(/(^|[^#\d])\d+/g) || []).length;
+        $("inputCount").textContent = `${nums} number${nums === 1 ? "" : "s"}`;
+    }
+}
+
+function updateHint(input) {
+    const text = input.trim();
+    let message = "";
+    if (mode === "encode" && /\d/.test(text) && !/[A-Za-z]/.test(text)) {
+        message = "This looks like NumberCode. Decode it instead?";
+    } else if (mode === "decode" && /[A-Za-z]{2,}/.test(text)) {
+        message = "This looks like English. Encode it instead?";
+    }
+    $("hintText").textContent = message;
+    $("hint").classList.toggle("show", !!message);
+}
+
+function setMode(newMode, { focus = false } = {}) {
+    mode = newMode;
+    const enc = mode === "encode";
+    $("encodeTab").setAttribute("aria-selected", enc);
+    $("decodeTab").setAttribute("aria-selected", !enc);
+    $("encodeTab").tabIndex = enc ? 0 : -1;
+    $("decodeTab").tabIndex = enc ? -1 : 0;
+    $("inputLabel").textContent = enc ? "Enter English" : "Enter NumberCode";
+    $("outputLabel").textContent = enc ? "NUMBERCODE" : "ENGLISH";
+    $("input").placeholder = enc ? "Type your message here..." : "Example: 8 5 12 12 15 / 23 15 18 12 4";
+    renderGrid();
+    render();
+    if (focus) $("input").focus();
+}
+
+function swap() {
+    const english = mode === "encode" ? $("input").value : lastPlain;
+    const code = mode === "encode" ? lastPlain : $("input").value;
+    if (!english.trim() && !code.trim()) return;
+    $("input").value = mode === "encode" ? code : english;
+    setMode(mode === "encode" ? "decode" : "encode", { focus: true });
+}
+
+function renderGrid() {
+    const grid = $("grid");
+    grid.replaceChildren();
+    for (const letter of ALPHABET) {
+        const num = letterToNumber(letter);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.innerHTML = `<b></b><small></small>`;
+        btn.querySelector("b").textContent = letter;
+        btn.querySelector("small").textContent = num;
+        btn.setAttribute("aria-label", `${letter} is ${num}`);
+        btn.addEventListener("click", () => insertAtCursor(mode === "encode" ? letter : num + " "));
+        grid.append(btn);
+    }
+}
+
+function insertAtCursor(text) {
+    const box = $("input");
+    const start = box.selectionStart ?? box.value.length;
+    const end = box.selectionEnd ?? box.value.length;
+    box.setRangeText(text, start, end, "end");
+    box.focus();
+    render();
+}
+
+/* ---------- Options ---------- */
+
+function readOptions() {
+    const shift = parseInt($("optShift").value, 10);
+    settings = {
+        sep: $("optSep").value,
+        wordSep: $("optWordSep").value,
+        caseMode: $("optCase").value,
+        shift: Number.isFinite(shift) ? mod26(shift) : 0,
+        pad: $("optPad").checked,
+        reverse: $("optReverse").checked,
+    };
+    syncOptionsTag();
+    renderGrid();
+    render();
+}
+
+function writeOptions() {
+    $("optSep").value = settings.sep;
+    $("optWordSep").value = settings.wordSep;
+    $("optCase").value = settings.caseMode;
+    $("optShift").value = settings.shift;
+    $("optPad").checked = settings.pad;
+    $("optReverse").checked = settings.reverse;
+    syncOptionsTag();
+}
+
+function syncOptionsTag() {
+    const secret = [];
+    if (settings.reverse) secret.push("reversed");
+    if (settings.shift) secret.push(`shift ${settings.shift}`);
+    $("optionsTag").textContent = secret.length ? `🔒 Secret: ${secret.join(", ")}` : "Standard A1Z26";
+}
+
+/* ---------- Copy, share, speak, clear ---------- */
+
+async function copyText(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch {
+        const tmp = document.createElement("textarea");
+        tmp.value = text;
+        tmp.setAttribute("readonly", "");
+        tmp.style.position = "fixed";
+        tmp.style.opacity = "0";
+        document.body.append(tmp);
+        tmp.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch {}
+        tmp.remove();
+        return ok;
+    }
+}
+
+async function copyTranslation() {
+    if (!lastPlain.trim()) return;
+    toast(await copyText(lastPlain) ? "Translation copied" : "Couldn't copy. Select the text and copy it manually.");
+}
+
+function shareUrl() {
+    const params = new URLSearchParams();
+    params.set("m", mode === "encode" ? "e" : "d");
+    params.set("t", $("input").value);
+    if (settings.shift) params.set("k", settings.shift);
+    if (settings.reverse) params.set("r", "1");
+    if (settings.pad) params.set("p", "1");
+    if (settings.sep !== " ") params.set("s", settings.sep);
+    if (settings.wordSep !== "/") params.set("w", settings.wordSep);
+    return `${location.origin === "null" ? location.href.split("#")[0] : location.origin + location.pathname}#${params}`;
+}
+
+async function shareLink() {
+    if (!$("input").value.trim()) return;
+    toast(await copyText(shareUrl()) ? "Link copied: it opens this exact message" : "Couldn't copy the link");
+}
+
+function readHash() {
+    if (!location.hash.slice(1)) return false;
+    const p = new URLSearchParams(location.hash.slice(1));
+    if (!p.has("t")) return false;
+    settings = {
+        ...DEFAULTS,
+        shift: mod26(parseInt(p.get("k"), 10) || 0),
+        reverse: p.get("r") === "1",
+        pad: p.get("p") === "1",
+        sep: [" ", "-", ",", "."].includes(p.get("s")) ? p.get("s") : " ",
+        wordSep: p.get("w") === "|" ? "|" : "/",
+        caseMode: settings.caseMode,
+    };
+    mode = p.get("m") === "d" ? "decode" : "encode";
+    $("input").value = p.get("t");
+    history.replaceState(null, "", location.pathname + location.search);
+    return true;
+}
+
+const canSpeak = "speechSynthesis" in window;
+function updateSpeak() {
+    const btn = $("speakBtn");
+    if (!canSpeak) { btn.hidden = true; return; }
+    const english = mode === "encode" ? $("input").value : lastPlain;
+    btn.disabled = !/[A-Za-z]/.test(english);
+    btn.textContent = speechSynthesis.speaking ? "■ Stop" : "🔊 Speak";
+}
+
+function speak() {
+    if (speechSynthesis.speaking) {
+        speechSynthesis.cancel();
+        return updateSpeak();
+    }
+    const english = mode === "encode" ? $("input").value : lastPlain;
+    const utter = new SpeechSynthesisUtterance(english.replace(/\?/g, " "));
+    utter.lang = "en-US";
+    utter.onend = utter.onerror = updateSpeak;
+    speechSynthesis.speak(utter);
+    updateSpeak();
+}
+
+let undoValue = null;
+function clearText() {
+    const value = $("input").value;
+    if (!value) return;
+    undoValue = value;
+    $("input").value = "";
+    render();
+    $("input").focus();
+    toast("Cleared", "Undo", () => {
+        $("input").value = undoValue;
+        render();
+        $("input").focus();
+    });
+}
+
+let toastTimer;
+function toast(message, actionLabel, action) {
+    $("toastText").textContent = message;
+    const btn = $("toastAction");
+    btn.hidden = !actionLabel;
+    btn.textContent = actionLabel || "";
+    btn.onclick = () => { action(); hideToast(); };
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, actionLabel ? 5000 : 2200);
+}
+function hideToast() { $("toast").classList.remove("show"); }
+
+/* ---------- Persistence ---------- */
+
+function save() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode, settings, input: $("input").value }));
+    } catch {}
+}
+
+function load() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved) return;
+        settings = { ...DEFAULTS, ...saved.settings };
+        mode = saved.mode === "decode" ? "decode" : "encode";
+        $("input").value = saved.input || "";
+    } catch {}
+}
+
+/* ---------- Wire up ---------- */
+
+$("input").addEventListener("input", render);
+$("encodeTab").addEventListener("click", () => setMode("encode", { focus: true }));
+$("decodeTab").addEventListener("click", () => setMode("decode", { focus: true }));
+$("swapBtn").addEventListener("click", swap);
+$("hintBtn").addEventListener("click", () => setMode(mode === "encode" ? "decode" : "encode", { focus: true }));
+$("copyBtn").addEventListener("click", copyTranslation);
+$("shareBtn").addEventListener("click", shareLink);
+$("speakBtn").addEventListener("click", speak);
+$("clearBtn").addEventListener("click", clearText);
+$("resetBtn").addEventListener("click", () => { settings = { ...DEFAULTS }; writeOptions(); readOptions(); });
+["optSep", "optWordSep", "optCase", "optShift", "optPad", "optReverse"]
+    .forEach(id => $(id).addEventListener(id === "optShift" ? "input" : "change", readOptions));
+
+// Arrow keys move between the two tabs, as screen reader users expect
+document.querySelector(".tabs").addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        setMode(mode === "encode" ? "decode" : "encode");
+        $(mode === "encode" ? "encodeTab" : "decodeTab").focus();
+    }
+});
+
+document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        copyTranslation();
+    } else if (e.altKey && (e.code === "KeyS")) {
+        e.preventDefault();
+        swap();
+    }
+});
+
+load();
+if (readHash()) $("optionsBox").open = settings.shift !== 0 || settings.reverse;
+writeOptions();
+setMode(mode);
+</script>
+
+</body>
+</html>
