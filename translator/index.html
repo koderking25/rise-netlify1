@@ -892,6 +892,11 @@ document.addEventListener("keydown", e => {
     }
 });
 
+// Inside an embedded viewer the page's own address isn't one anyone else can open
+let framed = true;
+try { framed = window.self !== window.top; } catch (e) {}
+if (framed) $("shareBtn").hidden = true;
+
 load();
 if (readHash()) $("optionsBox").open = settings.shift !== 0 || settings.reverse;
 try {
