@@ -6,11 +6,11 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;       // GPS place lookups go straight out
   const page = r.mode === 'navigate', key = page ? './' : r;
-  const net = fetch(r).then(async res => { if (res.ok) (await caches.open(CACHE)).put(key, res.clone()); return res; });
+  const net = fetch(r).then(async res => { if (res.ok) (await caches.open(CACHE)).put(key, res.clone()).catch(() => {}); return res; });
   const saved = () => caches.match(key);
   if (!page) return e.respondWith(saved().then(s => { if (s) { net.catch(() => {}); return s; } return net; }));
   e.respondWith(new Promise((ok, no) => {
     const slow = setTimeout(() => saved().then(s => s && ok(s)), 2500);              // weak signal: don't leave people waiting
-    net.then(res => { clearTimeout(slow); ok(res); }, err => { clearTimeout(slow); saved().then(s => s ? ok(s) : no(err)); });
+    net.then(res => { clearTimeout(slow); ok(res); }, err => { clearTimeout(slow); saved().then(s => s ? ok(s) : no(err)).catch(() => no(err)); });
   }));
 });
