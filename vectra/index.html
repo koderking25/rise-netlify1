@@ -274,6 +274,9 @@
   @media (prefers-reduced-motion: reduce) { .view.fromR, .view.fromL, #labStage:not([hidden]), #idView, #sheet, #engage { animation: none; } #navInk, #start.gone { transition: opacity .3s; } }
   @media (max-width: 350px) { #sub { display: none !important; } #nav button { font-size: 14px; letter-spacing: .02em; } }
   @media (max-height: 520px) and (orientation: portrait) { #cRite { opacity: .35; } #labNote { font-size: 12.5px; } #labText b { font-size: 38px; } #labText { bottom: 72px; } }
+  /* The free host shows a small badge in the bottom corner. Make room for it until it is closed. */
+  body.hosted #app { padding-bottom: max(calc(env(safe-area-inset-bottom) + 8px), 42px); }
+  body.hosted #start, body.hosted #idView, body.hosted #sheet { padding-bottom: max(calc(env(safe-area-inset-bottom) + 12px), 46px); }
 </style>
 </head>
 <body>
@@ -1969,6 +1972,11 @@ addEventListener('resize', resize);
 if (window.ResizeObserver) new ResizeObserver(resize).observe($('app'));
 // Rotating the screen swaps the axes, so take a new neutral once it settles
 addEventListener('orientationchange', () => setTimeout(() => { if (S.haveQ) { S.q = S.qRaw.slice(); calibrate(); } }, 350));
+function makeRoom() {
+  const b = document.getElementById('lovable-badge'), on = !!b && b.getBoundingClientRect().height > 0;
+  if (on !== document.body.classList.contains('hosted')) { document.body.classList.toggle('hosted', on); resize(); }
+}
+addEventListener('DOMContentLoaded', makeRoom); addEventListener('load', makeRoom); setInterval(makeRoom, 500);
 resize(); applyId(); requestAnimationFrame(drawField);
 })();
 </script>
