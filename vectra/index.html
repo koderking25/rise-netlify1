@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vectra">
 <meta name="format-detection" content="telephone=no">
-<meta name="build" content="2026-12-24.2">
+<meta name="build" content="2026-12-24.3">
 <meta name="theme-color" content="#05080a">
 <style>
   :root {
@@ -328,9 +328,6 @@
   @media (max-height: 640px) { .card span { display: none; } } @media (max-height: 520px) and (orientation: portrait) { #hub { grid-template-rows: 44px 34px minmax(0, 1fr); gap: 6px; } #hubTop, #hubTop #install { height: 44px; } #lv { padding: 5px 9px; } #lv b { font-size: 21px; margin-top: 1px; } #dayBtn b { font-size: 15px; } #dayBtn span { font-size: 12px; } .card { justify-content: center; gap: 3px; } #playScore { top: 8px; font-size: 42px; } #playIntro b { font-size: 56px; } #overScore { font-size: 54px; } #playOver { gap: 5px; padding: 12px; } #playOver #playAgain { height: 52px; } }
   @media (max-width: 350px) { .card { padding: 8px; } .card b { font-size: 16px; } }
   @media (min-height: 700px) { body.standalone #app { padding-top: calc(env(safe-area-inset-top) + 22px); } }
-  /* The free host shows a small badge in the bottom corner. Make room for it until it is closed. */
-  body.hosted #app { padding-bottom: max(calc(env(safe-area-inset-bottom) + 8px), 42px); }
-  body.hosted #start, body.hosted #idView, body.hosted #sheet { padding-bottom: max(calc(env(safe-area-inset-bottom) + 12px), 46px); }
 </style>
 </head>
 <body>
@@ -3125,11 +3122,6 @@ addEventListener('resize', resize);
 if (window.ResizeObserver) { const ro = new ResizeObserver(resize); for (const id of ['app', 'gaugeBox', 'mapBox']) ro.observe($(id)); }
 // Rotating the screen swaps the axes, so take a new neutral once it settles
 addEventListener('orientationchange', () => setTimeout(() => { if (S.haveQ) { S.q = S.qRaw.slice(); calibrate(); } }, 350));
-function makeRoom() {
-  const b = document.getElementById('lovable-badge'), on = !!b && b.getBoundingClientRect().height > 0;
-  if (on !== document.body.classList.contains('hosted')) { document.body.classList.toggle('hosted', on); resize(); }
-}
-addEventListener('DOMContentLoaded', makeRoom); addEventListener('load', makeRoom); setInterval(makeRoom, 500);
 resize(); applyId(); talkInvite(); boot(); requestAnimationFrame(drawField);
 })();
 </script>
