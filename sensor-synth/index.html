@@ -1106,9 +1106,9 @@ function fft(re, im) {
 }
 function fit(X, y, groups) {                                  // LDA, shrunk so a few taps are enough
   const d = X[0].length, G = groups.length, mu = groups.map((_, g) => { const r = X.filter((_, i) => y[i] === g); return r[0].map((_, j) => r.reduce((a, v) => a + v[j], 0) / r.length); });
-  const C = Array.from({ length: d }, () => new Float64Array(2 * d)), dof = Math.max(1, X.length - G);
+  const C = Array.from({ length: d }, () => new Float64Array(2 * d)), dof = Math.max(1, X.length - G), trust = X.length / (X.length + 60);   // few examples: lean on simpler averages
   X.forEach((v, i) => { const m = mu[y[i]]; for (let a = 0; a < d; a++) for (let b = 0; b < d; b++) C[a][b] += (v[a] - m[a]) * (v[b] - m[b]) / dof; });
-  for (let a = 0; a < d; a++) { for (let b = 0; b < d; b++) if (a !== b) C[a][b] *= 0.5; C[a][a] += 2e-3; C[a][d + a] = 1; }
+  for (let a = 0; a < d; a++) { for (let b = 0; b < d; b++) if (a !== b) C[a][b] *= trust; C[a][a] += 2e-3; C[a][d + a] = 1; }
   for (let c = 0; c < d; c++) {                               // Gauss-Jordan inverse
     let p = c; for (let i = c + 1; i < d; i++) if (Math.abs(C[i][c]) > Math.abs(C[p][c])) p = i;
     [C[c], C[p]] = [C[p], C[c]]; const k = C[c][c]; for (let j = 0; j < 2 * d; j++) C[c][j] /= k;
@@ -1145,7 +1145,9 @@ function buildModels() {
     if (new Set(ok.map(r => r.z)).size < 2) return null;
     const m = train(ok.map(r => ({ z: r.z, v: vec(r) }))); return m.acc >= 0.75 ? m : null; };
   Teach.motion = make(Teach.data, r => r.m);
-  Teach.full = make(Teach.data.filter(r => r.s), r => r.m.concat(r.s));
+  // the sound model must know every spot the motion data covers, or it would force taps into the wrong one
+  const heard = Teach.data.filter(r => r.s), n = (rows, z) => rows.filter(r => r.z === z).length;
+  if (ZONES.every((_, z) => n(Teach.data, z) < 5 || n(heard, z) >= 5)) Teach.full = make(heard, r => r.m.concat(r.s));
 }
 const counts = () => ZONES.map((_, z) => Teach.data.filter(r => r.z === z).length);
 function keepTaps() {
@@ -1160,7 +1162,7 @@ function labelTap() {
   Teach.data.push({ z: +z, m: B.lastTap.m, s: B.lastTap.s }); B.lastTap = null; keepTaps();
   B.taps = [{ zones: [+z], t: performance.now() }]; setText('tFace', ZONES[z].name);
   const n = counts()[z];
-  tapHelp(`Saved as ${ZONES[z].name}. ` + (n < 5 ? `${5 - n} more there and it can recognise that spot.` : `${n} examples there.`) + (Teach.full || Teach.motion ? ' Now using what you taught it.' : ''));
+  tapHelp(`Saved as ${ZONES[z].name}. ` + (n < 8 ? `${8 - n} more there is ideal.` : `${n} examples there.`) + (Teach.full || Teach.motion ? ' Now using what you taught it.' : ''));
 }
 async function teachStart() {
   if (Teach.on) { Teach.on = false; Teach.data = Teach.kept || []; buildModels(); return tapHelp(); }
@@ -1185,6 +1187,7 @@ function tapHelp(msg) {
   else if (taught) { const m = Mic.on && Teach.full || Teach.motion || Teach.full, joined = m.groups.filter(g => g.length > 1);
     h.textContent = `Learned. In a self-test it got ${m.right} of ${m.total} taps right.` + (joined.length ? ` It can’t separate: ${joined.map(zoneNames).join('; ')}.` : '') + (Teach.full && !Mic.on ? ' Allow the mic for better results.' : ' Wrong spot? Pick the right one below.'); }
   else if (Teach.data.length >= 25) h.textContent = 'Those taps looked too alike to tell apart. Try again in a quiet spot, with one knuckle or fingertip and the same grip.';
+  else if (Teach.data.length) h.textContent = `${Teach.data.length} taps saved, not enough to go on yet. Tap and pick where, about 8 times each for two or more spots.`;
   else h.textContent = 'Not taught yet, so taps are rough guesses. TEACH walks you through it, somewhere quiet. Or tap, then pick where. The mic’s sound never leaves your phone.';
 }
 function openTouch() { tapHelp(); if (Teach.full) micOn().then(() => tapHelp()); }
