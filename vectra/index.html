@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vectra">
 <meta name="format-detection" content="telephone=no">
-<meta name="build" content="2026-12-23.3">
+<meta name="build" content="2026-12-24.1">
 <meta name="theme-color" content="#05080a">
 <style>
   :root {
@@ -135,7 +135,7 @@
   #app { grid-template-rows: 40px minmax(0, 1fr) 42px; grid-template-areas: "top" "view" "nav"; }
   .view { grid-area: view; min-width: 0; min-height: 0; display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr); }
   #nav { grid-area: nav; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--line); }
-  #nav button { font: 700 17px/1 var(--label); letter-spacing: .06em; color: var(--dim); border-top: 3px solid transparent; margin-top: -1px; }
+  #nav button { font: 700 clamp(13px, 4vw, 17px)/1 var(--label); letter-spacing: .03em; padding: 0; color: var(--dim); border-top: 3px solid transparent; margin-top: -1px; }
   #nav button[aria-selected="true"] { color: var(--text); border-top-color: var(--gyro); }
   #nav #tabSky { color: var(--g); }
   #cTouch { position: fixed; z-index: 20; pointer-events: none; }
@@ -240,9 +240,9 @@
   #top h1 { font-size: 25px; letter-spacing: .08em; } #top h1 span { display: inline; margin: 0 0 0 7px; font-size: 15px; letter-spacing: .08em; }
   #topBtns { display: flex; gap: 7px; height: 40px; }
   #idBtn { padding: 0 10px; min-width: 58px; display: flex; align-items: center; justify-content: center; gap: 6px; } #idBtn canvas { position: static; width: 26px; height: 26px; }
-  #nav { position: relative; grid-template-columns: repeat(5, 1fr); }
+  #nav { position: relative; grid-template-columns: repeat(6, 1fr); }
   #nav button, #nav button[aria-selected="true"] { border-top-color: transparent; transition: color .25s, transform .22s; }
-  #navInk { position: absolute; top: -2px; left: 0; width: 20%; height: 3px; background: var(--gyro); transition: transform .45s cubic-bezier(.3,1.35,.5,1); }
+  #navInk { position: absolute; top: -2px; left: 0; width: 16.6667%; height: 3px; background: var(--gyro); transition: transform .45s cubic-bezier(.3,1.35,.5,1); }
 
   /* ---------- synth extras ---------- */
   #ctl { grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(0, 1fr); }
@@ -254,6 +254,20 @@
   /* ---------- sky time travel ---------- */
   #skyTime { position: absolute; z-index: 4; top: 7px; right: 7px; display: flex; gap: 5px; height: 42px; } #skyTime .btn { padding: 0 11px; min-width: 44px; background: rgba(8,14,20,.8); }
   #skyTime svg { width: 18px; height: 14px; fill: currentColor; display: block; }
+
+  /* ---------- talk ---------- */
+  #vTalk { grid-template-rows: minmax(0, 1fr) auto clamp(76px, 15vh, 124px); } #talkBox { position: relative; grid-row: 1; } #talkBar { grid-row: 2; } #talkGo { grid-row: 3; } #cTalk { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #talkEnd { position: absolute; z-index: 3; top: 8px; left: 8px; height: 42px; } #vTalk[data-st="live"] #talkEnd { color: var(--vib); border-color: var(--vib); }
+  #talkTop { position: absolute; z-index: 2; top: 13px; right: 13px; text-align: right; font: 700 17px/1.15 var(--label); letter-spacing: .04em; color: var(--dim); font-variant-numeric: tabular-nums; pointer-events: none; white-space: pre; }
+  #talkText { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 16px; text-align: center; pointer-events: none; text-shadow: 0 0 10px var(--bg), 0 0 4px var(--bg); }
+  #talkText b { display: block; font: 700 clamp(32px, 11vw, 54px)/.98 var(--label); font-variant-numeric: tabular-nums; text-wrap: balance; } #talkText span { display: block; margin-top: 7px; font-size: 14px; line-height: 1.4; color: #c3d4d5; text-wrap: balance; }
+  #talkAgain { position: absolute; z-index: 3; top: 10px; left: 10px; right: 10px; display: flex; gap: 7px; } #talkPal { flex: 1; min-width: 0; height: 50px; border-color: var(--gyro); color: var(--gyro); font-size: 17px; background: var(--bg); } #talkForget { height: 50px; font-size: 13px; color: var(--dim); background: var(--bg); }
+  #talkBar { display: flex; gap: 7px; height: 48px; } #talkBar .btn { flex: 1; min-width: 0; padding: 0 6px; } #talkBar #talkJoin { flex: 0 0 86px; }
+  #talkIn { flex: 1; min-width: 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: 700 19px/1 var(--label); letter-spacing: .04em; -webkit-user-select: text; user-select: text; } #talkIn::placeholder { color: var(--dim); } #talkIn:focus { outline: none; border-color: var(--gyro); }
+  #talkBar [aria-pressed="true"] { background: var(--wave); border-color: var(--wave); color: var(--bg); } #talkBar .ask { border-color: var(--g); color: var(--g); }
+  #talkGo { border-radius: 14px; background: var(--gyro); color: var(--bg); font: 700 clamp(26px, 8vw, 36px)/1 var(--label); letter-spacing: .03em; transition: transform .22s cubic-bezier(.2,1.6,.4,1), background-color .15s, box-shadow .15s; -webkit-touch-callout: none; touch-action: none; }
+  #talkGo:active { transform: scale(.98); } #talkGo:disabled { background: var(--panel); color: var(--dim); box-shadow: inset 0 0 0 1px var(--line); } #vTalk.on #talkGo { background: var(--vib); box-shadow: 0 0 44px -4px var(--vib); }
+  #talkPill { padding: 0 11px; border-color: var(--vib); color: var(--vib); touch-action: none; } #talkPill.on { background: var(--vib); color: var(--bg); } #app.call #sub { display: none; } #nav button.live { color: var(--vib) !important; }
 
   /* ---------- lab ---------- */
   #vLab { position: relative; }
@@ -285,12 +299,16 @@
   @media (max-height: 520px) and (orientation: portrait) { #seis { display: none; } #vSynth { grid-template-rows: minmax(0,1fr) 44px 38px 82px; grid-template-areas: "stage" "scope" "read" "ctl"; } .card span { display: none; } }
   @media (orientation: landscape) and (max-height: 560px) {
     #vSynth { grid-template-rows: minmax(0,1fr) minmax(0,1fr) 37px 76px; }
+    #vTalk { grid-template-columns: minmax(0, 1fr) 210px; grid-template-rows: minmax(0, 1fr) auto; } #talkBox { grid-row: 1 / 3; } #talkGo { grid-column: 2; grid-row: 1; font-size: 28px; padding: 0 14px; } #talkBar { grid-column: 2; grid-row: 2; height: auto; flex-wrap: wrap; } #talkBar .btn, #talkIn { height: 42px; } #talkBar #talkJoin { flex: 1 1 100%; } #talkIn { flex: 1 1 100%; } #talkBar .btn { flex: 1 1 40%; }
+    #talkText { right: 50%; bottom: 14px; text-align: left; } #talkText b { font-size: 32px; } #talkAgain { right: 50%; }
     #labMenu { grid-template-columns: repeat(6, minmax(0, 1fr)); } .card span { display: none; } #labText { bottom: 62px; } #labText b { font-size: 40px; } #labGo { height: 44px; }
     #sheet { gap: 9px; } #sheet h2 { font-size: 30px; } #sheet ol { gap: 7px; }
   }
   @media (prefers-reduced-motion: reduce) { .view.fromR, .view.fromL, #labStage:not([hidden]), #idView, #sheet, #startText { animation: none; } #navInk { transition: opacity .3s; } #cField { transition: opacity .3s; } }
-  @media (max-width: 350px) { #sub { display: none !important; } #nav button { font-size: 14px; letter-spacing: .02em; } }
+  @media (max-width: 350px) { #sub { display: none !important; } #nav button { font-size: 12.5px; letter-spacing: 0; } }
   @media (max-height: 520px) and (orientation: portrait) { #cRite { opacity: .35; } #labNote { font-size: 12.5px; } #labText b { font-size: 38px; } #labText { bottom: 72px; } }
+  @media (max-width: 350px) { #app.call #top h1 { font-size: 19px; letter-spacing: .03em; } #app.call #topBtns .btn { padding: 0 7px; min-width: 0; } #talkPal { font-size: 14px; padding: 0 6px; } #talkText b { font-size: 27px; } #talkText span { font-size: 12.5px; margin-top: 4px; } #talkText { bottom: 9px; } }
+  @media (orientation: landscape) and (max-height: 560px) { #talkPal { font-size: 14px; padding: 0 6px; } }
   @media (max-height: 640px) { .card span { display: none; } }
   @media (max-width: 350px) { .card { padding: 8px; } .card b { font-size: 16px; } }
   @media (min-height: 700px) { body.standalone #app { padding-top: calc(env(safe-area-inset-top) + 22px); } }
@@ -304,7 +322,7 @@
 <main id="app" inert>
   <header id="top">
     <h1>VECTRA<span id="sub">// SYNTH</span></h1>
-    <div id="topBtns"><button id="cal" class="btn" type="button">ZERO</button><button id="idBtn" class="btn" type="button" aria-label="Your Vectra ID"><canvas id="idMini" hidden></canvas>ID</button></div>
+    <div id="topBtns"><button id="talkPill" class="btn" type="button" aria-label="Hold to talk" hidden>TALK</button><button id="cal" class="btn" type="button">ZERO</button><button id="idBtn" class="btn" type="button" aria-label="Your Vectra ID"><canvas id="idMini" hidden></canvas>ID</button></div>
   </header>
 
   <div id="vSynth" class="view">
@@ -374,6 +392,14 @@
     <div id="tapBar"><p id="tapHelp" role="status"></p><div id="tapBtns"><button id="teach" class="btn" type="button">TEACH IT</button><button id="copyTaps" class="btn" type="button" disabled>COPY DATA</button></div></div>
   </section>
 
+  <section id="vTalk" class="view" hidden aria-label="Walkie-talkie">
+    <div id="talkBox" class="panel"><canvas id="cTalk"></canvas><button id="talkEnd" class="btn" type="button" hidden>HANG UP</button><div id="talkTop"></div>
+      <div id="talkText" role="status"><b id="talkBig"></b><span id="talkNote"></span></div><div id="talkAgain"><button id="talkPal" class="btn" type="button" hidden></button><button id="talkForget" class="btn" type="button" aria-label="Forget this contact" hidden>FORGET</button></div></div>
+    <div id="talkBar"><input id="talkIn" type="text" maxlength="14" placeholder="Got a code?" aria-label="Channel code" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button id="talkJoin" class="btn" type="button">JOIN</button>
+      <button id="talkFind" class="btn" type="button" aria-pressed="false" hidden>FIND</button><button id="talkDuet" class="btn" type="button" aria-pressed="false" hidden>DUET</button><button id="talkFree" class="btn" type="button" aria-pressed="false" hidden>HANDS-FREE</button><button id="talkCopy" class="btn" type="button" hidden>COPY LINK</button></div>
+    <button id="talkGo" type="button">START A CHANNEL</button><audio id="talkOut" autoplay playsinline></audio>
+  </section>
+
   <section id="vSky" class="view" hidden aria-label="Live sky">
     <div class="panel"><canvas id="cSky"></canvas><div id="skyMsg"></div>
       <div class="hud tl" id="skyAim"></div>
@@ -406,6 +432,7 @@
     <button role="tab" data-tab="synth" aria-selected="true" type="button">SYNTH</button>
     <button role="tab" data-tab="drive" aria-selected="false" type="button">DRIVE</button>
     <button role="tab" data-tab="touch" aria-selected="false" type="button">TOUCH</button>
+    <button role="tab" data-tab="talk" aria-selected="false" type="button">TALK</button>
     <button role="tab" data-tab="sky" id="tabSky" aria-selected="false" type="button">? ? ?</button>
     <button role="tab" data-tab="lab" aria-selected="false" type="button">LAB</button>
     <i id="navInk"></i>
@@ -725,7 +752,7 @@ const applyMute = () => {
   A.gate.gain.setTargetAtTime(A.muted || !playing() ? 0 : 1, t, 0.02); A.peek.gain.setTargetAtTime(live() ? 0 : 1, t, 0.02);
 };
 // 'ambient' lets your own music carry on until Vectra has something to play
-const session = () => { try { if (navigator.audioSession && !Mic.on && !Mic.busy) navigator.audioSession.type = (tab === 'synth' && !Id.open ? !live() : tab === 'drive' || tab === 'touch') ? 'ambient' : 'playback'; } catch (_) {} };
+const session = () => { try { if (navigator.audioSession && !Mic.on && !Mic.busy && !Talk.stream && !Talk.asking) navigator.audioSession.type = (tab === 'synth' && !Id.open ? !live() : tab === 'drive' || tab === 'touch') ? 'ambient' : 'playback'; } catch (_) {} };
 function setMuted(m) { A.muted = m; applyMute(); session(); $('mute').setAttribute('aria-pressed', !m); $('mute').textContent = m ? 'PLAY SYNTH' : 'STOP SYNTH'; }
 // Full stop: leaving the synth, leaving the app and STOP SYNTH all end here, and nothing restarts by itself
 function hush() { Beat.i = 0; beatLabel(); loopHold(); setMuted(true); freshAir(); }
@@ -797,7 +824,7 @@ function hit(type, mag, now) {
    because canvas shadowBlur is too slow for 60 fps on a phone.
    ============================================================ */
 const views = {};
-for (const id of ['cRadar', 'cGyro', 'cSeis', 'cScope', 'cGauge', 'cMap', 'cBody', 'cSky', 'cLab', 'cRite', 'cField']) views[id] = { el: $(id), x: $(id).getContext('2d'), w: 0, h: 0 };
+for (const id of ['cRadar', 'cGyro', 'cSeis', 'cScope', 'cGauge', 'cMap', 'cBody', 'cSky', 'cLab', 'cRite', 'cField', 'cTalk']) views[id] = { el: $(id), x: $(id).getContext('2d'), w: 0, h: 0 };
 function resize() {
   const d = Math.min(window.devicePixelRatio || 1, 2);
   for (const v of Object.values(views)) {
@@ -1619,7 +1646,8 @@ async function micOn() {
   try {
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (_) {}
     // the phone's voice clean-up would erase the knock, so ask for the raw signal
-    Mic.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const onCall = Talk.stream && Talk.stream.getAudioTracks()[0].clone(); if (onCall) onCall.enabled = true;   // iOS allows one microphone at a time, so share the call's
+    Mic.stream = onCall ? new MediaStream([onCall]) : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     A.ctx.resume().catch(() => {});
     Mic.src = A.ctx.createMediaStreamSource(Mic.stream); Mic.an = A.ctx.createAnalyser(); Mic.an.fftSize = 16384; Mic.src.connect(Mic.an);
     Mic.buf = new Float32Array(16384); Mic.on = true;
@@ -2427,12 +2455,283 @@ function drawField(now) {
   x.beginPath(); x.moveTo(0, -n - w * 1.5); x.lineTo(w, -n + w); x.lineTo(0, -n + w * 0.45); x.lineTo(-w, -n + w); x.closePath(); x.fill(); x.restore();
 }
 
+/* ============================================================
+   TALK: a walkie-talkie. The phones swap a few connection notes through this
+   site's own /api/link, then everything (voice, touches, tilt, location) goes
+   straight from phone to phone, encrypted. Nothing is recorded.
+   ============================================================ */
+const Talk = { st: 'idle', run: 0, room: '', side: '', after: 0, out: [], pc: null, sid: 0, c: null, f: null, stream: null, on: false, open: false, them: null, theyOn: false, wave: null, waveAt: 0, lv: 0, theirLv: 0,
+  pal: load('pal', null), invite: '', find: false, findP: false, loc: null, duet: false, duetP: false, voice: null, touch: new Map(), far: new Map(), near: false, sparks: [], since: 0, rx: 0, say: ['', ''] };
+const WORDS = 'NOVA COMET ORBIT LUNAR SOLAR PULSE EMBER FROST COBRA RAVEN TIGER FALCON VIPER LASER RADAR SONIC TURBO NINJA PIXEL ROBOT DELTA OMEGA SIGMA ZEBRA MANGO PANDA KOALA OTTER SHARK ROCKET METEOR COSMOS NEBULA QUASAR PHOTON GALAXY SATURN VENUS TITAN ATLAS APOLLO HERMES VOLT NEON CHROME COBALT COPPER SILVER GOLDEN CORAL AMBER JADE RUBY ONYX PEARL MAPLE CEDAR TUNDRA CANYON GLACIER SUMMIT HARBOR ISLAND LAGOON THUNDER BLIZZARD TORNADO CYCLONE AURORA ECLIPSE ZENITH VECTOR MATRIX CIPHER ENIGMA PHANTOM WIZARD DRAGON GRIFFIN PHOENIX KRAKEN YETI MAGNET SIGNAL BEACON ANTENNA ECHO TEMPO RHYTHM BANJO CELLO TRUMPET WAFFLE PICKLE NOODLE BISCUIT MUFFIN PRETZEL TACO BAGEL'.split(' ');
+const hex32 = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+const talkCode = s => { const m = String(s).toUpperCase().match(/([A-Z]{3,8})[^A-Z0-9]*(\d{3})(?!\d)/); return m ? m[1] + '-' + m[2] : ''; };
+Talk.key = load('talkKey', '') || hex32(); save('talkKey', Talk.key);
+const nap = ms => new Promise(r => setTimeout(r, ms));
+const themName = () => Talk.them ? Talk.them.name : Talk.pal && Talk.room === Talk.pal.room ? Talk.pal.name : 'YOUR FRIEND';
+const themInk = () => { const c = Talk.them && Talk.them.path ? idHue(Talk.them) : '#37e0ff'; return c === ACC ? (ACC === '#37e0ff' ? '#ff8a2b' : '#37e0ff') : c; };
+function talkSay(b, n) { Talk.say = [b, n]; setText('talkBig', b); setText('talkNote', n); }
+
+async function talkPost(op, more, room = Talk.room) {
+  try {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+    const r = await fetch('/api/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op, room, key: Talk.key, ...more }), signal: c.signal, keepalive: op === 'leave' });
+    const j = await r.json(); clearTimeout(t); return j && (r.ok || j.err === 'bad') ? j : { err: 'down' };
+  } catch (_) { return { err: 'down' }; }
+}
+async function talkMic() {                                      // voice clean-up on, unlike the raw mic the experiments use
+  const t = Talk.stream && Talk.stream.getAudioTracks()[0]; if (t && t.readyState === 'live') return true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+  micOff(); Talk.asking = true;
+  try {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (_) {}
+    const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), k = s.getAudioTracks()[0];
+    k.enabled = false; Talk.stream = s;                         // silent until you hold the button
+    if (A.ctx) { A.ctx.resume().catch(() => {}); if (Talk.src) Talk.src.disconnect(); Talk.src = A.ctx.createMediaStreamSource(s); Talk.an = A.ctx.createAnalyser(); Talk.an.fftSize = 1024; Talk.buf = new Float32Array(1024); Talk.src.connect(Talk.an); }
+    if (Talk.pc) for (const q of Talk.pc.getSenders()) if (q.track && q.track.kind === 'audio') q.replaceTrack(k).catch(() => {});
+  } catch (_) {}
+  Talk.asking = false; if (!Talk.stream) session(); return !!Talk.stream;
+}
+
+/* ---------- finding each other ---------- */
+async function talkBegin(op, room) {
+  if (Talk.st !== 'idle') return;
+  const run = ++Talk.run; Object.assign(Talk, { st: 'dial', room: room || '', after: 0, out: [], them: null, since: 0, met: false, slow: 0 }); talkUi(); talkSay('ONE SEC', 'Getting a line.');
+  $('talkIn').blur(); const au = $('talkOut'); au.play && au.play().catch(() => {});       // iOS lets it speak later only if it is touched now
+  await talkMic(); if (run !== Talk.run) return;
+  if (!Talk.stream) toast('No microphone, so you can listen but not talk. Allow it in Safari’s settings for this site.', 5000);
+  let r;
+  for (let i = 0; i < 6; i++) {
+    if (op === 'open') Talk.room = WORDS[crypto.getRandomValues(new Uint32Array(1))[0] % WORDS.length] + '-' + (100 + crypto.getRandomValues(new Uint32Array(1))[0] % 900);
+    r = await talkPost(op); if (run !== Talk.run) return; if (r.err !== 'taken' && r.err !== 'down') break; if (r.err === 'down') await nap(700); if (run !== Talk.run) return;
+  }
+  if (r.err) return talkStop({ none: ['NO SUCH CODE', 'Check the code. Codes run out after 15 minutes.'], full: ['LINE’S BUSY', 'Two phones are already on that code.'], slow: ['SLOW DOWN', 'Too many tries. Wait a minute.'] }[r.err] || ['NO SIGNAL', 'Couldn’t reach the meeting point. TALK needs Wi-Fi or cell signal.']);
+  Talk.side = r.side; Talk.st = 'wait'; talkUi(); if (r.side === 'b') talkNoteOut({ k: 'hi' }); talkPump(run);
+}
+function talkNoteOut(o) { Talk.out.push(JSON.stringify(o)); if (Talk.kick) Talk.kick(); }
+async function talkPump(run) {
+  let downs = 0, seen = performance.now(); Talk.offerAt = -1e5; Talk.hiAt = performance.now();
+  while (run === Talk.run && (Talk.st === 'wait' || Talk.st === 'link')) {
+    const send = Talk.out.splice(0, 30), r = await talkPost('swap', { send, after: Talk.after }); if (run !== Talk.run) return;
+    const now = performance.now();
+    if (r.err === 'gone') { if (Talk.st === 'live') return; return talkStop(Talk.met || Talk.room.startsWith('ch-') ? ['LINE CLOSED', 'The other phone left the channel.'] : ['CODE RAN OUT', 'Start a new channel to get a fresh one.']); }
+    if (r.err) { Talk.out.unshift(...send); if (++downs === 3) talkSay('NO SIGNAL', 'Still trying. TALK needs Wi-Fi or cell signal.'); }
+    else {
+      if (downs) { downs = 0; talkUi(); }
+      if (r.peer) { seen = now; if (Talk.st === 'wait') { Talk.st = 'link'; Talk.linkAt = now; bell(74, 0.25); bell(81, 0.25, 0.1); pulse = 0.4; talkUi(); } } else if (Talk.st === 'link' && now - seen > 9000) { Talk.st = 'wait'; talkUi(); }
+      for (const [id, body] of r.notes) { Talk.after = Math.max(Talk.after, id); try { await talkHear(JSON.parse(body)); } catch (_) {} if (run !== Talk.run) return; }
+      if (Talk.side === 'a' && r.peer && now - Talk.offerAt > 13000) await talkOffer();
+      if (Talk.side === 'b' && r.peer && now - Talk.hiAt > 15000) { Talk.hiAt = now; talkNoteOut({ k: 'hi' }); }
+      if (Talk.st === 'link' && now - Talk.linkAt > 28000 && !Talk.slow) { Talk.slow = 1; talkSay('STUBBORN NETWORK', 'I can see the other phone, but these two networks block direct calls. Put both on the same Wi-Fi, or one on the other’s hotspot. Still trying.'); }
+    }
+    if (!Talk.out.length) await Promise.race([nap(Talk.st === 'link' ? 450 : 1300), new Promise(k => { Talk.kick = k; })]); else await nap(60); Talk.kick = null;
+  }
+}
+function talkPc(sid) {
+  talkUnplug(); const pc = Talk.pc = new RTCPeerConnection({ iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] }); Talk.sid = sid;
+  Talk.c = pc.createDataChannel('c', { negotiated: true, id: 0 }); Talk.f = pc.createDataChannel('f', { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 });
+  Talk.c.onmessage = Talk.f.onmessage = e => { if (Talk.pc === pc) { Talk.rx = performance.now(); try { talkGot(JSON.parse(e.data)); } catch (_) {} } };
+  Talk.c.onopen = () => { if (Talk.pc === pc) talkLive(); }; Talk.c.onclose = () => { if (Talk.pc === pc) talkDrop(); };
+  pc.ontrack = e => { if (Talk.pc !== pc) return; const au = $('talkOut'); au.srcObject = e.streams[0] || new MediaStream([e.track]); au.play().catch(() => { Talk.hush = true; }); };
+  pc.onicecandidate = e => { if (Talk.pc === pc && e.candidate) talkNoteOut({ k: 'ice', sid, c: e.candidate.toJSON() }); };
+  pc.onconnectionstatechange = () => { if (Talk.pc === pc && pc.connectionState === 'failed') talkDrop(); };
+  if (Talk.stream) pc.addTrack(Talk.stream.getAudioTracks()[0], Talk.stream); return pc;
+}
+async function talkOffer() {
+  Talk.offerAt = performance.now(); const sid = Date.now(), pc = talkPc(sid); if (!Talk.stream) pc.addTransceiver('audio', { direction: 'recvonly' });
+  await pc.setLocalDescription(await pc.createOffer()); if (Talk.pc === pc) talkNoteOut({ k: 'offer', sid, sdp: pc.localDescription.sdp });
+}
+async function talkHear(m) {
+  if (m.k === 'hi' && Talk.side === 'a') { if (performance.now() - Talk.offerAt > 2500) await talkOffer(); }
+  else if (m.k === 'offer' && Talk.side === 'b') {
+    const pc = talkPc(m.sid); Talk.hiAt = performance.now(); await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); await pc.setLocalDescription(await pc.createAnswer()); if (Talk.pc === pc) talkNoteOut({ k: 'answer', sid: m.sid, sdp: pc.localDescription.sdp });
+  } else if (!Talk.pc || m.sid !== Talk.sid) return;
+  else if (m.k === 'answer' && Talk.pc.signalingState === 'have-local-offer') await Talk.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp });
+  else if (m.k === 'ice') await Talk.pc.addIceCandidate(m.c).catch(() => {});
+}
+
+/* ---------- on the line ---------- */
+const talkSend = (o, quick) => { const c = quick ? Talk.f : Talk.c; if (c && c.readyState === 'open' && c.bufferedAmount < 60000) { try { c.send(JSON.stringify(o)); } catch (_) {} } };
+function talkLive() {
+  Talk.st = 'live'; Talk.rx = Talk.pingAt = performance.now(); if (!Talk.since) Talk.since = Date.now(); Talk.away = false; Talk.slow = 0;
+  const me = Id.me; talkSend({ me: me ? { name: me.name, a: me.a.map(Number), path: me.path.slice(0, 160).map(p => [+p[0].toFixed(3), +p[1].toFixed(3)]) } : {} });
+  if (Talk.side === 'a') { const pal = Talk.room.startsWith('ch-') ? Talk.room : Talk.palRoom = Talk.palRoom || 'ch-' + hex32(); talkSend({ pal }); talkPal(pal); }
+  talkSend({ find: Talk.find, duet: Talk.duet, talk: Talk.on }); if (!Talk.met) { bell(69, 0.3); bell(76, 0.3, 0.1); bell(81, 0.3, 0.2); pulse = 0.7; } Talk.met = true; talkUi();
+  const used = Talk.room, run = Talk.run; if (Talk.side === 'a') setTimeout(() => { if (run === Talk.run && Talk.st === 'live') talkPost('leave', null, used); }, 6000);   // leave nothing behind at the meeting point
+}
+const talkPal = room => { Talk.pal = { room, name: themName() }; save('pal', Talk.pal); };   // so next time needs no code
+const num = (v, a, b) => typeof v === 'number' && isFinite(v) ? clamp(v, a, b) : 0;
+function talkGot(m) {                                           // it comes from another phone, so check everything
+  if (m.me) { const q = m.me, ok = Array.isArray(q.path) && q.path.length > 1 && Array.isArray(q.a); Talk.them = { name: typeof q.name === 'string' && /^[A-Z ]{3,24}$/.test(q.name) ? q.name : 'YOUR FRIEND', ...(ok ? { a: [0, 1, 2].map(i => q.a[i] ? 1 : 0), path: q.path.slice(0, 160).map(p => [num(p && p[0], -99, 99), num(p && p[1], -2, 2)]) } : {}) }; if (Talk.pal) { Talk.pal.name = Talk.them.name; save('pal', Talk.pal); } talkUi(); }
+  if (typeof m.pal === 'string' && /^ch-[0-9a-f]{32}$/.test(m.pal)) talkPal(m.pal);
+  if ('talk' in m) { const was = Talk.theyOn; Talk.theyOn = !!m.talk; if (was !== Talk.theyOn) { talkChirp(Talk.theyOn); if (Talk.theyOn) pulse = 0.3; talkText(); if (Talk.hush) $('talkOut').play().then(() => { Talk.hush = false; }, () => {}); } }
+  if ('find' in m) { Talk.findP = !!m.find; if (!Talk.findP) Talk.loc = null; else if (!Talk.find) toast(themName() + ' wants to find you. Tap FIND if that’s OK.', 4500); talkUi(); }
+  if ('duet' in m) { Talk.duetP = !!m.duet; if (Talk.duetP && !Talk.duet) toast(themName() + ' wants to play together. Tap DUET to join.', 4500); if (!Talk.duetP) talkVoice(null); talkUi(); }
+  if (Array.isArray(m.loc)) Talk.loc = { lat: num(m.loc[0], -90, 90), lon: num(m.loc[1], -180, 180), acc: num(m.loc[2], 0, 9999), at: performance.now() };
+  if (Array.isArray(m.w)) { Talk.wave = m.w.slice(0, 48).map(v => num(v, -1, 1)); Talk.waveAt = performance.now(); }
+  if (Array.isArray(m.d)) talkVoice(m.d);
+  if (Array.isArray(m.t)) { const now = performance.now(), ids = new Set(); for (const t of m.t.slice(0, 10)) { if (!Array.isArray(t)) continue; const id = String(t[0]).slice(0, 12), p = [num(t[1], 0, 1), num(t[2], 0, 1)], o = Talk.far.get(id); ids.add(id); if (o) { o.path.push(p); if (o.path.length > 18) o.path.shift(); o.at = now; } else { Talk.far.set(id, { path: [p], at: now }); Talk.sparks.push({ p, at: now, ink: themInk() }); } } for (const id of [...Talk.far.keys()]) if (!ids.has(id)) Talk.far.delete(id); }
+  if ('away' in m) { Talk.away = !!m.away; if (Talk.away) Talk.theyOn = false; talkUi(); }
+  if (m.bye) talkStop(['OVER AND OUT', themName() + ' left the channel.'], true);
+}
+function talkChirp(up) {                                        // the little radio blip before and after the other person speaks
+  if (!A.ctx || A.ctx.state !== 'running') return; const c = A.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+  o.type = 'square'; o.frequency.setValueAtTime(up ? 880 : 1320, t); o.frequency.setValueAtTime(up ? 1320 : 880, t + 0.05); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.005); g.gain.setValueAtTime(0.05, t + 0.095); g.gain.linearRampToValueAtTime(0, t + 0.11); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.12);
+}
+function talkUnplug() {
+  const pc = Talk.pc; Talk.pc = Talk.c = Talk.f = null; if (pc) { try { pc.close(); } catch (_) {} } Talk.theyOn = false; Talk.far.clear(); Talk.loc = null; talkVoice(null);
+}
+function talkDrop() {                                           // lost them: go back to the meeting point and link up again by itself
+  if (Talk.st !== 'live' && Talk.st !== 'link') return; talkUnplug(); const was = Talk.st; if (was === 'link') { Talk.offerAt = Math.min(Talk.offerAt, performance.now() - 11000); return; }
+  Talk.st = 'link'; Talk.linkAt = performance.now(); Talk.findP = Talk.duetP = false; talkUi(); talkAgain(Talk.run);
+}
+// Dropped calls meet again on the pair's own private channel, so it works even if one of you reopened Vectra
+async function talkAgain(run) {
+  if (Talk.pal) Talk.room = Talk.pal.room; Talk.after = 0; Talk.out = [];
+  for (;;) { const r = await talkPost('join'); if (run !== Talk.run || Talk.st === 'live') return; if (r.side) { Talk.side = r.side; break; } if (r.err !== 'down' && r.err !== 'full' && r.err !== 'slow') return talkStop(['LINE CLOSED', 'Tap CALL to try again.']); talkSay('NO SIGNAL', 'Still trying. TALK needs Wi-Fi or cell signal.'); await nap(r.err === 'down' ? 1500 : 5000); if (run !== Talk.run) return; }
+  if (Talk.side === 'b') talkNoteOut({ k: 'hi' }); talkPump(run);
+}
+function talkStop(say, theirs) {
+  const had = Talk.st; Talk.run++; if (Talk.kick) Talk.kick(); if (!theirs && had === 'live') talkSend({ bye: 1 });
+  if (!theirs && Talk.room && had !== 'idle' && had !== 'dial') talkPost('leave');
+  const pc = Talk.pc; Talk.pc = null; if (pc) setTimeout(() => pc.close(), 250); talkUp(); if (Talk.duet) talkDuet(false); talkUnplug();
+  if (Talk.stream) { Talk.stream.getTracks().forEach(t => t.stop()); if (Talk.src) Talk.src.disconnect(); Talk.stream = Talk.src = Talk.an = null; } $('talkOut').srcObject = null;
+  Object.assign(Talk, { st: 'idle', open: false, find: false, findP: false, duet: false, duetP: false, palRoom: '', away: false, slow: 0 }); Talk.touch.clear(); session(); talkUi(); if (say) { talkSay(...say); if (tab !== 'talk') toast(say[0] + '. ' + say[1], 3500); }
+}
+
+/* ---------- hold to talk ---------- */
+async function talkDown() {
+  if (Talk.st !== 'live' || Talk.on) return; Talk.held = true;
+  const t = Talk.stream && Talk.stream.getAudioTracks()[0]; if (!t || t.readyState !== 'live') { if (!await talkMic()) { toast('Vectra can’t hear you. Allow the microphone for this site.', 4000); return; } if (!Talk.held && !Talk.open) return; }
+  Talk.on = true; Talk.stream.getAudioTracks()[0].enabled = true; talkSend({ talk: 1 }); talkUi();
+}
+function talkUp() { Talk.held = false; if (!Talk.on || (Talk.open && Talk.st === 'live')) return; Talk.on = false; const t = Talk.stream && Talk.stream.getAudioTracks()[0]; if (t) t.enabled = false; talkSend({ talk: 0 }); talkUi(); }
+
+/* ---------- playing together ---------- */
+function talkDuet(on) { Talk.duet = on; if (on) { A.held = null; setMuted(false); } else { hush(); talkVoice(null); } talkSend({ duet: on }); talkUi(); }
+function talkVoice(d) {                                         // their tilt, played by your phone
+  const c = A.ctx, V = Talk.voice; if (!d || !Talk.duet || !c) { if (V) { const t = c.currentTime; V.g.gain.cancelScheduledValues(t); V.g.gain.setTargetAtTime(0, t, 0.04); V.o.forEach(o => o.stop(t + 0.3)); Talk.voice = null; } return; }
+  const f = num(d[0], 40, 2400) || 200, cut = num(d[1], 100, 9000) || 800, e = num(d[2], 0, 1), t = c.currentTime;
+  if (!V) { const g = c.createGain(), lp = c.createBiquadFilter(); g.gain.value = 0; lp.type = 'lowpass'; lp.Q.value = 5; lp.frequency.value = cut; lp.connect(g); g.connect(A.loopBus); const o = [['square', 6], ['triangle', -6]].map(([type, det]) => { const q = c.createOscillator(); q.type = type; q.detune.value = det; q.frequency.value = f; q.connect(lp); q.start(); return q; }); Talk.voice = { g, lp, o }; return talkVoice(d); }
+  V.o.forEach(o => o.frequency.setTargetAtTime(f, t, 0.02)); V.lp.frequency.setTargetAtTime(cut, t, 0.05); V.g.gain.setTargetAtTime(0.1 + 0.14 * e, t, 0.08); Talk.dAt = performance.now();
+}
+
+/* ---------- every frame, on every tab ---------- */
+function talkTick(now) {
+  if (Talk.st !== 'live') return;
+  if (now - Talk.sentAt < 45) return; Talk.sentAt = now;
+  if (Talk.on && Talk.an) { const b = Talk.buf; Talk.an.getFloatTimeDomainData(b); let k = 0, mx = 0; for (let i = 1; i < 500; i++) if (b[i-1] < 0 && b[i] >= 0) { k = i; break; } const w = []; for (let i = 0; i < 48; i++) { const v = b[k + i * 10]; w.push(v); } for (const v of b) mx = Math.max(mx, Math.abs(v)); const s = 1 / Math.max(0.12, mx); Talk.mine = w.map(v => +(v * s).toFixed(2)); Talk.mineAt = now; talkSend({ w: Talk.mine }, true); }
+  if (Talk.duet) talkSend({ d: [Math.round(A.freq * 10) / 10, Math.round(A.cut), +S.energy.toFixed(2)] }, true);
+  if (Talk.voice && now - Talk.dAt > 1500) talkVoice(null);
+  if (Talk.touched) { Talk.touched = false; talkSend({ t: [...Talk.touch].map(([id, p]) => [id, +p[0].toFixed(3), +p[1].toFixed(3)]) }); }
+}
+setInterval(() => {
+  if (Talk.st !== 'live') return; const now = performance.now(); talkSend({ p: 1 });
+  if (Talk.find && Talk.findP && G.fix && now - G.at < 15000) { const p = nowPos(); talkSend({ loc: [+p.lat.toFixed(6), +p.lon.toFixed(6), Math.round(G.fix.acc)] }); }
+  if (now - Talk.rx > (Talk.away ? 45000 : 7000)) talkDrop();
+  if (tab === 'talk') talkText();
+}, 1000);
+
+/* ---------- the screen ---------- */
+const away = m => mph ? (m < 300 ? Math.round(m * 3.28084 / 5) * 5 + ' FT' : (m / 1609.34).toFixed(m < 16000 ? 1 : 0) + ' MI') : (m < 1000 ? Math.round(m / 5) * 5 + ' M' : (m / 1000).toFixed(m < 10000 ? 1 : 0) + ' KM');
+function talkWhere() {                                          // where they are, compared to where the phone points
+  if (!Talk.find || !Talk.findP || !Talk.loc || !G.fix || performance.now() - Talk.loc.at > 20000) return null;
+  const me = nowPos(), d = metres(me, Talk.loc), m = qMat(S.q), t = (K.north || 0) * RAD, f = [m[1] * m[8] - m[2] * m[7], m[4] * m[8] - m[5] * m[7]], face = Math.atan2(f[0], f[1]) * DEG - t * DEG;
+  return { d, rel: wrap(bearing(me, Talk.loc) - face), rough: d < Math.max(12, (G.fix.acc + Talk.loc.acc) * 0.7), north: K.north !== null };
+}
+function talkText() {
+  if (Talk.st !== 'live') return; const n = themName(), w = talkWhere();
+  $('talkTop').textContent = n === 'YOUR FRIEND' || w ? 'ON THE LINE\n' + span2((Date.now() - Talk.since) / 1000) : span2((Date.now() - Talk.since) / 1000);
+  if (Talk.away) return talkSay(n, 'has Vectra in the background. Hang on.');
+  if (w) { const a = Math.abs(w.rel), side = a < 22 ? 'straight ahead' : a > 158 ? 'right behind you' : (a < 68 ? 'ahead, to the ' : a < 112 ? 'to your ' : 'behind you, to the ') + (w.rel > 0 ? 'right' : 'left'); return talkSay(w.rough ? 'RIGHT HERE' : away(w.d), w.rough ? `${n} is so close that GPS can’t split you. Look up!` : w.north ? `${n} is ${side}.` : `to ${n}. Lay the phone flat for a second to find the direction.`); }
+  if (Talk.find) return talkSay(n, !Talk.findP ? 'Waiting for them to tap FIND too. Nobody’s location is sent until you both do.' : G.fix ? 'Waiting for their GPS.' : G.wanted ? 'Waiting for your GPS.' : 'Location is blocked on this phone, so FIND can’t work.');
+  if (Talk.duet) return talkSay(n, Talk.duetP ? 'You’re playing together. Tilt!' : 'You’re playing solo. Waiting for them to tap DUET.');
+  talkSay(n, Talk.theyOn ? 'is talking' : Talk.on ? 'can hear you' : 'Hold the button and talk. Touch the screen and they’ll see it.');
+}
+const span2 = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function talkUi() {
+  const s = Talk.st, idle = s === 'idle', liveNow = s === 'live', box = $('vTalk'); box.dataset.st = s; box.classList.toggle('on', Talk.on);
+  const set = (id, show, txt) => { const b = $(id); b.hidden = !show; if (txt !== undefined && b.textContent !== txt) b.textContent = txt; };
+  set('talkIn', idle && !Talk.invite); set('talkJoin', idle && !Talk.invite); set('talkEnd', !idle || !!Talk.invite, liveNow ? 'HANG UP' : Talk.invite ? 'NOT NOW' : 'CANCEL'); set('talkPal', idle && !Talk.invite && !!Talk.pal, Talk.pal ? 'CALL ' + Talk.pal.name : ''); set('talkForget', idle && !Talk.invite && !!Talk.pal);
+  set('talkFind', liveNow); set('talkDuet', liveNow); set('talkFree', liveNow); set('talkCopy', s === 'wait' && !Talk.room.startsWith('ch-'));
+  $('talkBar').hidden = !(idle && !Talk.invite) && !liveNow && $('talkCopy').hidden;
+  for (const [id, on, ask] of [['talkFind', Talk.find, Talk.findP], ['talkDuet', Talk.duet, Talk.duetP], ['talkFree', Talk.open, false]]) { $(id).setAttribute('aria-pressed', on); $(id).classList.toggle('ask', ask && !on); }
+  const code = !Talk.room.startsWith('ch-'), wait = s === 'wait';
+  $('talkGo').textContent = Talk.invite && idle ? 'ANSWER' : idle ? 'START A CHANNEL' : liveNow ? (Talk.on ? 'TALKING' : 'HOLD TO TALK') : wait && code && Talk.side === 'a' && !Talk.met ? 'SEND THE LINK' : 'CONNECTING'; $('talkGo').disabled = s === 'dial' || s === 'link' || (wait && (!code || Talk.side === 'b' || Talk.met));
+  $('talkPill').hidden = !liveNow || tab === 'talk'; $('talkPill').textContent = Talk.on ? 'ON AIR' : 'TALK'; $('talkPill').classList.toggle('on', Talk.on); $('app').classList.toggle('call', !$('talkPill').hidden); $('talkTop').textContent = '';
+  document.querySelector('[data-tab=talk]').classList.toggle('live', liveNow);
+  if (idle) Talk.invite ? talkSay(Talk.invite, 'Someone’s calling. Answer to talk, phone to phone.') : talkSay('WALKIE-TALKIE', 'Talk to any phone, anywhere. No account, no number.');
+  else if (wait) Talk.met ? talkSay('LOST THEM', 'Waiting for ' + themName() + ' to come back.') : code && Talk.side === 'a' ? talkSay(Talk.room, 'Send the link, or have them type this code in TALK.') : talkSay('CALLING', 'Waiting for ' + themName() + (code ? '.' : ' to open TALK and tap CALL.'));
+  else if (s === 'link') talkSay(Talk.met ? 'RECONNECTING' : 'FOUND THEM', Talk.met ? 'The line dropped. Linking up again.' : 'Linking the two phones.');
+  else if (liveNow) talkText();
+  if (tab === 'talk') { const now = $('vTalk').offsetHeight + ':' + $('talkBar').hidden; if (Talk.lay !== now) { Talk.lay = now; resize(); } }
+}
+function talkOrb(x, px, py, R, who, ink, hot, now) {
+  const g = x.createRadialGradient(px, py, R * 0.2, px, py, R * (1.9 + hot * 0.7)); g.addColorStop(0, ink); g.addColorStop(1, 'transparent'); x.globalAlpha = 0.2 + 0.4 * hot; x.fillStyle = g; x.beginPath(); x.arc(px, py, R * 2.6, 0, 7); x.fill();
+  x.globalAlpha = 1; x.fillStyle = '#05080a'; x.beginPath(); x.arc(px, py, R, 0, 7); x.fill(); x.beginPath(); x.arc(px, py, R, 0, 7); glow(x, ink, 2 + hot * 2);
+  if (who && who.path) { sigil(x, who, px, py, R * 0.8); } else { x.fillStyle = ink; x.beginPath(); x.arc(px, py, R * 0.24, 0, 7); x.fill(); x.globalAlpha = 0.5; x.strokeStyle = ink; x.lineWidth = 1.5; x.beginPath(); x.arc(px, py, R * (0.45 + 0.12 * Math.sin(now / 500)), 0, 7); x.stroke(); }
+  x.globalAlpha = 1;
+}
+function drawTalk(dt, now) {
+  const v = views.cTalk, x = v.x, w = v.w, h = v.h; if (!w) return; x.globalAlpha = 1; x.clearRect(0, 0, w, h);
+  const liveNow = Talk.st === 'live', wide = innerWidth > innerHeight && w > h * 1.3, them = themInk(), words = wide ? 0 : $('talkText').offsetHeight + 16, flat = !wide && h - words < 250, R = flat ? clamp((h - words - 62) * 0.36, 16, 30) : Math.min(w, h) * (wide ? 0.13 : 0.1), W = liveNow && !flat ? talkWhere() : null;
+  const cx = wide ? w * 0.72 : w / 2, top = wide ? h * 0.24 : Math.max(62 + R, h * 0.2), bot = wide ? h * 0.76 : Math.min(Math.max(top + R * 3, h * 0.64), h - words - R - 14), row = (58 + h - words) / 2, mid = (top + bot) / 2, joined = liveNow ? 1 : Talk.st === 'link' ? 0.35 : 0;
+  Talk.j = lerp(Talk.j || 0, joined, ease(dt, 0.35)); Talk.k = lerp(Talk.k || 0, W && W.north && !W.rough ? 1 : 0, ease(dt, 0.3)); Talk.lv = lerp(Talk.lv, Talk.on ? 1 : 0, ease(dt, 0.08)); Talk.theirLv = lerp(Talk.theirLv, Talk.theyOn ? 1 : 0, ease(dt, 0.08));
+  const ring = Math.min((bot - top) / 2 + R * 0.4, w * 0.36), a = W ? W.rel * RAD : 0; if (W) { const q = Talk.az === undefined ? a : Talk.az; Talk.az = q + wrap((a - q) * DEG) * RAD * ease(dt, 0.12); }
+  const mine = [cx, lerp(bot, mid, Talk.k)], theirs = [lerp(cx, cx + Math.sin(Talk.az || 0) * ring, Talk.k), lerp(top - (1 - Talk.j) * R * 0.3, mid - Math.cos(Talk.az || 0) * ring, Talk.k)];
+  if (flat) { const alone = Talk.st === 'idle' && !Talk.invite; mine[0] = alone ? cx : w * 0.2; theirs[0] = w * 0.8; mine[1] = theirs[1] = row; }
+  // calling out into the dark
+  if (!liveNow && !calmMotion) for (let i = 0; i < 4; i++) { const k = (now / 3200 + i / 4) % 1, busy = Talk.st !== 'idle' || Talk.invite; x.globalAlpha = (1 - k) * (busy ? 0.55 : 0.22); x.strokeStyle = Talk.invite ? them : ACC; x.lineWidth = 1.6; x.beginPath(); x.arc(...(Talk.invite ? theirs : mine), R + k * Math.max(w, h) * 0.55, 0, 7); x.stroke(); } x.globalAlpha = 1;
+  if (Talk.k > 0.02) { x.save(); x.translate(cx, mid); x.globalAlpha = Talk.k; for (let i = 0; i < 72; i++) { const b = i * 5 * RAD, L = i % 18 ? 5 : 12; x.strokeStyle = i % 18 ? '#2b3f46' : '#7f979c'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(Math.sin(b) * (ring + R + 6), -Math.cos(b) * (ring + R + 6)); x.lineTo(Math.sin(b) * (ring + R + 6 + L), -Math.cos(b) * (ring + R + 6 + L)); x.stroke(); } x.restore(); x.globalAlpha = 1; }
+  // the beam: your voice runs along it one way, theirs the other
+  const dx = theirs[0] - mine[0], dy = theirs[1] - mine[1], D = Math.hypot(dx, dy) || 1, ux = dx / D, uy = dy / D, L = Math.max(0, D - 2 * R - 8), from = R + 4;
+  if (Talk.j > 0.05 && L > 0) {
+    const run = (wave, fresh, ink, rev, amp) => { x.beginPath(); for (let i = 0; i <= 64; i++) { const k = i / 64, s = wave && fresh ? wave[Math.min(47, Math.floor(k * 47.9))] : 0, e = Math.sin(Math.PI * k), o = (s * amp + (calmMotion ? 0 : Math.sin(k * 9 + (rev ? 1 : -1) * now / 260) * 2.5)) * e, r = from + L * Talk.j * k; const px = mine[0] + ux * r - uy * o, py = mine[1] + uy * r + ux * o; i ? x.lineTo(px, py) : x.moveTo(px, py); } glow(x, ink, amp > 5 ? 2.6 : 1.2); };
+    run(null, 0, '#2f4a52', 0, 0); const amp = Math.min(w * 0.3, 90); if (Talk.lv > 0.03) run(Talk.mine, now - Talk.mineAt < 400, ACC, 0, amp * Talk.lv + 6); if (Talk.theirLv > 0.03) run(Talk.wave, now - Talk.waveAt < 500, them, 1, amp * Talk.theirLv + 6);
+    for (const [lv, ink, rev] of [[Talk.lv, ACC, 0], [Talk.theirLv, them, 1]]) if (lv > 0.1) for (let i = 0; i < 7; i++) { let k = (now / 900 + i / 7) % 1; if (rev) k = 1 - k; const r = from + L * k; x.fillStyle = ink; x.globalAlpha = lv * Math.sin(Math.PI * k); x.beginPath(); x.arc(mine[0] + ux * r, mine[1] + uy * r, 3.2, 0, 7); x.fill(); } x.globalAlpha = 1;
+  }
+  if (Talk.st !== 'idle' || Talk.invite) { x.save(); talkOrb(x, theirs[0], theirs[1], R * (liveNow ? 1 : 0.8), Talk.them, liveNow || Talk.invite ? them : '#3c555d', Talk.theirLv, now); x.restore(); }
+  talkOrb(x, mine[0], mine[1], R * (Talk.st === 'idle' && !Talk.invite && !flat ? 1.5 : 1), Id.me, ACC, Talk.lv, now);
+  if (Talk.k > 0.5) { x.fillStyle = them; const r = ring - R - 14; x.save(); x.translate(cx, mid); x.rotate(Talk.az); x.globalAlpha = Talk.k; x.beginPath(); x.moveTo(0, -r); x.lineTo(9, -r + 15); x.lineTo(0, -r + 10); x.lineTo(-9, -r + 15); x.fill(); x.restore(); }
+  // their fingers on your glass
+  let near = null; for (const [id, f] of Talk.far) { if (now - f.at > 12000) { Talk.far.delete(id); continue; } const p = f.path[f.path.length - 1], q = f.at2 = f.at2 ? [lerp(f.at2[0], p[0], ease(dt, 0.04)), lerp(f.at2[1], p[1], ease(dt, 0.04))] : p; (f.tr = f.tr || []).push(q); if (f.tr.length > 26) f.tr.shift(); x.lineCap = 'round'; for (let i = 1; i < f.tr.length; i++) { x.globalAlpha = i / f.tr.length * 0.6; x.strokeStyle = them; x.lineWidth = 2 + i / 2.4; x.beginPath(); x.moveTo(f.tr[i-1][0] * w, f.tr[i-1][1] * h); x.lineTo(f.tr[i][0] * w, f.tr[i][1] * h); x.stroke(); }
+    const px = q[0] * w, py = q[1] * h, g = x.createRadialGradient(px, py, 3, px, py, 54); g.addColorStop(0, '#fff'); g.addColorStop(0.18, them); g.addColorStop(1, 'transparent'); x.globalAlpha = 0.85; x.fillStyle = g; x.beginPath(); x.arc(px, py, 54, 0, 7); x.fill(); x.globalAlpha = 1;
+    for (const m of Talk.touch.values()) if (Math.hypot(m[0] * w - px, m[1] * h - py) < 52) near = [px / w, py / h]; }
+  if (near && !Talk.near) { for (const [i, n] of [74, 78, 81, 86].entries()) bell(n, 0.2, i * 0.07); pulse = 0.8; for (let i = 0; i < 5; i++) Talk.sparks.push({ p: near, at: now + i * 90, ink: i % 2 ? them : ACC, big: 1 }); toast('You’re touching, through the glass.', 1800); } Talk.near = !!near;
+  Talk.sparks = Talk.sparks.filter(s => now - s.at < 900).slice(-24); for (const s of Talk.sparks) { const k = (now - s.at) / 900; if (k < 0) continue; x.globalAlpha = 1 - k; x.strokeStyle = s.ink; x.lineWidth = 3; x.beginPath(); x.arc(s.p[0] * w, s.p[1] * h, 16 + (1 - Math.pow(1 - k, 3)) * (s.big ? 190 : 80), 0, 7); x.stroke(); } x.globalAlpha = 1;
+}
+for (const [ev, down] of [['pointerdown', 1], ['pointermove', 0]]) $('cTalk').addEventListener(ev, e => { if (Talk.st !== 'live' || (!down && !Talk.touch.has(e.pointerId))) return; if (down) { try { $('cTalk').setPointerCapture(e.pointerId); } catch (_) {} } const r = $('cTalk').getBoundingClientRect(); Talk.touch.set(e.pointerId, [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)]); Talk.touched = true; });
+for (const ev of ['pointerup', 'pointercancel']) $('cTalk').addEventListener(ev, e => { if (Talk.touch.delete(e.pointerId)) Talk.touched = true; });
+for (const id of ['talkGo', 'talkPill']) {
+  const b = $(id); b.addEventListener('pointerdown', e => { if (Talk.st !== 'live') return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} if (Talk.open) { talkOpen(false); return; } talkDown(); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, talkUp);
+  b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && Talk.st === 'live') { e.preventDefault(); if (!e.repeat) talkDown(); } }); b.addEventListener('keyup', talkUp);
+}
+function talkOpen(on) { Talk.open = on; if (on) talkDown(); else talkUp(); talkUi(); }
+$('talkGo').addEventListener('click', () => {
+  if (Talk.st === 'idle') { const c = Talk.invite; Talk.invite = ''; if (c) history.replaceState(null, '', location.pathname); talkBegin(c ? 'join' : 'open', c); }
+  else if (Talk.st === 'wait' && !$('talkGo').disabled) talkShare();
+});
+const talkUrl = () => location.origin + location.pathname + '#' + Talk.room;
+async function talkShare() { if (navigator.share) { try { return await navigator.share({ title: 'Vectra', text: `Talk to me on Vectra. The code is ${Talk.room}.`, url: talkUrl() }); } catch (e) { if (e.name === 'AbortError') return; } } talkCopy(); }
+function talkCopy() { (navigator.clipboard ? navigator.clipboard.writeText(talkUrl()) : Promise.reject()).then(() => toast('Link copied. Send it to them.', 3000), () => toast('Read them the code: ' + Talk.room, 4000)); }
+$('talkCopy').addEventListener('click', talkCopy);
+function talkJoin() { const c = talkCode($('talkIn').value); if (!c) return talkSay('WHAT’S THE CODE?', 'It looks like NOVA-427.'); $('talkIn').value = ''; talkBegin('join', c); }
+$('talkJoin').addEventListener('click', talkJoin); $('talkIn').addEventListener('keydown', e => { if (e.key === 'Enter') talkJoin(); });
+$('talkPal').addEventListener('click', () => talkBegin('join', Talk.pal.room)); $('talkForget').addEventListener('click', () => { Talk.pal = null; save('pal', null); talkUi(); });
+$('talkEnd').addEventListener('click', () => { if (Talk.invite) { Talk.invite = ''; history.replaceState(null, '', location.pathname); talkUi(); } else talkStop(Talk.st === 'live' ? ['OVER AND OUT', 'Tap CALL to pick up where you left off.'] : null); });
+$('talkFind').addEventListener('click', () => { Talk.find = !Talk.find; if (Talk.find) { startGps(); if (!Talk.findP) toast('When you both tap FIND, you’ll see each other’s location until one of you turns it off.', 4500); } else Talk.loc = null; talkSend({ find: Talk.find }); talkUi(); });
+$('talkDuet').addEventListener('click', () => talkDuet(!Talk.duet)); $('talkFree').addEventListener('click', () => talkOpen(!Talk.open));
+document.addEventListener('visibilitychange', () => { if (Talk.st !== 'live') return; if (document.hidden) { Talk.open = false; talkUp(); talkSend({ away: true }); } else { talkSend({ away: false }); Talk.rx = Math.max(Talk.rx, performance.now() - 4000); $('talkOut').play().catch(() => {}); } });
+addEventListener('pagehide', () => { if (Talk.st === 'live') talkSend({ away: true }); });
+function talkInvite() { const c = location.hash.length > 4 && talkCode(decodeURIComponent(location.hash.slice(1))); if (!c || Talk.st !== 'idle') return; Talk.invite = c; $('hello').textContent = 'Someone wants to talk. Tap to answer.'; if (running) openTab('talk'); talkUi(); }
+addEventListener('hashchange', talkInvite);
+
 /* ---------- tabs ---------- */
 let tab = 'synth';
-const TABS = { synth: 'vSynth', drive: 'vDrive', touch: 'vTouch', sky: 'vSky', lab: 'vLab' }, order = Object.keys(TABS);
-const playing = () => tab === 'synth' && !Id.open;
+const TABS = { synth: 'vSynth', drive: 'vDrive', touch: 'vTouch', talk: 'vTalk', sky: 'vSky', lab: 'vLab' }, order = Object.keys(TABS);
+const playing = () => (tab === 'synth' || (tab === 'talk' && Talk.duet)) && !Id.open;
 function openTab(name) {
-  const dir = Math.sign(order.indexOf(name) - order.indexOf(tab)), moved = tab !== name; tab = name; if (moved) hush();
+  const dir = Math.sign(order.indexOf(name) - order.indexOf(tab)), moved = tab !== name; tab = name; if (moved) { if (Talk.duet) talkDuet(false); else hush(); }
   if (name === 'sky' && !load('seen', 0)) { save('seen', 1); $('tabSky').textContent = 'SKY'; }
   for (const b of document.querySelectorAll('#nav button')) b.setAttribute('aria-selected', b.dataset.tab === name);
   $('navInk').style.transform = `translateX(${order.indexOf(name) * 100}%)`;
@@ -2441,7 +2740,7 @@ function openTab(name) {
   if (name === 'drive') { gateShow(); if (goMode === 'air') offlineCheck(); }
   $('cal').hidden = name !== 'synth'; $('sub').textContent = '// ' + (name === 'drive' && goMode === 'air' ? 'FLIGHT' : name.toUpperCase());
   if (Lab.cur) labClose();
-  resize();
+  talkUi(); resize();
   if (name === 'sky') openSky();
   if (name === 'touch') openTouch(); else { micOff(); if (Teach.on) teachStart(); }
 }
@@ -2484,11 +2783,12 @@ function frame(now) {
   S.energy = lerp(S.energy, drive, ease(dt, drive > S.energy ? 0.08 : 0.7));
 
   mapSound(dt);
-  gpsTick(performance.now(), dt); extrasTick();
+  gpsTick(performance.now(), dt); extrasTick(); talkTick(performance.now());
   if (Id.open) drawId(dt, performance.now());
   else if (tab === 'synth') { drawRadar(); drawGyro(); drawSeis(); drawScope(); drawText(now); }
   else if (tab === 'drive') drawDrive(performance.now());
   else if (tab === 'touch') drawBody(performance.now());
+  else if (tab === 'talk') drawTalk(dt, performance.now());
   else if (tab === 'sky') drawSky(performance.now());
   else drawLab(dt, performance.now());
 
@@ -2544,7 +2844,7 @@ function fail(msg) { $('error').textContent = msg; $('error').hidden = $('skip')
 function launch() {
   $('start').classList.add('gone'); $('start').inert = true; $('app').inert = false;
   if (document.activeElement) document.activeElement.blur();
-  field.gone = performance.now(); resize(); run();
+  field.gone = performance.now(); resize(); run(); if (Talk.invite) openTab('talk');
   // The dial flies into place as the radar on the synth screen
   const a = $('engage').getBoundingClientRect(), b = $('cRadar').getBoundingClientRect(), g = stageGeom(views.cRadar);
   if (!calmMotion && a.width && g.R > 0) $('cField').style.transform = `translate(${b.x + g.cx - a.x - a.width / 2}px, ${b.y + g.cy - a.y - a.height / 2}px) scale(${2 * g.R / (a.width - 10)})`; keepAwake(); setTimeout(() => { $('start').hidden = true; }, 750);
@@ -2575,7 +2875,7 @@ const wake = () => { if (A.ctx && A.ctx.state !== 'running' && !document.hidden)
 addEventListener('pointerup', wake); addEventListener('touchend', wake); addEventListener('online', () => { G.asked = 0; Map2.hold = 0; });
 document.addEventListener('visibilitychange', () => {
   if (!A.ctx && !running) return;
-  if (document.hidden) { hush(); if (A.ctx) A.ctx.suspend().catch(() => {}); }
+  if (document.hidden) { if (Talk.duet) talkDuet(false); hush(); if (A.ctx) A.ctx.suspend().catch(() => {}); }
   else { last = performance.now(); wake(); if (running) keepAwake(); }
 });
 
@@ -2592,7 +2892,7 @@ function makeRoom() {
   if (on !== document.body.classList.contains('hosted')) { document.body.classList.toggle('hosted', on); resize(); }
 }
 addEventListener('DOMContentLoaded', makeRoom); addEventListener('load', makeRoom); setInterval(makeRoom, 500);
-resize(); applyId(); requestAnimationFrame(drawField);
+resize(); applyId(); talkInvite(); requestAnimationFrame(drawField);
 })();
 </script>
 <!-- World map: Natural Earth (public domain). Airports: OurAirports (public domain).
