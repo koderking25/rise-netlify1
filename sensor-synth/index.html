@@ -735,13 +735,18 @@ function engage() {
   try { initAudio(); } catch (err) { audioError = err; }
 
   $('engage').disabled = true;
+  const askedAt = performance.now();
   Promise.all([pMotion, pOrient]).then(res => {
     $('engage').disabled = false;
     if (A.ctx && A.ctx.state !== 'running') A.ctx.resume().catch(() => {});   // the prompt can interrupt audio
-    if (res.some(r => r === 'denied' || r.startsWith('error')))
-      return fail('Motion access was declined, so the phone can’t report its tilt. Safari remembers that choice: fully close Safari, open this page again, tap Engage, then tap Allow.');
-    if (!window.isSecureContext)
-      return fail('Motion sensors only work on a secure page. Open this over https:// to use tilt and shake.');
+    const refused = res.some(r => r === 'denied' || r.startsWith('error'));
+    // File previews and embedded frames refuse without ever showing the prompt
+    if (!window.isSecureContext || (refused && (location.protocol !== 'https:' || window.top !== window)))
+      return fail('This is a preview, and previews can’t use the motion sensors. Open the page from an https:// link in Safari to use tilt and shake.');
+    if (refused && performance.now() - askedAt < 400)
+      return fail('Motion access was refused without asking you. If you’re in an app’s built-in browser, open this link in Safari. If you tapped Cancel earlier, fully close Safari and open the page again.');
+    if (refused)
+      return fail('Motion access was declined, so the phone can’t report its tilt. Fully close Safari, open this page again, tap Engage, then tap Allow.');
     if (!listening) {
       listening = true;
       addEventListener('deviceorientation', onOrientation);
