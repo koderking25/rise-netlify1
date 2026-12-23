@@ -100,7 +100,7 @@
   #mode[aria-checked="false"] span:first-child,
   #mode[aria-checked="true"]  span:last-child { background: var(--gyro); color: var(--bg); }
   #scale:disabled { opacity: .4; }
-  #mute[aria-pressed="true"] { background: var(--vib); border-color: var(--vib); color: var(--bg); }
+  #mute[aria-pressed="true"] { background: var(--gyro); border-color: var(--gyro); color: var(--bg); }
 
   #pulse { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; color: var(--g);
     box-shadow: inset 0 0 0 3px currentColor, inset 0 0 90px 10px currentColor; }
@@ -145,9 +145,8 @@
   #cTouch { position: fixed; z-index: 20; pointer-events: none; }
 
   /* ---------- drive ---------- */
-  #vDrive { grid-template-rows: minmax(0, 1.25fr) auto minmax(0, .8fr) auto; position: relative; }
+  #vDrive { grid-template-rows: 42px minmax(0, 1fr) auto auto minmax(0, 1.15fr) auto; position: relative; }
   #speedBox { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; padding-top: 5%; }
-  #spd { font: 700 clamp(72px, min(34vw, 19vh), 170px)/.8 var(--label); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
   #unit { pointer-events: auto; min-height: 44px; min-width: 88px; font: 700 19px/1 var(--label); letter-spacing: .08em; color: var(--gyro); }
   #spdState { font-size: 12px; color: var(--dim); text-align: center; }
   #vDrive.stale #spd { opacity: .3; } #vDrive.stale #spdState { color: var(--g); }
@@ -156,7 +155,6 @@
   #town.new { color: #fff; transition: none; }
   #road { font-size: 16px; line-height: 1.35; margin-top: 5px; } #region, #coords { font-size: 12.5px; line-height: 1.45; color: var(--dim); }
   #coords { color: var(--text); margin-top: 3px; }
-  #voice { position: absolute; top: 7px; right: 7px; z-index: 3; padding: 0 10px; height: 40px; font-size: 13px; }
   #voice[aria-pressed="true"] { background: var(--wave); border-color: var(--wave); color: var(--bg); }
   #stats { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 6px; }
   #stats div { padding-left: 9px; border-left: 1px solid var(--line); min-width: 0; }
@@ -168,6 +166,37 @@
   #gpsOn { height: auto; min-height: 62px; background: var(--wave); color: var(--bg); border: 0; font-size: 21px; flex: none; }
   #gpsErr { color: var(--text) !important; border-left: 3px solid var(--g); padding-left: 12px; }
 
+  #goBar { display: grid; grid-template-columns: 138px minmax(0,1fr) auto; gap: 7px; position: relative; z-index: 5; }
+  #goMode { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--panel); }
+  #goMode button { font: 700 15px/1 var(--label); letter-spacing: .06em; color: var(--dim); } #goMode [aria-pressed="true"] { background: var(--gyro); color: var(--bg); }
+  #goBar .btn { height: auto; min-width: 0; padding: 0 10px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #whereTo { color: var(--wave); text-transform: uppercase; }
+  #gaugeBox { container-type: size; }
+  #spd, #alt { font: 700 clamp(56px, min(32vw, 14vh), 150px)/.82 var(--label); font-size: min(35cqw, 37cqh); font-variant-numeric: tabular-nums; letter-spacing: -.01em; } #spd.over { color: var(--vib); }
+  .air #spd, .air #alt { font-size: min(11.5cqw, 33cqh); } .air #alt { font-size: min(9.6cqw, 27cqh); } .air #speedBox { right: 50%; } #unit { min-height: 26px !important; font-size: 17px !important; } .air #spdState, #altState { font-size: 11px; }
+  #altBox { position: absolute; inset: 0 0 0 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 5%; pointer-events: none; }
+  #altU { font: 700 15px/26px var(--label); letter-spacing: .08em; color: var(--g); } #altState { color: var(--dim); text-align: center; }
+  #vDrive.stale #alt { opacity: .5; } .air.stale #spd { opacity: .6 !important; }
+  #limit { position: absolute; left: 10px; top: 10px; width: 54px; height: 62px; border: 2px solid var(--text); border-radius: 9px; text-align: center; padding-top: 7px; }
+  #limit small { display: block; font: 700 11px/1 var(--label); letter-spacing: .05em; } #limit b { font: 700 32px/1.1 var(--label); }
+  #tripBar { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 10px; font: 700 18px/1.15 var(--label); letter-spacing: .02em; padding: 1px 3px; } #tripSide { color: var(--gyro); }
+  #tripMain { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  #tripTrack { grid-column: 1 / 3; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; } #tripInk { display: block; height: 100%; background: var(--gyro); transform-origin: left; transform: scaleX(0); transition: transform .6s; }
+  #mapBox #credit { position: absolute; right: 7px; left: 7px; bottom: 4px; margin: 0; font-size: 9px; text-align: right; text-shadow: 0 0 4px var(--bg), 0 0 2px var(--bg); pointer-events: none; white-space: nowrap; overflow: hidden; }
+  #stats { position: relative; padding-bottom: 12px; cursor: pointer; } #stats output { overflow: hidden; text-overflow: ellipsis; } #dots { position: absolute; bottom: -2px; left: 0; right: 0; text-align: center; font-size: 8px; color: var(--dim); }
+  #road, #region { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  #gate { top: 49px !important; } #gateAir { display: grid; gap: 12px; } #offline.ok { color: var(--gyro) !important; }
+  #whereSheet { position: absolute; inset: 0; z-index: 6; background: var(--bg); display: flex; flex-direction: column; gap: 12px; } #whereSheet h2 { font: 700 32px/1 var(--label); }
+  #whereForm { display: grid; grid-template-columns: minmax(0,1fr) 84px; gap: 7px; } #whereIn { height: 50px; font: 18px/1 var(--num); color: var(--text); background: var(--panel); border: 1px solid var(--dim); border-radius: 9px; padding: 0 12px; min-width: 0; -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none; } #whereForm .btn { height: 50px; background: var(--gyro); color: var(--bg); }
+  #whereNote { font-size: 13px; line-height: 1.45; color: #a9bfc1; } #whereList { flex: 1; min-height: 0; overflow: hidden; display: grid; gap: 6px; align-content: start; }
+  #whereList .btn { height: auto; min-height: 48px; padding: 7px 12px; text-align: left; display: block; width: 100%; min-width: 0; overflow: hidden; } #whereList b { display: block; font: 700 18px/1.15 var(--label); } #whereList span { display: block; font: 12px/1.35 var(--num); letter-spacing: 0; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #whereBtns { display: flex; gap: 7px; } #whereBtns .btn { flex: 1 1 auto; height: 48px; padding: 0 8px; }
+  #glass { position: fixed; inset: 0; z-index: 9; background: var(--bg); touch-action: none; } #glassDot { position: absolute; width: 64px; height: 64px; margin: -32px; border-radius: 50%; border: 3px solid var(--gyro); background: radial-gradient(circle, var(--gyro) 0 18%, transparent 22%); box-shadow: 0 0 26px var(--gyro); pointer-events: none; }
+  #glassText { position: absolute; left: 24px; right: 24px; top: 36%; text-align: center; pointer-events: none; opacity: .85; } #glassText b { font: 700 40px/1 var(--label); } #glassText p { font-size: 13px; margin-top: 6px; } #glassStop { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 12px); height: 44px; width: 120px; }
+  @media (max-height: 720px) and (orientation: portrait) { .trip #region { display: none; } #town { font-size: 30px; } #placeBox { padding: 8px 12px; } #road { margin-top: 2px; font-size: 14.5px; } #tripMain { font-size: 16px; -webkit-line-clamp: 1; } }
+  @media (max-height: 600px) and (orientation: portrait) { #vDrive #region, .trip #coords { display: none; } #town { font-size: 26px; } }
+  @media (max-width: 350px) { #goBar { grid-template-columns: 112px minmax(0,1fr) auto; gap: 5px; } #goBar .btn { padding: 0 6px; font-size: 13px; } #goMode button { font-size: 13px; letter-spacing: 0; } }
+
   /* ---------- touch ---------- */
   #vTouch { grid-template-rows: minmax(0, 1fr) auto; }
   #vTouch .hud { color: var(--wave); } #vTouch .hud span { display: block; font: 700 30px/1 var(--num); letter-spacing: -.04em; }
@@ -175,9 +204,8 @@
   #vTouch p { font-size: 12.5px; line-height: 1.45; color: #a9bfc1; }
 
   #tapBar { display: grid; gap: 8px; } #tapHelp { min-height: 46px; }
-  #tapBtns { display: grid; grid-template-columns: minmax(0,1.5fr) 1fr .8fr; gap: 7px; } #tapBtns .btn { min-width: 0; padding: 0 6px; height: 46px; }
-  #label { width: 100%; font: 700 16px/1 var(--label) !important; color: var(--text); -webkit-appearance: none; appearance: none; text-align: center; text-align-last: center; }
-  #label:disabled, #copyTaps:disabled { opacity: .45; }
+  #tapBtns { display: grid; grid-template-columns: minmax(0,1.6fr) 1fr; gap: 7px; } #tapBtns .btn { min-width: 0; padding: 0 6px; height: 46px; }
+  #copyTaps:disabled { opacity: .45; }
   #tapHelp.big { font: 700 21px/1.1 var(--label); letter-spacing: .02em; color: var(--text); }
   #teach { background: var(--g); border-color: var(--g); color: var(--bg); }
 
@@ -197,12 +225,11 @@
     #app { grid-template-columns: minmax(0,1fr); grid-template-rows: 38px minmax(0,1fr) 34px; grid-template-areas: "top" "view" "nav"; gap: 5px; }
     #vSynth { grid-template-columns: 1.05fr 1fr; grid-template-rows: minmax(0,1fr) minmax(0,1fr) 36px 42px;
       grid-template-areas: "stage seis" "stage scope" "stage read" "stage ctl"; }
-    #vDrive { grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0,1fr) auto; }
-    #vDrive { grid-template-rows: minmax(0,1fr) auto; } #gaugeBox { grid-row: 1 / 3; } #mapBox { display: none; }
+    #vDrive { grid-template-columns: 1fr 1.1fr; grid-template-rows: 38px minmax(0,1fr) auto auto; gap: 5px; } #goBar { grid-column: 1 / 3; } #gaugeBox { grid-column: 1; grid-row: 2; } #tripBar { grid-column: 1 / 3; grid-row: 3; } #placeBox { grid-column: 1 / 3; grid-row: 4; padding: 5px 10px; } #mapBox { grid-column: 2; grid-row: 2; } #stats, #region, #credit, #coords { display: none; } #town { font-size: 24px; } #road { font-size: 13px; margin: 0; }
     #gate { gap: 9px; } #gate h2 { font-size: 32px; } #gate p { font-size: 12.5px; } #gpsOn { min-height: 46px; }
     #skyMsg { top: 12%; font-size: 34px; }
   }
-  @media (max-height: 500px) and (orientation: portrait) { #vDrive { grid-template-rows: minmax(0,1fr) auto auto; } #mapBox { display: none; } #vTouch p { font-size: 11px; } }
+  @media (max-height: 500px) and (orientation: portrait) { #vDrive { grid-template-rows: 40px minmax(0,1fr) auto auto minmax(0,1.1fr); } #stats, #region, #coords { display: none; } #placeBox { padding: 6px 10px; } #town { font-size: 26px; } #road { font-size: 13px; margin-top: 2px; } #vTouch p { font-size: 11px; } }
 
   @media (prefers-reduced-motion: reduce) { #engage { animation: none; } #start { transition: none; } }
 
@@ -321,32 +348,37 @@
   <nav id="ctl" aria-label="Synth controls">
     <button id="mode" class="btn" type="button" role="switch" aria-checked="true" aria-label="Quantized scale mode"><span>THEREMIN</span><span>QUANTIZED</span></button>
     <button id="scale" class="btn" type="button">D MIN PENTA</button>
-    <button id="mute" class="btn" type="button" aria-pressed="false">MUTE</button><button id="beat" class="btn" type="button">ADD BEAT</button><button id="loop" class="btn" type="button">LOOP ME</button>
+    <button id="mute" class="btn" type="button" aria-pressed="false">PLAY SYNTH</button><button id="beat" class="btn" type="button">ADD BEAT</button><button id="loop" class="btn" type="button">LOOP ME</button>
   </nav>
   </div>
 
   <section id="vDrive" class="view" hidden aria-label="GPS speed and location">
+    <div id="goBar"><div id="goMode" role="group" aria-label="How are you travelling?"><button data-go="car" aria-pressed="true" type="button">CAR</button><button data-go="air" aria-pressed="false" type="button">PLANE</button></div>
+      <button id="whereTo" class="btn" type="button">WHERE TO?</button><button id="voice" class="btn" type="button" aria-pressed="false">SPEAK</button></div>
     <div id="gaugeBox" class="panel"><canvas id="cGauge"></canvas>
-      <div id="speedBox"><output id="spd">--</output><button id="unit" type="button" aria-label="Switch speed unit">KM/H</button><div id="spdState">Waiting for GPS</div></div>
-      <button id="voice" class="btn" type="button" aria-pressed="false">SAY TOWNS</button></div>
-    <div id="placeBox" class="panel"><div id="town">Finding you</div><div id="road"></div><div id="region"></div><div id="coords"></div><div id="credit">Place names © OpenStreetMap contributors, BigDataCloud</div></div>
-    <div id="mapBox" class="panel strip"><canvas id="cMap"></canvas><div class="hud tl" style="color:var(--gyro)">YOUR TRAIL</div><div class="hud tr" id="mapScale" style="color:var(--dim)"></div></div>
-    <div id="stats">
-      <div><small>HEADING</small><output id="dHead">--</output></div><div><small>ALTITUDE</small><output id="dAlt">--</output></div><div><small>GPS ERROR</small><output id="dAcc">--</output></div>
-      <div><small>TRIP</small><output id="dTrip">0.0</output></div><div><small>TIME</small><output id="dTime">0:00</output></div><div><small>TRIP TOP</small><output id="dMax">0</output></div>
-    </div>
-    <div id="gate"><h2>WHERE AM I, HOW FAST?</h2>
-      <p>For passengers. If you’re the one driving, hand the phone over.</p>
+      <div id="speedBox"><output id="spd">--</output><button id="unit" type="button" aria-label="Switch units">KM/H</button><div id="spdState">Waiting for GPS</div></div>
+      <div id="altBox" hidden><output id="alt">--</output><div id="altU">FEET</div><div id="altState"></div></div>
+      <div id="limit" hidden><small>LIMIT</small><b id="limitN"></b></div></div>
+    <div id="placeBox" class="panel"><div id="town">Finding you</div><div id="road"></div><div id="region"></div><div id="coords"></div></div>
+    <div id="tripBar" hidden><div id="tripMain"></div><div id="tripSide"></div><div id="tripTrack"><i id="tripInk"></i></div></div>
+    <div id="mapBox" class="panel strip"><canvas id="cMap"></canvas><div class="hud tl" id="mapTag" style="color:var(--gyro)">MAP</div><div class="hud tr" id="mapScale"></div><div id="credit"></div></div>
+    <div id="stats" role="button" tabindex="0" aria-label="Show more numbers"><div><small id="k0">HEADING</small><output id="v0">--</output></div><div><small id="k1">ALTITUDE</small><output id="v1">--</output></div><div><small id="k2">GPS ERROR</small><output id="v2">--</output></div><div><small id="k3">TRIP</small><output id="v3">--</output></div><div><small id="k4">TIME</small><output id="v4">--</output></div><div><small id="k5">TRIP TOP</small><output id="v5">--</output></div><span id="dots" aria-hidden="true"></span></div>
+    <div id="gate"><h2 id="gateH">WHERE AM I, HOW FAST?</h2>
+      <p id="gateCar">For passengers. If you’re the one driving, hand the phone over. To draw the roads and name your town, your position goes to OpenStreetMap services and BigDataCloud. Vectra doesn’t keep it.</p>
+      <div id="gateAir" hidden><p>Works in airplane mode. The whole world is on this phone, so nothing is sent anywhere.</p><p id="offline" role="status"></p><p>Hold the phone against a window. The first fix can take a few minutes up there, and it’s quicker if you turn this on at the gate.</p></div>
       <p id="gpsErr" role="alert" hidden></p>
-      <button id="gpsOn" class="btn" type="button">TURN ON GPS</button>
-      <p>To name your town and street, your position is sent to OpenStreetMap and BigDataCloud. Nothing is saved.</p></div>
+      <button id="gpsOn" class="btn" type="button">TURN ON GPS</button></div>
+    <div id="whereSheet" hidden><h2 id="whereH">WHERE TO?</h2>
+      <form id="whereForm"><input id="whereIn" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Destination"><button class="btn" type="submit">FIND</button></form>
+      <p id="whereNote" role="status"></p><div id="whereList"></div>
+      <div id="whereBtns"><button id="whereMaps" class="btn" type="button">OPEN IN GOOGLE MAPS</button><button id="whereClear" class="btn" type="button">CLEAR TRIP</button><button id="whereClose" class="btn" type="button">CLOSE</button></div></div>
   </section>
 
   <section id="vTouch" class="view" hidden aria-label="Touch and tap detector">
     <div class="panel"><canvas id="cBody"></canvas>
       <div class="hud tl"><b>FINGERS</b><span id="tN">0</span></div><div class="hud tr"><b>BODY TAPS</b><span id="tC">0</span></div>
       <div class="hud bl"><b>GRIP</b><span id="tGrip">--</span></div><div class="hud br"><b>LAST TAP</b><span id="tFace">Tap the back</span></div></div>
-    <div id="tapBar"><p id="tapHelp" role="status"></p><div id="tapBtns"><select id="label" class="btn" aria-label="Where did you just tap?" disabled></select><button id="teach" class="btn" type="button">TEACH</button><button id="copyTaps" class="btn" type="button" disabled>COPY</button></div></div>
+    <div id="tapBar"><p id="tapHelp" role="status"></p><div id="tapBtns"><button id="teach" class="btn" type="button">TEACH IT</button><button id="copyTaps" class="btn" type="button" disabled>COPY DATA</button></div></div>
   </section>
 
   <section id="vSky" class="view" hidden aria-label="Live sky">
@@ -368,6 +400,8 @@
     <div id="labStage" class="panel" hidden><canvas id="cLab"></canvas><button id="labBack" class="btn" type="button">ALL LABS</button><div id="labTop"></div>
       <div id="labText" role="status"><b id="labBig"></b><span id="labNote"></span></div><button id="labGo" class="btn" type="button"></button></div>
   </section>
+
+  <div id="glass" hidden><div id="glassDot"></div><div id="glassText"><b id="glassN"></b><p id="glassMsg" role="status">Tap each glowing dot with a firm fingertip.</p></div><button id="glassStop" class="btn" type="button">STOP</button></div>
 
   <nav id="nav" role="tablist" aria-label="Instruments">
     <button role="tab" data-tab="synth" aria-selected="true" type="button">SYNTH</button>
@@ -598,7 +632,7 @@ addEventListener('keydown', e => {
    oscillators > note envelope > 2x low-pass > level > pan > dry + delay + reverb
    > compressor > analyser (scope) > mute > speakers
    ============================================================ */
-const A = { ctx: null, muted: false, quant: true, scale: 0, midi: TUNE.rootMidi, held: null, freq: 293.66, cut: 1240, pan: 0 };
+const A = { ctx: null, muted: true, quant: true, scale: 0, midi: TUNE.rootMidi, held: null, freq: 293.66, cut: 1240, pan: 0 };
 const SCALES = [
   { name: 'D MIN PENTA', steps: [0, 3, 5, 7, 10] },
   { name: 'D LYDIAN', steps: [0, 2, 4, 6, 7, 9, 11] }
@@ -611,8 +645,7 @@ function initAudio() {
   if (A.ctx) { A.ctx.resume().catch(() => {}); return; }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) throw new Error('Web Audio is not available');
-  // Lets the synth play even when the ring/silent switch is on silent (iOS 17+)
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+  session();                                    // 'playback' ignores the ring/silent switch (iOS 17+)
   const c = new AC({ latencyHint: 'interactive' });
   A.ctx = c;
   c.resume().catch(() => {});
@@ -677,7 +710,11 @@ function initAudio() {
 
   applyMute();
 }
-const applyMute = () => { if (A.ctx) A.out.gain.setTargetAtTime(A.muted ? 0 : 0.8, A.ctx.currentTime, 0.03); };
+// The synth stays silent until you press PLAY. Other tabs keep their own sounds.
+const applyMute = () => { if (A.ctx) A.out.gain.setTargetAtTime(A.muted && playing() ? 0 : 0.8, A.ctx.currentTime, 0.03); };
+// 'ambient' lets your own music carry on until Vectra has something to play
+const session = () => { try { if (navigator.audioSession && !Mic.on && !Mic.busy) navigator.audioSession.type = (tab === 'synth' && !Id.open ? A.muted : tab === 'drive' || tab === 'touch') ? 'ambient' : 'playback'; } catch (_) {} };
+function setMuted(m) { A.muted = m; applyMute(); session(); $('mute').setAttribute('aria-pressed', !m); $('mute').textContent = m ? 'PLAY SYNTH' : 'STOP SYNTH'; }
 
 function mapSound(dt) {
   const t = clamp(S.pitch / TUNE.tiltRange, -1, 1) * TUNE.pitchSpan;
@@ -899,21 +936,30 @@ function drawText(now) {
   setText('tP', a(S.pitch)); setText('tR', a(S.roll)); setText('tY', a(S.yaw));
   setText('tX', sg(S.g[0], 2)); setText('tL', sg(S.g[1], 2)); setText('tK', ' ' + S.peak.toFixed(2)); setText('tG', S.gMag.toFixed(2));
   setText('tV', (S.vib / GRAV * 1000).toFixed(1) + ' mg');
-  setText('tS', !A.ctx || A.ctx.state !== 'running' ? 'TAP TO RESUME AUDIO' : A.muted ? 'MUTED' : '');
+  setText('tS', !A.ctx || A.ctx.state !== 'running' ? 'TAP TO RESUME AUDIO' : A.muted ? 'SILENT' : '');
   setText('note', noteName(A.midi)); setText('freq', A.freq.toFixed(1)); setText('cut', A.cut.toFixed(0));
   const p = Math.round(A.pan * 100); setText('pan', p === 0 ? 'C' : (p < 0 ? 'L' : 'R') + Math.abs(p));
 }
 
 /* ============================================================
-   DRIVE: GPS speed and place
+   GO: GPS speed and place, by car (live map) or plane (offline)
    ============================================================ */
-const G = { id: null, wanted: false, fix: null, at: 0, v: 0, P: 100, shown: 0, rej: 0, hist: [], trail: [], dist: 0, t0: 0, max: 0, head: null, source: '',
-  lookup: false, asked: 0, askedAt: null, wait: 12000, town: '', voice: false };
+const G = { id: null, wanted: false, fix: null, at: 0, v: 0, a: 0, P: 100, shown: 0, rej: 0, hist: [], trail: [], dist: 0, t0: 0, max: 0, head: null, alt: null, source: '',
+  lookup: false, asked: 0, askedAt: null, wait: 12000, town: '', area: '', voice: false, moving: 0, stopped: 0, top: null, page: 0, sprint: null, best: 0 };
 const mphPlaces = /-(US|GB|LR|MM)\b/i.test(navigator.language || '') && !/Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal|Moncton|Whitehorse|Iqaluit|Yellowknife|Goose_Bay|Glace_Bay|Thunder_Bay/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
-let mph = mphPlaces, unitPicked = false;
+let mph = mphPlaces, unitPicked = false, goMode = 'car';
+const Trips = { car: null, air: null };
 function metres(a, b) {
   const p = Math.sin((b.lat - a.lat) * RAD / 2), q = Math.sin((b.lon - a.lon) * RAD / 2);
   return 12742000 * Math.asin(Math.min(1, Math.sqrt(p*p + Math.cos(a.lat*RAD) * Math.cos(b.lat*RAD) * q*q)));
+}
+function bearing(a, b) {
+  const d = (b.lon - a.lon) * RAD, p = a.lat * RAD, q = b.lat * RAD;
+  return (Math.atan2(Math.sin(d) * Math.cos(q), Math.cos(p) * Math.sin(q) - Math.sin(p) * Math.cos(q) * Math.cos(d)) * DEG + 360) % 360;
+}
+function travel(a, brg, m) {                                  // where you end up on a great circle
+  const d = m / 6371000, p = a.lat * RAD, t = brg * RAD, la = Math.asin(Math.sin(p) * Math.cos(d) + Math.cos(p) * Math.sin(d) * Math.cos(t));
+  return { lat: la * DEG, lon: wrap(a.lon + Math.atan2(Math.sin(t) * Math.sin(d) * Math.cos(p), Math.cos(d) - Math.sin(p) * Math.sin(la)) * DEG) };
 }
 function startGps() {
   G.wanted = true;
@@ -927,7 +973,9 @@ function onGpsError(e) {
   if (e.code === 1) { stopGps(); G.wanted = false; gpsProblem('Location is blocked. In iPhone Settings, open Privacy & Security, then Location Services, then Safari Websites. Choose While Using and turn on Precise Location. Then reload this page.'); }
   // timeouts and lost signal: the watch keeps running and the stale state shows it
 }
-function gpsProblem(msg) { $('gpsErr').textContent = msg; $('gpsErr').hidden = false; $('gate').hidden = false; }
+function gpsProblem(msg) { $('gpsErr').textContent = msg; $('gpsErr').hidden = false; gateShow(); }
+// Car mode sends your position to map services, so it needs its own yes. Plane mode sends nothing.
+function gateShow() { $('gate').hidden = G.wanted && (goMode === 'air' || G.lookup); }
 
 function onFix(pos) {
   const c = pos.coords, f = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, t: pos.timestamp };
@@ -940,8 +988,8 @@ function onFix(pos) {
 
   // Best source: the GPS chip's own speed (Doppler shift, not distance over time).
   // Otherwise: distance over the last few seconds, ignored if it is within GPS error.
-  let z = null, R = 0.25;
-  if (typeof c.speed === 'number' && c.speed >= 0) { z = c.speed; G.source = 'GPS live'; }
+  let z = null, R = 0.25; G.doppler = typeof c.speed === 'number' && c.speed >= 0;
+  if (G.doppler) { z = c.speed; G.source = 'GPS live'; }
   else {
     const old = G.hist.find(h => f.t - h.t <= 8000 && f.t - h.t >= 2500);
     if (old) {
@@ -953,38 +1001,45 @@ function onFix(pos) {
     if (z < 0.6) z = 0;                                                       // GPS jitter while parked
     if (Math.abs(z - G.v) > 4 + 10 * dt && G.rej < 2 && G.max > 0) G.rej++;   // no car changes speed that fast: glitch
     else {
-      G.rej = 0; G.P += 6 * dt * dt;                                          // Kalman filter, one state
+      const was = G.v; G.rej = 0; G.P += 6 * dt * dt;                         // Kalman filter, one state
       const K = G.P / (G.P + R); G.v = Math.max(0, G.v + K * (z - G.v)); G.P *= 1 - K;
       if (z === 0 && G.v < 0.8) G.v = 0;
+      G.a = prev && dt < 3 && G.doppler ? lerp(G.a, clamp((G.v - was) / dt, -9, 6), 0.65) : 0;
       G.max = Math.max(G.max, G.v, 0.01);
     }
   }
   if (typeof c.heading === 'number' && c.heading >= 0 && G.v > 1.2) G.head = c.heading;
+  else if (prev && G.v > 3 && !G.doppler && metres(prev, f) > 6) G.head = bearing(prev, f);
   G.alt = typeof c.altitude === 'number' && c.altitudeAccuracy > 0 ? c.altitude : null;
+  if (G.alt !== null) { G.top = Math.max(G.top === null ? -1e9 : G.top, G.alt); Air.h.push([f.t / 1000, G.alt]); while (Air.h[0][0] < f.t / 1000 - 14) Air.h.shift(); }
+  if (prev && dt < 10) { if (G.v > 0.8) G.moving += dt; else G.stopped += dt; }
+  // Distance: speed over time is steadier than joining up jittery dots
   const lastTrail = G.trail[G.trail.length - 1];
-  if (f.acc < 50) {
-    const d = lastTrail ? metres(lastTrail, f) : 0;
-    if (!lastTrail || d > Math.max(8, f.acc * 0.5)) { if (lastTrail) G.dist += d; G.trail.push(f); if (G.trail.length > 1500) G.trail = G.trail.filter((_, i) => i % 2); }
-  }
+  if (prev && G.doppler && dt <= 5) G.dist += G.v * dt; else if (prev && f.acc < 80) { const d = metres(prev, f); if (d > Math.max(8, f.acc)) G.dist += d; }
+  if (f.acc < 80 && (!lastTrail || metres(lastTrail, f) > Math.max(8, f.acc * 0.5, G.v * 2))) { G.trail.push(f); if (G.trail.length > 1500) G.trail = G.trail.filter((_, i) => i % 2); }
+  // Best sprint from a standstill: 0-100 km/h, or 0-60 mph
+  const goal = mph ? 26.82 : 27.78;
+  if (G.v < 0.5) G.sprint = f.t; else if (G.sprint && G.v >= goal) { const s = (f.t - G.sprint) / 1000; if (s < 60 && s > 1.5) G.best = G.best ? Math.min(G.best, s) : s; G.sprint = null; }
   G.hist.push(f); while (G.hist.length && f.t - G.hist[0].t > 10000) G.hist.shift();
-  G.fix = f;
-  $('gate').hidden = true;
-  if (G.lookup) lookUp();
+  G.fix = f; gateShow();
+  if (goMode === 'car' && !G.flewOnce && G.v > 75 && G.alt > 1500) { G.flewOnce = true; setGo('air'); toast('Looks like you’re flying, so here’s plane mode.', 4500); }
+  if (goMode === 'car' && G.lookup) { lookUp(); mapTick(); snap(); routeTick(); }
 }
 
+async function getJson(url, ms = 9000) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms);
+  try { const r = await fetch(url, { signal: stop.signal }); if (!r.ok) throw 0; return await r.json(); } catch (_) { return null; } finally { clearTimeout(t); }
+}
 async function lookUp() {
   const f = G.fix, now = performance.now();
-  if (!f || G.busy || (G.asked && now - G.asked < G.wait) || (G.askedAt && metres(G.askedAt, f) < 40)) return;
+  if (goMode !== 'car' || !f || G.busy || (G.asked && now - G.asked < G.wait) || (G.askedAt && metres(G.askedAt, f) < 40)) return;
   G.busy = true; G.asked = now;
-  const get = async url => {
-    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 9000);
-    try { const r = await fetch(url, { signal: stop.signal }); if (!r.ok) throw 0; return await r.json(); } catch (_) { return null; } finally { clearTimeout(t); }
-  };
   const lat = f.lat.toFixed(5), lon = f.lon.toFixed(5);
   const [osm, bdc] = await Promise.all([
-    get(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=en`),
-    get(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`)]);
+    getJson(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=en`),
+    getJson(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`)]);
   G.busy = false;
+  if (goMode !== 'car') return;
   if (!osm && !bdc) { G.wait = Math.min(G.wait * 1.6, 60000); if (!G.town) { setText('town', 'Place lookup offline'); setText('road', 'Retrying. Speed and position still work.'); } return; }
   G.wait = 12000; G.askedAt = f;
   const a = (osm && osm.address) || {}, b = bdc || {};
@@ -992,66 +1047,399 @@ async function lookUp() {
   if (cc && !unitPicked) mph = ['us', 'gb', 'lr', 'mm'].includes(cc);
   const town = a.city || a.town || a.village || a.hamlet || b.city || b.locality || a.municipality || a.county || 'Off the map';
   const area = a.neighbourhood || a.suburb || a.quarter || a.city_district || (b.locality !== town ? b.locality : '');
-  const road = a.road ? (G.v < 4 && a.house_number ? 'Near ' + a.house_number + ' ' : 'On ') + a.road : '';
-  setText('road', [road, area && area !== town ? area : ''].filter(Boolean).join(', '));
+  G.area = area && area !== town ? area : ''; G.street = a.road || ''; G.house = a.house_number || ''; roadText();
   setText('region', [...new Set([a.county || a.region, a.state || b.principalSubdivision, a.country || b.countryName, a.postcode])].filter(x => x && x !== town).join(', '));
-  if (town !== G.town) {
-    const first = !G.town; G.town = town; setText('town', town);
-    $('town').classList.add('new'); setTimeout(() => $('town').classList.remove('new'), 900);
-    if (!first) { bell(74, 0.25); bell(81, 0.2, 0.14); say('Welcome to ' + town); }
-  }
+  if (town !== G.town) { const first = !G.town; G.town = town; newPlace(town, first ? '' : 'Welcome to ' + town); }
+}
+function newPlace(name, words) {
+  setText('town', name); $('town').classList.add('new'); setTimeout(() => $('town').classList.remove('new'), 900);
+  if (words && tab === 'drive') { bell(74, 0.25); bell(81, 0.2, 0.14); } if (words) say(words);
+}
+function roadText() {                                         // the snapped road is fresher than the address lookup
+  const r = Map2.road, road = r ? 'On ' + r : G.street ? (G.v < 4 && G.house ? 'Near ' + G.house + ' ' : 'On ') + G.street : '';
+  setText('road', [road, G.area].filter(Boolean).join(', '));
 }
 function say(t) { if (G.voice && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } }
 const compass = d => ['N','NE','E','SE','S','SW','W','NW'][Math.round(d / 45) % 8];
 const unitV = v => v * (mph ? 2.236936 : 3.6), unitD = m => mph ? m / 1609.344 : m / 1000;
+const howFar = m => { const d = unitD(m); return (d >= 100 ? Math.round(d).toLocaleString('en') : d.toFixed(1)) + (mph ? ' mi' : ' km'); };
+const nearBy = m => mph ? (m < 300 ? Math.max(50, Math.round(m * 3.28084 / 50) * 50) + ' ft' : unitD(m).toFixed(1) + ' mi') : m < 950 ? Math.max(10, Math.round(m / 10) * 10) + ' m' : (m / 1000).toFixed(1) + ' km';
+const high = m => Math.round(mph ? m * 3.28084 : m).toLocaleString('en') + (mph ? ' ft' : ' m');
+const span = s => { const m = Math.max(0, Math.round(s / 60)); return m < 60 ? m + ' min' : Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; };
+const clock = (ms, tz) => { try { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: tz || undefined }); } catch (_) { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } };
 
+// Where you are this instant: the last fix, carried forward along your heading
+function nowPos() {
+  const f = G.fix; if (!f) return null;
+  const age = (performance.now() - G.at) / 1000, limit = goMode === 'air' && G.v > 50 ? 1200 : 3;
+  return G.head === null || G.v < 1 ? f : travel(f, G.head, G.v * Math.min(age, limit));
+}
 function gpsTick(now, dt) {
   const age = (now - G.at) / 1000;
   // iOS can silently stop sending fixes after a call or app switch, so restart the watch
-  if (G.wanted && G.id !== null && age > 25 && !document.hidden) { stopGps(); startGps(); }
-  G.stale = !G.fix || (now - G.at) / 1000 > (G.v < 1 ? 15 : 5);
-  G.shown = lerp(G.shown, G.v, ease(dt, 0.35));
+  if (G.wanted && G.id !== null && age > (goMode === 'air' ? 60 : 25) && !document.hidden) { const at = G.at; stopGps(); startGps(); if (G.fix) { G.at = at; G.retry = now; } }
+  G.stale = !G.fix || age > (G.v < 1 ? 15 : 5);
+  // Fixes arrive once a second. Carry your acceleration forward so the number doesn't lag.
+  const lead = G.stale || Math.abs(G.a) < 0.4 || G.v === 0 ? 0 : G.a * Math.min(age, 1.1);
+  G.shown = lerp(G.shown, Math.max(0, G.v + lead), ease(dt, 0.16));
 }
-function drawDrive(now) {
-  const v = views.cGauge, x = v.x, cx = v.w / 2, cy = v.h * 0.55, R = Math.min(v.w * 0.46, v.h * 0.5) - 6;
-  x.clearRect(0, 0, v.w, v.h);
-  if (R > 20) {
-    const full = mph ? 90 : 140, a0 = 0.78 * Math.PI, a1 = 2.22 * Math.PI, k = clamp(unitV(G.shown) / full, 0, 1), at = f => a0 + (a1 - a0) * f;
-    x.lineCap = 'butt'; x.strokeStyle = '#1c2a30'; x.lineWidth = 9; x.beginPath(); x.arc(cx, cy, R, a0, a1); x.stroke();
-    for (let s = 0; s <= full; s += 10) { const a = at(s / full), big = s % 20 === 0, r = R - 9 - (big ? 9 : 4);
-      x.strokeStyle = '#5e7a80'; x.lineWidth = big ? 2 : 1; x.beginPath(); x.moveTo(cx + Math.cos(a)*(R-9), cy + Math.sin(a)*(R-9)); x.lineTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r); x.stroke(); }
-    if (k > 0.002 && !G.stale) { x.beginPath(); x.arc(cx, cy, R, a0, at(k)); x.strokeStyle = ACC; x.globalAlpha = 0.16; x.lineWidth = 24; x.stroke(); x.globalAlpha = 1; x.lineWidth = 9; x.stroke(); }
+
+/* ---------- the car's live map: OpenStreetMap vector tiles, drawn in neon ---------- */
+const Map2 = { o: null, tiles: {}, url: null, busy: 0, road: '', off: [0, 0], offTo: [0, 0], h: null, limits: [], limitAt: null, limitTry: 0, limit: null };
+const Z = 14, tileX = lon => (lon + 180) / 360 * 2 ** Z, tileY = lat => (1 - Math.asinh(Math.tan(lat * RAD)) / Math.PI) / 2 * 2 ** Z;
+const xy = (lat, lon) => [(lon - Map2.o.lon) * 111320 * Math.cos(Map2.o.lat * RAD), (lat - Map2.o.lat) * 111132];
+function readTile(ab) {                                       // a small reader for the Mapbox Vector Tile format
+  const b = new Uint8Array(ab), dv = new DataView(ab), td = new TextDecoder(), out = {}; let p = 0;
+  const vi = () => { let r = 0, m = 1, c; do { c = b[p++]; r += (c & 127) * m; m *= 128; } while (c > 127); return r; };
+  const each = (end, fn) => { while (p < end) { const k = vi(), w = k & 7; let a = 0, z = 0; if (w === 0) a = vi(); else { const n = w === 2 ? vi() : w === 1 ? 8 : 4; a = p; z = p + n; } fn(Math.floor(k / 8), a, z); if (w !== 0) p = z; } };
+  const str = (a, z) => td.decode(b.subarray(a, z)), WANT = { transportation: 1, transportation_name: 1, water: 1, building: 1, landcover: 1, park: 1 };
+  each(b.length, (f, a, z) => {
+    if (f !== 3) return; const keys = [], vals = [], raw = []; let name = '', ext = 4096; p = a;
+    each(z, (f, a, z) => {
+      if (f === 1) name = str(a, z); else if (f === 2) raw.push([a, z]); else if (f === 3) keys.push(str(a, z)); else if (f === 5) ext = a;
+      else if (f === 4) { let v = null; p = a; each(z, (f, a, z) => { v = f === 1 ? str(a, z) : f === 2 ? dv.getFloat32(a, true) : f === 3 ? dv.getFloat64(a, true) : a; }); vals.push(v); }
+    });
+    if (!WANT[name]) return;
+    out[name] = raw.map(([a, z]) => {
+      const F = { tags: {}, type: 0, geo: [] }; p = a;
+      each(z, (f, a, z) => {
+        if (f === 3) F.type = a;
+        else if (f === 2) { p = a; while (p < z) { const k = keys[vi()]; F.tags[k] = vals[vi()]; } }
+        else if (f === 4) { p = a; let x = 0, y = 0, ring = null; const zz = () => { const n = vi(); return n % 2 ? -(n + 1) / 2 : n / 2; };
+          while (p < z) { const c = vi(), op = c & 7; for (let n = c >> 3; n--;) { if (op === 7) { ring && ring.push(ring[0]); continue; } x += zz(); y += zz(); if (op === 1) F.geo.push(ring = []); ring.push([x / ext, y / ext]); } } }
+      });
+      return F;
+    });
+  });
+  return out;
+}
+const WIDTH = { motorway: 11, trunk: 10, primary: 8.5, secondary: 7, tertiary: 6, minor: 4.5, service: 2.5 };
+function buildTile(ab, tx, ty) {
+  const L = readTile(ab), n = 2 ** Z, at = ([x, y]) => xy(Math.atan(Math.sinh(Math.PI * (1 - 2 * (ty + y) / n))) * DEG, (tx + x) / n * 360 - 180);
+  const T = { water: new Path2D(), green: new Path2D(), house: new Path2D(), roads: {}, segs: [], names: [], used: performance.now() };
+  const add = (P, line) => line.forEach((q, i) => i ? P.lineTo(q[0], q[1]) : P.moveTo(q[0], q[1]));
+  for (const f of L.water || []) if (f.type === 3) for (const g of f.geo) add(T.water, g.map(at));
+  for (const f of [...(L.landcover || []), ...(L.park || [])]) if (f.type === 3) for (const g of f.geo) add(T.green, g.map(at));
+  for (const f of L.building || []) if (f.type === 3) for (const g of f.geo) add(T.house, g.map(at));
+  for (const f of L.transportation || []) {
+    const c = f.tags.class; if (f.type !== 2 || !WIDTH[c]) continue;
+    for (const g of f.geo) { const q = g.map(at); add(T.roads[c] || (T.roads[c] = new Path2D()), q); T.segs.push({ c, one: f.tags.oneway || 0, q }); }
   }
-  const m = views.cMap, y = m.x;
-  y.clearRect(0, 0, m.w, m.h);
-  if (m.w && m.h && G.fix) {
-    const o = G.fix, kx = 111320 * Math.cos(o.lat * RAD), pts = G.trail.map(p => [(p.lon - o.lon) * kx, (p.lat - o.lat) * 110950]);
-    let ext = 60; for (const p of pts) ext = Math.max(ext, Math.abs(p[0]) / (m.w / m.h), Math.abs(p[1]));
-    const s = (m.h / 2 - 14) / ext, mx = m.w / 2, my = m.h / 2;
-    const nice = [50,100,200,500,1000,2000,5000,10000,20000,50000,100000].find(n => n > ext * 0.4) || 200000;
-    y.strokeStyle = '#1c2a30'; y.lineWidth = 1; for (let r = nice; r * s < m.w; r += nice) { y.beginPath(); y.arc(mx, my, r * s, 0, 7); y.stroke(); }
-    if (pts.length) { y.beginPath(); pts.forEach((p, i) => i ? y.lineTo(mx + p[0]*s, my - p[1]*s) : y.moveTo(mx + p[0]*s, my - p[1]*s)); y.lineTo(mx, my); glow(y, ACC, 2); }
-    y.save(); y.translate(mx, my); y.rotate((G.head || 0) * RAD); y.fillStyle = '#fff'; y.beginPath();
-    if (G.head === null) y.arc(0, 0, 5, 0, 7); else { y.moveTo(0, -10); y.lineTo(7, 8); y.lineTo(0, 4); y.lineTo(-7, 8); } y.fill(); y.restore();
-    setText('mapScale', 'ring ' + (nice < 1000 ? nice + ' m' : nice / 1000 + ' km'));
+  for (const f of L.transportation_name || []) { const name = f.tags.name_en || f.tags['name:latin'] || f.tags.name || f.tags.ref; if (f.type === 2 && name && WIDTH[f.tags.class]) for (const g of f.geo) T.names.push({ name: f.tags.name && f.tags.ref && /motorway|trunk/.test(f.tags.class) ? f.tags.ref + ', ' + name : name, q: g.map(at) }); }
+  return T;
+}
+async function mapTick() {
+  const f = G.fix, M = Map2; if (!f) return;
+  if (!M.o || metres(M.o, f) > 30000) { M.o = { lat: f.lat, lon: f.lon }; M.tiles = {}; M.limits = []; M.limitAt = null; M.h = null; }
+  limitTick();
+  if (M.busy > 3 || performance.now() < (M.hold || 0)) return;
+  if (!M.url) { M.busy++; const j = await getJson('https://tiles.openfreemap.org/planet'); M.busy--; if (!j || !j.tiles) { M.hold = performance.now() + 8000; return; } M.url = j.tiles[0]; }
+  // Everything within view, plus what you'll reach in the next half minute
+  const ahead = G.head === null ? f : travel(f, G.head, Math.min(G.v * 30, 1200)), want = new Set(), o = M.o;
+  for (const [q, r] of [[f, 700], [ahead, 900]]) for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) want.add(Math.floor(tileX(q.lon + a * r / (111320 * Math.cos(q.lat * RAD)))) + '/' + Math.floor(tileY(q.lat + b * r / 111132)));
+  for (const k of want) {
+    if (M.tiles[k]) { M.tiles[k].used = performance.now(); continue; }
+    M.tiles[k] = { used: performance.now(), wait: true }; M.busy++;
+    const [tx, ty] = k.split('/').map(Number);
+    fetch(M.url.replace('{z}', Z).replace('{x}', tx).replace('{y}', ty)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(ab => { if (M.o === o) { M.tiles[k] = buildTile(ab, tx, ty); snap(); } }).catch(() => { if (M.o === o) delete M.tiles[k]; M.hold = performance.now() + 6000; }).finally(() => { M.busy--; });
+  }
+  const keys = Object.keys(M.tiles); if (keys.length > 36) keys.sort((a, b) => M.tiles[a].used - M.tiles[b].used).slice(0, keys.length - 30).forEach(k => delete M.tiles[k]);
+}
+function nearestOn(q, p) {                                    // closest point on a line: [distance, x, y, direction in degrees]
+  let best = [1e9];
+  for (let i = 1; i < q.length; i++) {
+    const a = q[i-1], b = q[i], dx = b[0] - a[0], dy = b[1] - a[1], l = dx*dx + dy*dy; if (!l) continue;
+    const t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l, 0, 1), x = a[0] + t * dx, y = a[1] + t * dy, d = Math.hypot(p[0] - x, p[1] - y);
+    if (d < best[0]) best = [d, x, y, Math.atan2(dx, dy) * DEG];
+  }
+  return best;
+}
+const askew = (dir, one) => { if (G.head === null || G.v < 3) return 0; let d = Math.abs(wrap(dir - G.head)); if (one === -1) d = 180 - d; return one ? d : Math.min(d, 180 - d); };
+// Put you on the road you're actually driving on: the closest one that also points the way you're heading
+function snap() {
+  const M = Map2, f = G.fix; if (!f || !M.o) return;
+  const p = xy(f.lat, f.lon), reach = clamp(f.acc * 1.6, 18, 45); let best = null, name = null;
+  for (const T of Object.values(M.tiles)) { if (!T.segs) continue;
+    for (const s of T.segs) { const r = nearestOn(s.q, p); if (r[0] > reach) continue; const cost = r[0] + askew(r[3], s.one) * 0.6 + (s.c === 'service' ? 9 : 0); if (!best || cost < best.cost) best = { cost, r }; } }
+  const ok = best && best.cost < reach + 12; M.offTo = ok ? [best.r[1] - p[0], best.r[2] - p[1]] : [0, 0]; M.on = !!ok;
+  if (ok) for (const T of Object.values(M.tiles)) for (const s of T.names || []) { const r = nearestOn(s.q, [best.r[1], best.r[2]]); if (r[0] < 14) { const cost = r[0] + askew(r[3], 0) * 0.6 - (s.name === M.road ? 4 : 0); if (cost < 25 && (!name || cost < name.cost)) name = { cost, name: s.name }; } }
+  // a side street you're only passing shouldn't flash up: it has to win twice
+  const n = name ? name.name : ''; if (n === M.road) M.cand = null; else if (M.cand === n || !M.road) { M.road = n; M.cand = null; roadText(); } else M.cand = n;
+  M.limit = null; let lb = 1e9;
+  for (const w of M.limits) { const r = nearestOn(w.q, ok ? [best.r[1], best.r[2]] : p), cost = r[0] + askew(r[3], 0) * 0.6; if (r[0] < 16 && cost < 25 && cost < lb) { lb = cost; M.limit = w.v; } }
+}
+// Speed limits come from a busy volunteer server. When it doesn't answer, there's just no sign.
+async function limitTick() {
+  const M = Map2, f = G.fix, now = performance.now(); if (M.limitBusy || now < M.limitTry || (M.limitAt && metres(M.limitAt, f) < 900)) return;
+  M.limitBusy = true; const c = G.head === null ? f : travel(f, G.head, Math.min(700, G.v * 25)), o = M.o;
+  const j = await getJson('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(`[out:json][timeout:10];way(around:1600,${c.lat.toFixed(4)},${c.lon.toFixed(4)})[highway][maxspeed];out tags geom qt;`), 14000);
+  M.limitBusy = false; M.limitFail = j ? 0 : (M.limitFail || 0) + 1; M.limitTry = performance.now() + (j ? 15000 : Math.min(300000, 20000 * 2 ** M.limitFail));
+  if (!j || !j.elements || M.o !== o) return;
+  M.limitAt = f; M.limits = j.elements.map(e => { const m = /^(\d+)\s*(mph)?$/.exec((e.tags && e.tags.maxspeed) || ''); return m && e.geometry ? { v: +m[1] * (m[2] ? 0.44704 : 1 / 3.6), q: e.geometry.map(g => xy(g.lat, g.lon)) } : null; }).filter(Boolean); snap();
+}
+function drawRoads(v, dt) {
+  const M = Map2, x = v.x, pos = nowPos(), P = xy(pos.lat, pos.lon), k = ease(dt, 0.5), T = Trips.car, R = T && T.route, d = v.el.width / v.w;
+  M.off = M.off.map((o, i) => lerp(o, M.offTo[i], k)); P[0] += M.off[0]; P[1] += M.off[1];
+  if (G.head !== null) M.h = M.h === null ? G.head : wrap(M.h + wrap(G.head - M.h) * ease(dt, 0.45));
+  M.s = lerp(M.s || 200, clamp(140 + G.v * 11, 140, 560), ease(dt, 1.5));
+  const s = v.h * 0.66 / M.s, h = (M.h || 0) * RAD, mx = v.w / 2, my = v.h * 0.72;
+  x.save(); x.setTransform(d, 0, 0, d, 0, 0); x.translate(mx, my); x.rotate(-h); x.scale(s, -s); x.translate(-P[0], -P[1]);
+  const all = Object.values(M.tiles).filter(t => t.segs);
+  x.fillStyle = '#0a1a14'; for (const t of all) x.fill(t.green); x.fillStyle = '#0b3344'; for (const t of all) x.fill(t.water, 'evenodd');
+  if (s > 0.2) { x.fillStyle = '#122027'; x.strokeStyle = '#2b4650'; x.lineWidth = 0.7 / s; for (const t of all) { x.fill(t.house, 'evenodd'); x.stroke(t.house); } }
+  x.lineJoin = x.lineCap = 'round';
+  for (const c of ['service', 'minor', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway']) { x.strokeStyle = { service: '#24414b', minor: '#39616e', tertiary: '#4d8494', secondary: '#4d8494' }[c] || '#ff8a2b'; x.lineWidth = Math.max(WIDTH[c], WIDTH[c] * 0.28 / s); for (const t of all) if (t.roads[c]) x.stroke(t.roads[c]); }
+  if (R && R.o === M.o) { x.strokeStyle = ACC; x.globalAlpha = 0.25; x.lineWidth = Math.max(18, 12 / s); x.stroke(R.path); x.globalAlpha = 1; x.lineWidth = Math.max(5, 4 / s); x.stroke(R.path); }
+  if (G.trail.length > 1) { x.beginPath(); G.trail.forEach((p, i) => { const q = xy(p.lat, p.lon); i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); }); x.strokeStyle = '#fff'; x.globalAlpha = 0.35; x.lineWidth = 1.6 / s; x.stroke(); x.globalAlpha = 1; }
+  x.restore();
+  x.save(); x.translate(mx, my); x.fillStyle = ACC; x.globalAlpha = 0.18; x.beginPath(); x.arc(0, 0, 21, 0, 7); x.fill(); x.globalAlpha = 1; x.fillStyle = '#fff'; x.strokeStyle = '#05080a'; x.lineWidth = 2; x.beginPath();
+  if (G.head === null) x.arc(0, 0, 6, 0, 7); else { x.moveTo(0, -13); x.lineTo(9, 10); x.lineTo(0, 5); x.lineTo(-9, 10); x.closePath(); } x.stroke(); x.fill(); x.restore();
+  return all.length;
+}
+
+/* ---------- car trips: route, next turn, honest arrival time ---------- */
+async function getRoute() {
+  const T = Trips.car, f = G.fix; if (!T || !f || T.busy) return;
+  T.busy = true; T.asked = performance.now();
+  const j = await getJson(`https://router.project-osrm.org/route/v1/driving/${f.lon.toFixed(5)},${f.lat.toFixed(5)};${T.lon.toFixed(5)},${T.lat.toFixed(5)}?overview=full&geometries=geojson&annotations=duration&steps=true`, 15000);
+  T.busy = false; if (Trips.car !== T) return;
+  const r = j && j.code === 'Ok' && j.routes[0]; if (!r) { T.fail = true; return; }
+  T.fail = false; const leg = r.legs[0], pts = r.geometry.coordinates.map(c => ({ lat: c[1], lon: c[0] })), D = [0], S2 = [0];
+  for (let i = 1; i < pts.length; i++) { D.push(D[i-1] + metres(pts[i-1], pts[i])); S2.push(S2[i-1] + (leg.annotation.duration[i-1] || 0)); }
+  const fit = r.duration / (S2[S2.length-1] || 1); let c = 0;    // stops at junctions are in the total but not in the pieces
+  const steps = leg.steps.map(s => { const at = c; c += s.distance; return { at, m: s.maneuver, name: s.name || s.ref || '' }; });
+  T.route = { pts, D, S: S2.map(v => v * fit), steps, i: 0, len: D[D.length-1], o: null };
+  if (!T.len0) { T.len0 = T.route.len; T.g0 = G.dist; T.s0 = Date.now(); } T.leg = { t: Date.now(), left: T.route.S[S2.length-1] };
+  save('trip.car', slim(T)); routeTick();
+}
+const slim = T => T && { name: T.name, sub: T.sub, lat: T.lat, lon: T.lon, code: T.code, tz: T.tz, from: T.from, len0: T.len0, s0: T.s0, set: T.set };
+function routeTick() {
+  const T = Trips.car, f = G.fix; if (!T || !f || goMode !== 'car') return;
+  const R = T.route, now = performance.now();
+  if (!R) { if (!T.busy && now - (T.asked || -1e9) > 15000) getRoute(); return; }
+  if (R.o !== Map2.o && Map2.o) { R.o = Map2.o; R.path = new Path2D(); R.q = R.pts.map(p => xy(p.lat, p.lon)); R.q.forEach((q, i) => i ? R.path.lineTo(q[0], q[1]) : R.path.moveTo(q[0], q[1])); }
+  if (!R.q) return;
+  const p = xy(f.lat, f.lon); let best = [1e9, 0, 0];
+  const scan = (a, b) => { for (let i = Math.max(1, a); i < Math.min(R.q.length, b); i++) { const u = R.q[i-1], w = R.q[i], dx = w[0]-u[0], dy = w[1]-u[1], l = dx*dx + dy*dy || 1e-9, t = clamp(((p[0]-u[0])*dx + (p[1]-u[1])*dy) / l, 0, 1), d = Math.hypot(p[0]-u[0]-t*dx, p[1]-u[1]-t*dy); if (d < best[0]) best = [d, i, t]; } };
+  scan(R.i - 5, R.i + 250); if (best[0] > 60) scan(1, R.q.length);
+  const [d, i, t] = best; T.offBy = d;
+  if (d > 70 + f.acc) { T.lost = (T.lost || 0) + 1; if (T.lost > 5 && now - T.asked > 20000) { T.lost = 0; getRoute(); } return; }
+  T.lost = 0; R.i = i; const at = lerp(R.D[i-1], R.D[i], t); T.left = R.len - at; T.at = at;
+  // The route's own timing, corrected by how you've actually been doing. There's no live traffic data here.
+  const plain = R.S[R.S.length-1] - lerp(R.S[i-1], R.S[i], t), spent = (Date.now() - T.leg.t) / 1000, should = T.leg.left - plain;
+  T.pace = should > 120 ? lerp(1, clamp(spent / should, 0.75, 2), clamp(should / 900, 0, 0.85)) : 1; T.eta = plain * T.pace;
+  T.next = R.steps.find(s => s.at > at + 4 && s.m.type !== 'depart' && !(s.m.type === 'new name' || (s.m.type === 'continue' && (!s.m.modifier || s.m.modifier === 'straight')))) || R.steps[R.steps.length-1];
+  if (T.left < 60 && !T.done) { T.done = true; newPlace(G.town || T.name, 'You have arrived at ' + T.name); }
+}
+function turnText(T) {
+  if (T.done) return ['★', 'You’re here: ' + T.name];
+  if (!T.route) return ['', T.fail ? 'Can’t reach the route service. Retrying.' : 'Finding the best route'];
+  const s = T.next; if (!s) return ['', T.name]; const m = s.m, mod = m.modifier || '', on = s.name ? (m.type === 'arrive' ? '' : ' onto ' + s.name) : '';
+  const arrow = m.type === 'arrive' ? '★' : /roundabout|rotary/.test(m.type) ? '↻' : /uturn/.test(mod) ? '↶' : /left/.test(mod) ? (/slight/.test(mod) ? '↖' : '←') : /right/.test(mod) ? (/slight/.test(mod) ? '↗' : '→') : '↑';
+  const what = m.type === 'arrive' ? 'Arrive' : /roundabout|rotary/.test(m.type) ? 'Roundabout' + (m.exit ? ', exit ' + m.exit : '') : /uturn/.test(mod) ? 'U-turn' : m.type === 'merge' ? 'Merge' : /ramp/.test(m.type) ? 'Take the ramp' : m.type === 'fork' ? 'Keep ' + mod.replace('slight ', '') : mod === 'straight' || !mod ? 'Straight on' : 'Turn ' + mod;
+  return [arrow, nearBy(Math.max(0, s.at - T.at)) + ': ' + what + on];
+}
+
+/* ---------- the plane: a whole world saved on the phone ---------- */
+const Air = { h: [], here: null, cand: null, seen: [], slow: 0, plan: 0, next: null, city: null, sunset: null, zoom: 0, drawn: 0 }, World = { d: null };
+async function loadWorld() {
+  if (World.d || World.busy) return; World.busy = true;
+  try {
+    const r = await fetch('./world.json'); if (!r.ok) throw 0; const d = await r.json();
+    const open = t => { t.a = t.a.map(a => { const o = new Float32Array(a.length); let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i+1]; o[i] = x * t.k[0] + t.o[0]; o[i+1] = y * t.k[1] + t.o[1]; } return o; });
+      t.g = t.g.map(g => { const polys = g[g.length-1].map(poly => { const rings = poly.map(ring => { const o = []; for (const i of ring) { const a = t.a[i < 0 ? ~i : i], n = a.length / 2; for (let k = 0; k < n; k++) { const j = i < 0 ? n - 1 - k : k; o.push(a[2*j], a[2*j+1]); } } return o; });
+          const b = [999, 999, -999, -999]; for (let i = 0; i < rings[0].length; i += 2) { b[0] = Math.min(b[0], rings[0][i]); b[2] = Math.max(b[2], rings[0][i]); b[1] = Math.min(b[1], rings[0][i+1]); b[3] = Math.max(b[3], rings[0][i+1]); } return { rings, b, size: (b[2]-b[0]) * (b[3]-b[1]) }; });
+        return { n: g[0], c: g[1], polys }; }); return t; };
+    [d.c, d.m, d.s].forEach(open);
+    const ball = a => { const n = a.length / 2, o = new Float32Array(n * 3), m = [0, 0, 0]; for (let i = 0; i < n; i++) { const p = a[2*i+1] * RAD, l = a[2*i] * RAD; o[3*i] = Math.cos(p) * Math.cos(l); o[3*i+1] = Math.cos(p) * Math.sin(l); o[3*i+2] = Math.sin(p); for (let k = 0; k < 3; k++) m[k] += o[3*i+k]; }
+      const l = Math.hypot(...m) || 1; m.forEach((v, k) => { m[k] = v / l; }); let c = 1; for (let i = 0; i < n; i++) c = Math.min(c, o[3*i]*m[0] + o[3*i+1]*m[1] + o[3*i+2]*m[2]); return { o, m, r: Math.acos(clamp(c, -1, 1)) }; };
+    World.lines = d.c.a.map(ball); World.states = d.s.a.map(ball); World.d = d;
+  } catch (_) { World.fail = true; }
+  World.busy = false;
+}
+function inside(poly, x, y) {
+  if (x < poly.b[0] || x > poly.b[2] || y < poly.b[1] || y > poly.b[3]) return false; let hit = false;
+  for (const r of poly.rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i+1] > y) !== (r[j+1] > y) && x < (r[j] - r[i]) * (y - r[i+1]) / (r[j+1] - r[i+1]) + r[i]) hit = !hit;
+  return hit;
+}
+const country = p => World.d.c.g.find(g => g.polys.some(q => inside(q, p.lon, p.lat)));
+function placeAt(p) {                                         // country (and state), else the smallest named sea
+  const c = country(p); if (c) { const s = World.d.s.g.find(g => g.c === c.n && g.polys.some(q => inside(q, p.lon, p.lat))); return { n: c.n, s: s ? s.n : '', land: true }; }
+  let best = null; for (const g of World.d.m.g) for (const q of g.polys) if ((!best || q.size < best.size) && inside(q, p.lon, p.lat)) best = { n: g.n, size: q.size };
+  if (!best && p.lat < -55) best = { n: 'Southern Ocean' };
+  return best ? { n: best.n, s: '', land: false } : null;     // a gap between simplified coastlines
+}
+const sunAt = (p, ms) => skyBodies(ms / 86400000 + 2440587.5, p.lat, p.lon)[0].v;
+function cityNear(p, reach) {                                 // the most notable place in sight, not just the closest hamlet
+  let best = null; const box = reach / 111000, wide = box / Math.max(0.1, Math.cos(p.lat * RAD));
+  for (const c of World.d.p) { if (Math.abs(c[2] - p.lat) > box || Math.abs(wrap(c[3] - p.lon)) > wide) continue; const q = { lat: c[2], lon: c[3] }, d = metres(p, q); if (d < reach) { const w = Math.pow(c[4] + 5, 0.35) / (d + 15000); if (!best || w > best.w) best = { n: c[0], c: c[1], d, w, brg: bearing(p, q) }; } }
+  return best;
+}
+const sideOf = brg => { const a = wrap(brg - G.head), b = Math.abs(a); return G.head === null || G.v < 20 ? 'to the ' + compass(brg) : b < 25 ? 'straight ahead' : b > 155 ? 'behind you' : a < 0 ? 'on the LEFT' : 'on the RIGHT'; };
+const climbRate = () => { const h = Air.h; if (h.length < 4 || h[h.length-1][0] - h[0][0] < 4) return 0; const n = h.length, t = h.reduce((a, q) => a + q[0], 0) / n, m = h.reduce((a, q) => a + q[1], 0) / n; let u = 0, w = 0; for (const q of h) { u += (q[0] - t) * (q[1] - m); w += (q[0] - t) ** 2; } return u / w; };
+function airTick(now) {
+  if (!World.d) { loadWorld(); return; } const p = nowPos(); if (!p || now - Air.slow < 1500) return; Air.slow = now;
+  const at = placeAt(p); Air.vs = G.stale ? 0 : climbRate();
+  if (at) { const key = at.n; if (!Air.here || (Air.here.n !== key && Air.cand === key)) { const first = !Air.here; Air.here = at; Air.cand = null; if (!Air.seen.includes(key)) Air.seen.push(key); newPlace(at.n, first ? '' : 'You are now over ' + (/Sea|Ocean|Gulf|Bay|Channel|Strait/.test(at.n) ? 'the ' : '') + at.n); }
+    else if (Air.here.n === key) { Air.here = at; Air.cand = null; } else Air.cand = key; }
+  else if (!Air.here) setText('town', 'Just off the coast');
+  const sight = clamp(3570 * Math.sqrt(Math.max(0, G.alt || 0)), 30000, 160000);
+  Air.city = cityNear(p, sight) || cityNear(p, 2500000);
+  Air.port = null; if (G.v < 45) for (const a of World.d.ap) { if (Math.abs(a[4] - p.lat) > 0.06) continue; const d = metres(p, { lat: a[4], lon: a[5] }); if (d < 4500 && (!Air.port || d < Air.port.d)) Air.port = { d, a }; }
+  const T = Trips.air; if (T) { T.left = metres(p, T); if (!T.from) { T.from = { lat: p.lat, lon: p.lon, n: Air.port ? Air.port.a[0] : Air.city && Air.city.d < 250000 ? Air.city.n : 'START' }; save('trip.air', slim(T)); } T.eta = flightLeft(T.left); }
+  if (now - Air.plan > 15000 || !Air.plan) {                  // look down the line for the next border, and for sunset
+    Air.plan = now; Air.next = null; Air.sunset = null; const dir = q => T ? bearing(q, T) : G.head, dip = 0.83 + 1.76 / 60 * Math.sqrt(Math.max(0, G.alt || 0));
+    if (G.v > 50 && G.head !== null && Air.here) { let q = p; for (let d = 20000; d < (T ? T.left : 5e6); d += 20000) { q = travel(q, dir(q), 20000); const n = placeAt(q); if (n && n.n !== Air.here.n) { Air.next = { n: n.n, s: d / G.v }; break; } } }
+    const up = (q, ms) => Math.asin(sunAt(q, ms)[2]) * DEG > -dip, t0 = Date.now(), was = up(p, t0); let q = p;
+    for (let m = 5; m <= 1440; m += 5) { if (G.v > 50 && G.head !== null && (!T || m * 60 < T.eta)) q = travel(q, dir(q), G.v * 300); if (up(q, t0 + m * 60000) !== was) { Air.sunset = [was ? 'SUNSET IN' : 'SUNRISE IN', m * 60]; break; } }
+  }
+}
+// Cruise speed for the long part, plus time to climb, slow down and line up
+function flightLeft(d) {
+  const cruising = G.v > 190; if (d < 5000 && G.v < 45) return 0;
+  return cruising ? d / G.v + (d > 200000 ? 480 : 240) : d / Math.max(G.v, d > 500000 ? 235 : 160) + (G.v < 45 ? 1500 : 600);
+}
+function drawGlobe(v) {
+  const x = v.x, p = nowPos(), W = World.d; x.clearRect(0, 0, v.w, v.h); if (!W || !p || v.h < 30) return;
+  const la = p.lat * RAD, lo = p.lon * RAD, E = [-Math.sin(lo), Math.cos(lo), 0], N2 = [-Math.sin(la)*Math.cos(lo), -Math.sin(la)*Math.sin(lo), Math.cos(la)], U = [Math.cos(la)*Math.cos(lo), Math.cos(la)*Math.sin(lo), Math.sin(la)];
+  const T = Trips.air, small = Math.min(v.w, v.h) / 2 - 7, cx = v.w / 2, cy = v.h / 2; let R = v.h / 2 / 0.11;
+  if (Air.zoom === 1) R = small; else if (Air.zoom === 0 && T && T.left) { const g = T.left / 6371000, b = bearing(p, T) * RAD, fit = Math.min((cx - 26) / Math.max(0.05, Math.abs(Math.sin(b))), (cy - 18) / Math.max(0.05, Math.abs(Math.cos(b)))); R = g > 1.4 ? small : clamp(fit / Math.sin(g), small, v.h * 22); }
+  const at = q => { const a = q.lat * RAD, l = q.lon * RAD, c = [Math.cos(a)*Math.cos(l), Math.cos(a)*Math.sin(l), Math.sin(a)]; return [cx + R * (E[0]*c[0] + E[1]*c[1]), cy - R * (N2[0]*c[0] + N2[1]*c[1] + N2[2]*c[2]), U[0]*c[0] + U[1]*c[1] + U[2]*c[2]]; };
+  x.fillStyle = '#071722'; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill(); x.save(); x.clip();
+  const see = Math.min(1.571, Math.asin(Math.min(1, Math.hypot(cx, cy) / R)));
+  const draw = lines => { x.beginPath(); for (const L of lines) { const c = U[0]*L.m[0] + U[1]*L.m[1] + U[2]*L.m[2]; if (Math.acos(clamp(c, -1, 1)) > see + L.r) continue; const o = L.o; let on = false;
+    for (let i = 0; i < o.length; i += 3) { const a = o[i], b = o[i+1], z = o[i+2]; if (U[0]*a + U[1]*b + U[2]*z < 0) { on = false; continue; } const X = cx + R * (E[0]*a + E[1]*b), Y = cy - R * (N2[0]*a + N2[1]*b + N2[2]*z); on ? x.lineTo(X, Y) : x.moveTo(X, Y); on = true; } } };
+  if (R > 700) { draw(World.states); x.strokeStyle = '#1d4450'; x.lineWidth = 1; x.stroke(); }
+  draw(World.lines); x.strokeStyle = '#37e0ff'; x.globalAlpha = 0.15; x.lineWidth = 5; x.stroke(); x.globalAlpha = 0.9; x.lineWidth = 1.2; x.stroke(); x.globalAlpha = 1;
+  // Night: the half of the globe facing away from the Sun, which is known in local east/north/up
+  const s = sunAt(p, Date.now()), f = Math.hypot(s[0], s[1]) || 1e-6, u = [-s[1] / f, s[0] / f], w2 = [-s[0] * s[2] / f, -s[1] * s[2] / f, f], g = Math.atan2(u[1], u[0]);
+  x.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40 * Math.PI, a = Math.cos(t), b = Math.sin(t); x.lineTo(cx + R * (u[0]*a + w2[0]*b), cy - R * (u[1]*a + w2[1]*b)); }
+  for (let i = 0; i <= 40; i++) { const t = g + Math.PI - i / 40 * Math.PI; x.lineTo(cx + R * 1.02 * Math.cos(t), cy - R * 1.02 * Math.sin(t)); }
+  x.fillStyle = '#000'; x.globalAlpha = 0.5; x.fill(); x.globalAlpha = 1;
+  if (T) { x.beginPath(); const arc = (a, b, n) => { const d = metres(a, b); let on = false; for (let i = 0; i <= n; i++) { const q = at(i === n ? b : i ? travel(a, bearing(a, b), d * i / n) : a); if (q[2] < 0) { on = false; continue; } on ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); on = true; } }; arc(p, T, 48); glow(x, ACC, 2); const e = at(T); if (e[2] > 0) { x.fillStyle = ACC; x.beginPath(); x.arc(e[0], e[1], 5, 0, 7); x.fill(); } }
+  if (G.trail.length > 1) { x.beginPath(); G.trail.forEach((t, i) => { const q = at(t); i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); }); x.lineTo(cx, cy); x.strokeStyle = '#fff'; x.globalAlpha = 0.6; x.lineWidth = 1.5; x.stroke(); x.globalAlpha = 1; }
+  // The biggest few cities in view, without overlapping names
+  const taken = [[cx - 18, cy - 18, cx + 18, cy + 18]], reach = Math.min(see, 1.4) * 57.3, list = []; x.font = '11px ui-monospace, Menlo, monospace';
+  for (const c of W.p) if (Math.abs(c[2] - p.lat) < reach && c[4] > (R < 400 ? 5000 : R < 1200 ? 900 : 40)) list.push(c); list.sort((a, b) => b[4] - a[4]);
+  let n = 0; for (const c of list) { if (n > 6) break; const q = at({ lat: c[2], lon: c[3] }), w = x.measureText(c[0]).width, b = [q[0] - 4, q[1] - 9, q[0] + w + 9, q[1] + 7]; if (q[2] < 0.15 || b[0] < 4 || b[2] > v.w - 4 || b[1] < 22 || b[3] > v.h - 4 || taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) continue; taken.push(b); n++; x.fillStyle = '#ffd23c'; x.beginPath(); x.arc(q[0], q[1], 2.2, 0, 7); x.fill(); x.fillStyle = '#c3d4d5'; x.fillText(c[0], q[0] + 6, q[1] + 4); }
+  x.restore(); x.strokeStyle = '#2c5563'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke();
+  x.save(); x.translate(cx, cy); x.rotate((G.head || 0) * RAD); x.fillStyle = '#fff'; x.strokeStyle = '#05080a'; x.lineWidth = 2; x.beginPath();
+  for (const [a, b] of [[0,-14],[2,-9],[2,-3],[13,4],[13,7],[2,4],[2,10],[5,13],[5,15],[0,13],[-5,15],[-5,13],[-2,10],[-2,4],[-13,7],[-13,4],[-2,-3],[-2,-9]]) x.lineTo(a, b); x.closePath(); x.stroke(); x.fill(); x.restore();
+}
+// The promise that it works in the air is only made once the files are really on the phone
+async function offlineCheck() {
+  let ok = false; try { ok = !!navigator.serviceWorker && !!(await caches.match('./')) && !!(await caches.match('./world.json')); } catch (_) {}
+  World.saved = ok; $('offline').textContent = ok ? '✓ Saved on this phone. Ready to fly.' : navigator.onLine === false ? 'Not saved yet. Open this once with internet before you fly.' : 'Saving the world to this phone. Keep this open for a moment.'; $('offline').classList.toggle('ok', ok);
+  if (!ok && goMode === 'air' && tab === 'drive') setTimeout(offlineCheck, 1500);
+}
+
+/* ---------- shared screen ---------- */
+function setGo(m) {
+  goMode = m; for (const b of document.querySelectorAll('#goMode button')) b.setAttribute('aria-pressed', b.dataset.go === m);
+  const air = m === 'air'; $('vDrive').classList.toggle('air', air); $('altBox').hidden = !air; $('limit').hidden = true; G.page = 0; G.textAt = 0; Air.drawn = 0;
+  $('gateCar').hidden = air; $('gateAir').hidden = !air; $('gateH').textContent = air ? 'WHAT’S DOWN THERE?' : 'WHERE AM I, HOW FAST?';
+  $('credit').textContent = air ? 'Works offline. Natural Earth, OurAirports, OpenFlights' : '© OpenStreetMap, OpenMapTiles, OpenFreeMap, OSRM, BigDataCloud';
+  setText('road', ''); setText('region', ''); setText('mapTag', air ? 'TAP TO ZOOM' : 'MAP'); if (tab === 'drive') $('sub').textContent = air ? '// FLIGHT' : '// DRIVE'; $('whereSheet').hidden = true;
+  if (air) { setText('town', Air.here ? Air.here.n : 'Finding you'); loadWorld(); offlineCheck(); Air.slow = Air.plan = 0; }
+  else { G.town = ''; G.asked = 0; G.askedAt = null; setText('town', 'Finding you'); if (G.lookup && G.fix) { lookUp(); mapTick(); routeTick(); } }
+  gateShow(); resize();
+}
+function dial(x, cx, cy, R, k, ticks, ink) {
+  const a0 = 0.78 * Math.PI, a1 = 2.22 * Math.PI, at = f => a0 + (a1 - a0) * f;
+  x.lineCap = 'butt'; x.strokeStyle = '#1c2a30'; x.lineWidth = 9; x.beginPath(); x.arc(cx, cy, R, a0, a1); x.stroke();
+  for (let s = 0; s <= ticks; s++) { const a = at(s / ticks), big = s % 2 === 0, r = R - 9 - (big ? 9 : 4); x.strokeStyle = '#5e7a80'; x.lineWidth = big ? 2 : 1; x.beginPath(); x.moveTo(cx + Math.cos(a)*(R-9), cy + Math.sin(a)*(R-9)); x.lineTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r); x.stroke(); }
+  if (k > 0.002) { x.beginPath(); x.arc(cx, cy, R, a0, at(Math.min(1, k))); x.strokeStyle = ink; x.globalAlpha = 0.16; x.lineWidth = 24; x.stroke(); x.globalAlpha = 1; x.lineWidth = 9; x.stroke(); }
+  return at;
+}
+let driveAt = 0;
+function drawDrive(now) {
+  const dt = clamp((now - driveAt) / 1000, 0.001, 0.1); driveAt = now;
+  const v = views.cGauge, x = v.x, air = goMode === 'air', cy = v.h * 0.55, R = Math.min(v.w * (air ? 0.23 : 0.46), v.h * 0.5) - 6, L = Map2.limit, over = !air && L && G.shown > L * 1.03 + 0.6;
+  x.clearRect(0, 0, v.w, v.h); G.altShown = G.alt === null ? null : lerp(G.altShown === null || G.altShown === undefined ? G.alt : G.altShown, G.alt, ease(dt, 0.8));
+  if (R > 20) {
+    const full = air ? (mph ? 700 : 1100) : mph ? 90 : 140, at = dial(x, air ? v.w * 0.25 : v.w / 2, cy, R, G.stale && !air ? 0 : unitV(G.shown) / full, full / (air ? 50 : 10), over ? '#ff3d7f' : ACC);
+    if (!air && L && unitV(L) <= full) { const a = at(unitV(L) / full); x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.moveTo(v.w/2 + Math.cos(a)*(R-12), cy + Math.sin(a)*(R-12)); x.lineTo(v.w/2 + Math.cos(a)*(R+7), cy + Math.sin(a)*(R+7)); x.stroke(); }
+    if (air) dial(x, v.w * 0.75, cy, R, (G.altShown || 0) / 13716, 9, '#ff8a2b');
+  }
+  if (air) { airTick(now); if (now - Air.drawn > 100) { Air.drawn = now; drawGlobe(views.cMap); } }
+  else {
+    const m = views.cMap, y = m.x; y.clearRect(0, 0, m.w, m.h); let drew = 0;
+    if (m.w && m.h && G.fix && Map2.o) drew = drawRoads(m, dt);
+    setText('mapTag', !G.fix ? 'MAP' : drew ? (Map2.on ? 'LOCKED TO ROAD' : 'LIVE MAP') : navigator.onLine === false ? 'NO INTERNET: TRAIL ONLY' : 'LOADING MAP'); setText('mapScale', '');
   }
   if (now - G.textAt < 100) return; G.textAt = now;
+  const T = Trips[goMode], est = air && G.stale && G.fix && G.v > 50, age = (now - G.at) / 1000;
   $('vDrive').classList.toggle('stale', G.stale);
-  setText('spd', G.fix && (!G.stale || now - G.at < 12000) ? String(Math.round(unitV(G.shown))) : '--');
+  setText('spd', G.fix && (!G.stale || age < 12 || est) ? String(Math.round(unitV(G.shown))) : '--'); $('spd').classList.toggle('over', !!over);
   setText('unit', mph ? 'MPH' : 'KM/H');
-  setText('spdState', !G.fix ? 'Waiting for GPS' : G.stale ? 'No signal for ' + Math.round((now - G.at) / 1000) + ' s' : G.source || 'Move to get a speed');
-  if (!G.fix) return;
-  const f = G.fix, ll = (n, p, q) => Math.abs(n).toFixed(5) + '° ' + (n >= 0 ? p : q);
+  setText('spdState', !G.fix ? (air ? 'Hold it to the window' : 'Waiting for GPS') : est ? 'Estimating for ' + (age < 90 ? Math.round(age) + ' s' : span(age)) : G.stale ? 'No signal for ' + Math.round(age) + ' s' : air ? 'ground speed' : G.source || 'Move to get a speed');
+  $('limit').hidden = air || !L || G.stale; if (L) setText('limitN', String(Math.round(unitV(L))));
+  $('tripBar').hidden = !T; $('vDrive').classList.toggle('trip', !!T); setText('whereTo', T ? T.name : 'WHERE TO?');
+  if (!G.fix) { if (T) { setText('tripMain', T.name); setText('tripSide', ''); } return; }
+  const f = nowPos(), ll = (n, p, q) => Math.abs(n).toFixed(air ? 3 : 5) + '° ' + (n >= 0 ? p : q), secs = (Date.now() - G.t0) / 1000;
   setText('coords', ll(f.lat, 'N', 'S') + '  ' + ll(f.lon, 'E', 'W'));
-  setText('dHead', G.head === null ? '--' : compass(G.head) + ' ' + Math.round(G.head) + '°');
-  setText('dAlt', G.alt === null ? '--' : mph ? Math.round(G.alt * 3.28084) + ' ft' : Math.round(G.alt) + ' m');
-  setText('dAcc', '±' + (mph ? Math.round(f.acc * 3.28084) + ' ft' : Math.round(f.acc) + ' m'));
-  setText('dTrip', unitD(G.dist).toFixed(1) + (mph ? ' mi' : ' km'));
-  const s = Math.floor((Date.now() - G.t0) / 1000), p2 = n => String(n).padStart(2, '0');
-  setText('dTime', s < 3600 ? Math.floor(s / 60) + ':' + p2(s % 60) : Math.floor(s / 3600) + ':' + p2(Math.floor(s / 60) % 60) + ':' + p2(s % 60));
-  setText('dMax', String(Math.round(unitV(G.max))));
+  const head = ['HEADING', G.head === null ? '--' : compass(G.head) + ' ' + Math.round(G.head) + '°'], err = ['GPS ERROR', '±' + (mph ? Math.round(G.fix.acc * 3.28084) + ' ft' : Math.round(G.fix.acc) + ' m')];
+  const first = T && T.left !== undefined && T.eta !== undefined, pages = [];
+  if (air) {
+    const vs = Air.vs || 0, up = Math.abs(vs) < 1 ? 'Level' : (vs > 0 ? '↑ ' : '↓ ') + (mph ? Math.round(Math.abs(vs) * 196.85 / 50) * 50 + ' ft/m' : Math.abs(vs).toFixed(1) + ' m/s'), alt = Math.max(0, G.alt || 0), c = alt > 11000 ? -56.5 : 15 - alt * 0.0065;
+    setText('alt', G.alt === null ? '--' : Math.round(mph ? G.altShown * 3.28084 : G.altShown).toLocaleString('en')); setText('altU', mph ? 'FEET' : 'METRES');
+    setText('altState', G.alt === null ? 'No height yet' : est ? 'last known' : G.v < 45 ? 'On the ground' : vs > 2.5 ? 'Climbing' : vs < -2.5 ? 'Descending' : 'Cruising');
+    if (Air.here) { const q = Air.city; setText('road', Air.port ? 'At ' + Air.port.a[1] + ' (' + Air.port.a[0] + ')' : [Air.here.s && 'Over ' + Air.here.s, q && q.n + ', ' + howFar(q.d) + ' ' + sideOf(q.brg)].filter(Boolean).join('. ')); setText('region', Air.next ? 'Next: ' + Air.next.n + ' in about ' + span(Air.next.s) : ''); }
+    else if (World.fail && !World.d) setText('road', 'The world map isn’t saved yet. Open Vectra once with internet.');
+    const s = sunAt(f, Date.now()), sa = Math.asin(s[2]) * DEG, sb = (Math.atan2(s[0], s[1]) * DEG + 360) % 360;
+    if (first) { const total = T.from ? Math.max(metres(T.from, T), T.left) : T.left, k = total ? 1 - T.left / total : 1, land = Date.now() + T.eta * 1000; tripBar((T.from ? T.from.n : '') + ' → ' + (T.code || T.name), Math.round(k * 100) + '%', k);
+      pages.push([['TO GO', howFar(T.left)], ['TIME LEFT', '~' + span(T.eta)], ['LANDS', T.eta ? clock(land, T.tz) : 'Here'], ['TIME THERE', clock(Date.now(), T.tz)], Air.sunset ? [Air.sunset[0], span(Air.sunset[1])] : ['SUN', sa > 0 ? 'Up' : 'Down'], ['FLOWN', howFar(total - T.left)]]); }
+    pages.push([head, ['CLIMB', up], ['OUTSIDE', '~' + Math.round(mph ? c * 1.8 + 32 : c) + (mph ? '°F' : '°C')], ['HORIZON', howFar(3780 * Math.sqrt(alt))], ['SUN', sa < -2 ? 'Set' : sa > 75 ? 'Overhead' : sideOf(sb).replace('on the ', '').replace('to the ', '').replace('straight ', '').replace(' you', '')], Air.sunset ? [Air.sunset[0], span(Air.sunset[1])] : ['SUN', '--']],
+      [['TOP SPEED', String(Math.round(unitV(G.max)))], ['HIGHEST', G.top === null ? '--' : high(G.top)], ['PLACES', String(Air.seen.length)], ['TRAVELLED', howFar(G.dist)], ['WATCHING', span(secs)], err]);
+  } else {
+    if (first) { const [arrow, words] = turnText(T), k = clamp(1 - T.left / Math.max(T.len0 || 1, T.left), 0, 1); tripBar(arrow + ' ' + words, '', k);
+      pages.push([['TO GO', howFar(T.left)], ['TIME LEFT', span(T.eta)], ['ARRIVE', clock(Date.now() + T.eta * 1000)], ['DRIVEN', Math.round(k * 100) + '%'], ['STOPPED', span(G.stopped)], ['AVERAGE', G.moving > 20 ? String(Math.round(unitV(G.dist / (G.moving + G.stopped)))) : '--']]); }
+    else if (T) tripBar(turnText(T)[1], '', 0);
+    if (!G.sunAt || now - G.sunAt > 60000) { G.sunAt = now; G.sun = null; const up = m => Math.asin(sunAt(f, Date.now() + m * 60000)[2]) * DEG > -0.83, was = up(0); for (let m = 4; m < 1440; m += 4) if (up(m) !== was) { G.sun = [was ? 'SUNSET' : 'SUNRISE', clock(Date.now() + m * 60000)]; break; } }
+    pages.push([head, ['ALTITUDE', G.alt === null ? '--' : high(G.alt)], err, ['TRIP', howFar(G.dist)], ['TIME', span(secs)], ['TRIP TOP', String(Math.round(unitV(G.max)))]],
+      [['AVERAGE', G.moving > 20 ? String(Math.round(unitV(G.dist / (G.moving + G.stopped)))) : '--'], ['MOVING', span(G.moving)], ['STOPPED', span(G.stopped)], [mph ? 'BEST 0-60' : 'BEST 0-100', G.best ? G.best.toFixed(1) + ' s' : '--'], ['HIGHEST', G.top === null ? '--' : high(G.top)], G.sun || ['SUNSET', '--']]);
+  }
+  const pg = G.page % pages.length; pages[pg].forEach(([k, val], i) => { setText('k' + i, k); setText('v' + i, val); }); setText('dots', pages.map((_, i) => i === pg ? '●' : '○').join(' '));
 }
+function tripBar(a, b, k) { setText('tripMain', a); setText('tripSide', b); $('tripInk').style.transform = `scaleX(${clamp(k, 0, 1)})`; }
 G.textAt = 0;
+
+/* ---------- choosing a destination ---------- */
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function setTrip(t) {
+  Object.assign(t, { set: Date.now() }); Trips[goMode] = t; save('trip.' + goMode, slim(t)); G.page = 0; Air.slow = Air.plan = 0; closeWhere();
+  if (goMode === 'car') getRoute();
+}
+function findAirport(q) {
+  const W = World.d; q = plain(q.trim()); if (!W || q.length < 2) return [];
+  const out = []; for (const a of W.ap) { const code = a[0].toLowerCase(), city = plain(a[2]), n = plain(a[1]); const s = code === q ? 100 : city === q ? 80 : city.startsWith(q) ? 60 : n.startsWith(q) ? 55 : (' ' + city + ' ' + n).includes(' ' + q) ? 40 : 0; if (s) out.push([s + a[7] * 15, a]); }
+  return out.sort((a, b) => b[0] - a[0]).slice(0, 6).map(([, a]) => ({ name: a[2] || a[1], sub: a[0] + ', ' + a[1], code: a[0], lat: a[4], lon: a[5], tz: W.z[a[6]] }));
+}
+function listPlaces(list) {
+  $('whereList').replaceChildren(...list.map(p => { const b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'); b.type = 'button'; b.className = 'btn'; n.textContent = p.name; s.textContent = p.sub; b.append(n, s); b.addEventListener('click', () => setTrip(p)); return b; }));
+}
+function openWhere() {
+  const air = goMode === 'air', T = Trips[goMode]; if (air) loadWorld(); $('whereSheet').hidden = false; $('whereIn').value = ''; $('whereList').replaceChildren(); $('whereH').textContent = air ? 'WHERE ARE YOU FLYING?' : 'WHERE TO?';
+  $('whereIn').placeholder = air ? 'City or airport code' : 'Address or place'; $('whereNote').textContent = air ? 'Optional. Works with no internet.' : 'Optional. Your search goes to OpenStreetMap, and your route to OSRM. Arrival times don’t know about live traffic, but Google Maps does.';
+  $('whereClear').hidden = !T; $('whereMaps').hidden = air || !T;
+}
+function closeWhere() { $('whereIn').blur(); $('whereSheet').hidden = true; scrollTo(0, 0); }
+$('whereTo').addEventListener('click', openWhere); $('whereClose').addEventListener('click', closeWhere);
+$('whereClear').addEventListener('click', () => { Trips[goMode] = null; save('trip.' + goMode, null); G.page = 0; Air.plan = 0; closeWhere(); });
+$('whereMaps').addEventListener('click', () => { const T = Trips.car; if (T) window.open(`https://www.google.com/maps/dir/?api=1&destination=${T.lat},${T.lon}&travelmode=driving`, '_blank', 'noopener'); });
+$('whereIn').addEventListener('input', () => { if (goMode === 'air') listPlaces(findAirport($('whereIn').value)); });
+$('whereForm').addEventListener('submit', async e => {
+  e.preventDefault(); const q = $('whereIn').value.trim(); if (q.length < 2) return;
+  if (goMode === 'air') { const r = findAirport(q); listPlaces(r); if (!r.length) $('whereNote').textContent = 'No airport found. Try the city, or its three-letter code.'; $('whereIn').blur(); return; }
+  $('whereIn').blur(); $('whereNote').textContent = 'Searching'; const f = G.fix, box = f ? `&viewbox=${(f.lon-1).toFixed(2)},${(f.lat+1).toFixed(2)},${(f.lon+1).toFixed(2)},${(f.lat-1).toFixed(2)}` : '';
+  const j = await getJson('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=en&q=' + encodeURIComponent(q) + box);
+  $('whereNote').textContent = !j ? 'Couldn’t search. Check your signal and try again.' : j.length ? 'Pick one.' : 'Nothing found. Try adding the town.';
+  listPlaces((j || []).map(p => { const parts = p.display_name.split(', '), n = p.name || parts.slice(0, 2).join(' '); return { name: n, sub: parts.filter(x => x !== n).slice(0, 4).join(', '), lat: +p.lat, lon: +p.lon }; }));
+});
+$('stats').addEventListener('click', () => { G.page++; G.textAt = 0; });
+$('mapBox').addEventListener('click', () => { if (goMode === 'air') { Air.zoom = (Air.zoom + 1) % 3; Air.drawn = 0; } });
+for (const b of document.querySelectorAll('#goMode button')) b.addEventListener('click', () => { setGo(b.dataset.go); save('go', goMode); });
 
 /* ============================================================
    TOUCH: exact fingers on the glass, estimated taps on the body
@@ -1109,7 +1497,7 @@ function bodyJolt(h, now, dt) {
   B.buf.push({ t: now, h, r: S.rot || B.turn.map(v => v * DEG) }); if (B.buf.length > 40) B.buf.shift();
   if (B.ev) { if (m > B.ev.peak) { B.ev.peak = m; if (now - B.ev.t < 45) B.ev.f = h; } if (now - B.ev.t > 130) endTap(now); return; }
   // With the mic on, a jolt also has to make a sound, so lighter taps can count
-  if (m > (Mic.on ? Math.max(0.4, B.rms * 4) : Math.max(0.8, B.rms * 6)) && now - B.last > 280 && B.calm < 0.9) { B.ev = { t: now, f: h, peak: m }; return; }
+  if (m > (Mic.on ? Math.max(0.4, B.rms * 4) : Math.max(0.8, G.v > 1 ? B.rms * 6 : Math.min(B.rms * 6, 1.8))) && now - B.last > 280 && B.calm < 0.9) { B.ev = { t: now, f: h, peak: m }; return; }
   if (now - B.last < 280) return;
   B.rms = lerp(B.rms, m, ease(dt, 0.35));
   B.base = Math.max(0.012, lerp(B.base, B.rms, ease(dt, B.rms < B.base ? 0.6 : 25)));   // your relaxed hold
@@ -1117,39 +1505,90 @@ function bodyJolt(h, now, dt) {
 }
 function endTap(now) {
   const ev = B.ev; B.ev = null; B.last = now;
-  if (tab !== 'touch' || now - B.touchAt < 320 || ev.peak > 28) return;                  // screen touch or a shake
+  if (tab !== 'touch' || now - B.touchAt < 320 || ev.peak > 28 || Teach.glass) return;   // screen touch or a shake
+  // A knock is over in a blink. A hand movement is still going 100 ms later.
+  const tail = B.buf.filter(b => b.t > ev.t + 85).map(b => Math.hypot(...b.h)); if (tail.length > 1 && tail.reduce((a, b) => a + b, 0) / tail.length > ev.peak * 0.55) return;
   const sound = Mic.on ? tapSound() : null;
   // Moved but no knock: a bump, or a tap drowned out by noise. Only a sharp jolt still counts.
   if (Mic.on && !sound && (ev.peak < Math.max(0.9, B.rms * 7) || Teach.on && Teach.miss++ < 2)) {
-    if (Teach.on) tapHelp(`Didn’t hear that. Tap harder: ${ZONES[Math.floor(Teach.data.length / PER_ZONE)].name}`); return; }                // after two misses, teach by motion alone
-  const f = B.lastTap = { m: tapMotion(ev.t), s: sound };
+    if (Teach.on) tapHelp('Didn’t hear that. Tap a little harder.'); return; }           // after two misses, teach by motion alone
+  const f = B.lastTap = { m: tapMotion(ev.t), s: sound, q: tapShape(ev.t), t: now };
   if (Teach.on) return teachTap(f, now);
   B.n++; setText('tC', String(B.n));
-  let zones = null, face;
-  const model = f.s && Teach.full || Teach.motion;
-  if (model) { let use = model, g = classify(model, model === Teach.full ? f.m.concat(f.s) : f.m);
-    if (g < 0 && model === Teach.full && Teach.motion) { use = Teach.motion; g = classify(use, f.m); }     // sound unclear: go by motion
-    if (g < 0) face = 'Not sure'; else { zones = use.groups[g]; face = zoneNames(zones); } }
-  else { const a = ev.f.map(Math.abs);                                                   // untaught: only claim which side
-    if (a[2] >= a[0] && a[2] >= a[1]) { face = ev.f[2] > 0 ? 'Back' : 'Front'; if (ev.f[2] > 0) zones = [0, 1, 2]; }
-    else if (a[0] >= a[1]) { zones = [ev.f[0] > 0 ? 3 : 4]; face = ZONES[zones[0]].name; }
-    else { face = ev.f[1] > 0 ? 'Bottom edge' : 'Top edge'; zones = [ev.f[1] > 0 ? 6 : 5]; }
-    face += '?'; }
-  setText('tFace', face);
-  $('label').disabled = false; $('label').value = '';
-  if (zones) { B.taps.push({ zones, t: now }); if (B.taps.length > 8) B.taps.shift(); }
+  // Which way did the phone get shoved? Front taps always touch the glass, so a push through the phone is from the back.
+  const w = B.buf.filter(b => b.t >= ev.t - 40 && b.t < ev.t + 70), en = [0, 1, 2].map(i => w.reduce((a, b) => a + b.h[i]**2, 0)), through = en[2] / (en[0] + en[1] + en[2] + 1e-9);
+  const start = i => { const pk = Math.max(...w.map(b => Math.abs(b.h[i]))), b = w.find(b => Math.abs(b.h[i]) > pk * 0.4); return b ? b.h[i] : 0; };
+  const side = through > 0.45 ? 0 : en[0] >= en[1] ? (start(0) > 0 ? 3 : 4) : start(1) > 0 ? 6 : 5;
+  // First decide back or edge, then let the dot find the exact spot
+  let z = side; const model = f.s && Teach.full || Teach.motion;
+  if (model) { let g = classify(model, model === Teach.full ? f.m.concat(f.s) : f.m), use = model;
+    if (g < 0 && model === Teach.full && Teach.motion) { use = Teach.motion; g = classify(use, f.m); }   // sound unclear: go by motion
+    if (g >= 0) z = use.groups[g].length === 1 || use.groups[g].every(i => i < 3) ? use.groups[g][0] : use.groups[g].includes(side) ? side : use.groups[g][0]; if (through > 0.75 && z > 2) z = 0; }
+  const p = z > 2 ? { u: ZONES[z].u, v: ZONES[z].v, err: 1.6 } : findSpot(f);
+  setText('tFace', (z > 2 ? ZONES[z].name : 'Back' + (p.v > 0.33 ? ', high' : p.v < -0.33 ? ', low' : ', middle')) + (Spot.on || model ? '' : '?'));
+  B.taps.push({ ...p, t: now }); if (B.taps.length > 8) B.taps.shift();
   if (Mic.on) pulse = 0.3;                                                               // no drum: the mic would hear it
-  else hit(zones && zones[0] > 2 ? 'snare' : 'kick', 1, now);
+  else hit(z > 2 ? 'snare' : 'kick', 1, now);
 }
 
 /* ---------- learning your taps ----------
-   Each tap becomes a list of numbers: the shape of the jolt and spin, and the
-   tone of the knock. Teaching stores a few per zone, then linear discriminant
-   analysis finds what separates them on this phone, in this case, in this hand. */
-const ZONES = [['Back, high', 0, .62, .8, .3], ['Back, middle', 0, 0, .8, .3], ['Back, low', 0, -.62, .8, .3], ['Left edge', -1, 0, .1, .7], ['Right edge', 1, 0, .1, .7], ['Top edge', 0, 1, .7, .05], ['Bottom edge', 0, -1, .7, .05]]
-  .map(z => ({ name: z[0], u: z[1], v: z[2], w: z[3], h: z[4] }));
-const PER_ZONE = 8, Mic = { on: false }, Teach = { on: false, i: 0, data: [], full: null, motion: null };
+   The glass knows exactly where you touch it. So tapping the glass a few times
+   shows how this phone jolts and spins for each exact spot, and a tap on the back
+   is the same push from the other side. Then a round on the back and edges adds
+   your grip, your case and the sound of each knock. */
+const ZONES = [['Back, high', 0, .66], ['Back, middle', 0, 0], ['Back, low', 0, -.66], ['Left edge', -1, 0], ['Right edge', 1, 0], ['Top edge', 0, 1], ['Bottom edge', 0, -1]]
+  .map(z => ({ name: z[0], u: z[1], v: z[2] }));
+const GLASS = []; for (const v of [.78, .26, -.26, -.7]) for (const u of [-.65, 0, .65]) GLASS.push({ u, v });
+const LESSON = []; for (const [z, v] of [[0, .66], [1, 0], [2, -.66]]) for (const u of [-.6, 0, .6]) LESSON.push({ z, u, v, n: 4 }); for (const z of [3, 4, 5, 6]) LESSON.push({ z, u: ZONES[z].u, v: ZONES[z].v, n: 5 });
+const BACKS = LESSON.reduce((a, l) => a + l.n, 0);
+const Mic = { on: false }, Teach = { on: false, glass: false, k: 0, data: [], full: null, motion: null, miss: 0 }, Spot = { on: null };
+const lesson = () => { let k = Teach.k; for (const l of LESSON) { if (k < l.n) return { ...l, left: l.n - k }; k -= l.n; } return null; };
 const zoneNames = z => z.length === 1 ? ZONES[z[0]].name : z.every(i => i < 3) ? (z.length === 3 ? 'Back' : 'Back, ' + z.map(i => ZONES[i].name.slice(6)).join(' or ')) : z.map(i => ZONES[i].name).join(' or ');
+// How far off, in your units: a phone is about 7.2 by 14.9 cm
+const gap = (a, b) => Math.hypot((a.u - b.u) * 3.6, (a.v - b.v) * 7.45), size = cm => mph ? (cm / 2.54).toFixed(1) + ' in' : cm.toFixed(1) + ' cm';
+
+// The push and spin of one tap, turned so front and back taps look the same
+function tapShape(t0, s = 1) {                              // s: 1 from the back, -1 on the glass
+  const w = B.buf.filter(b => b.t >= t0 - 60 && b.t <= t0 + 125); if (w.length < 5) return null;
+  const pk = Math.max(...w.map(b => Math.hypot(...b.h))), i0 = w.findIndex(b => Math.hypot(...b.h) > pk * 0.25);
+  const all = Math.sqrt(w.reduce((a, b) => a + b.h[0]**2 + b.h[1]**2 + b.h[2]**2, 0)) || 1e-6, out = [], base = [0, 1, 2].map(i => w.slice(0, Math.max(1, i0)).reduce((a, b) => a + b.r[i], 0) / Math.max(1, i0));
+  for (const k of ['r', 'h']) for (let i = 0; i < 3; i++) { const v = w.map(b => (b[k][i] - (k === 'r' ? base[i] : 0)) * s / all / (k === 'r' ? 10 : 1)), sum = (a, b) => v.slice(Math.max(0, a), b).reduce((p, q) => p + q, 0), top = v.reduce((p, q) => Math.abs(q) > Math.abs(p) ? q : p, 0);
+    out.push(top, sum(i0 - 1, i0 + 2), sum(i0 + 2, i0 + 5)); }
+  return out;
+}
+// Untaught guess from physics: an off-centre push spins the phone, and the spin says how far off centre
+function rawSpot(q) { if (!q) return { u: 0, v: 0, err: 4 }; const push = Math.max(0.15, Math.abs(q[15]) * 0.0167), spin = [q[0], q[3]].map(v => v * 10 * RAD); return { u: 0.9 * Math.tanh(-spin[1] * 0.00043 / push / 0.036 * 2.5), v: 0.9 * Math.tanh(spin[0] * 0.0019 / push / 0.075 * 2.5), err: 4 }; }
+function solve(A, n) {                                        // inverse of a small symmetric matrix
+  const M = A.map((r, i) => { const o = new Float64Array(2 * n); o.set(r); o[n + i] = 1; return o; });
+  for (let c = 0; c < n; c++) { let p = c; for (let i = c + 1; i < n; i++) if (Math.abs(M[i][c]) > Math.abs(M[p][c])) p = i; [M[c], M[p]] = [M[p], M[c]]; const k = M[c][c] || 1e-12; for (let j = c; j < 2 * n; j++) M[c][j] /= k;
+    for (let i = 0; i < n; i++) { const q = M[i][c]; if (i !== c && q) for (let j = c; j < 2 * n; j++) M[i][j] -= q * M[c][j]; } }
+  return M.map(r => r.slice(n));
+}
+// Kernel regression from tap to exact position. Every setting is scored on taps it hasn't
+// seen, and only on the back once there are enough of those, so the error shown is honest.
+function learnSpot(rows, vec) {
+  const back = rows.filter(r => r.z !== -1), judge = back.length >= 8 ? r => r.z !== -1 : () => true; let best = null;
+  if (rows.length < 8) return null;
+  for (const useGlass of [1, 0.25, 0]) {
+    const R = useGlass ? rows : back; if (R.length < 8 || (useGlass < 1 && !(back.length && back.length < rows.length))) continue;
+    const X0 = R.map(vec), d = X0[0].length, n = R.length, mean = X0[0].map((_, j) => X0.reduce((a, x) => a + x[j], 0) / n), sd = mean.map((m, j) => Math.sqrt(X0.reduce((a, x) => a + (x[j] - m) ** 2, 0) / n) + 1e-4), norm = x => x.map((v, j) => clamp((v - mean[j]) / sd[j], -4, 4)), X = X0.map(norm);
+    const cu = R.reduce((a, r) => a + r.u, 0) / n, cv = R.reduce((a, r) => a + r.v, 0) / n;
+    for (const curve of [0, 1]) {
+      const ker = (a, b) => { let s = 0, e = 0; for (let j = 0; j < d; j++) { s += a[j] * b[j]; e += (a[j] - b[j]) ** 2; } return curve ? Math.exp(-e / (3 * d)) + 0.3 * s / d : s / d; }, K = X.map(a => X.map(b => ker(a, b)));
+      for (const lam of [0.03, 0.15, 0.6]) {
+        const I = solve(K.map((r, i) => r.map((v, j) => i === j ? v + lam / (R[i].z === -1 ? useGlass : 1) : v)), n), au = I.map(r => r.reduce((a, v, j) => a + v * (R[j].u - cu), 0)), av = I.map(r => r.reduce((a, v, j) => a + v * (R[j].v - cv), 0));
+        let e = 0, m = 0; R.forEach((r, i) => { if (!judge(r)) return; m++; e += Math.hypot(au[i] / I[i][i] * 3.6, av[i] / I[i][i] * 7.45); }); e /= m;
+        if (!best || e < best.err) best = { err: e, go: x => { const q = norm(x); let u = cu, v = cv; X.forEach((a, i) => { const k = ker(a, q); u += au[i] * k; v += av[i] * k; }); return { u: clamp(u, -0.95, 0.95), v: clamp(v, -0.95, 0.95) }; } };
+      }
+    }
+  }
+  const J = rows.filter(judge), c = { u: J.reduce((a, r) => a + r.u, 0) / J.length, v: J.reduce((a, r) => a + r.v, 0) / J.length }; best.blind = J.reduce((a, r) => a + gap(r, c), 0) / J.length;   // error of always guessing the middle
+  best.back = back.length >= 8; return best;
+}
+function findSpot(f) {
+  const m = f.s && Spot.full && Spot.full.err < (Spot.motion ? Spot.motion.err : 99) ? Spot.full : Spot.motion; if (!m || !f.q) return rawSpot(f.q);
+  return { ...m.go(m === Spot.full ? f.q.concat(f.s) : f.q), err: m.err };
+}
 
 const micWanted = () => tab === 'touch' || (tab === 'lab' && Lab.cur && Lab.cur.mic);
 async function micOn() {
@@ -1167,7 +1606,7 @@ async function micOn() {
   if (!micWanted()) micOff(); else if (!Mic.on) playback();
   return Mic.on;
 }
-const playback = () => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {} };
+const playback = () => session();
 function micOff() {
   if (Mic.stream) { Mic.stream.getTracks().forEach(t => t.stop()); Mic.src && Mic.src.disconnect(); Mic.stream = Mic.src = null; playback(); }
   Mic.on = false;
@@ -1250,65 +1689,85 @@ function train(rows) {
 }
 function buildModels() {
   Teach.full = Teach.motion = null;
+  const zoned = Teach.data.filter(r => r.z >= 0);
   const make = (rows, vec) => {                              // a zone counts once it has 5 examples
     const ok = rows.filter(r => rows.filter(q => q.z === r.z).length >= 5);
     if (new Set(ok.map(r => r.z)).size < 2) return null;
     const m = train(ok.map(r => ({ z: r.z, v: vec(r) }))); return m.acc >= 0.75 ? m : null; };
-  Teach.motion = make(Teach.data, r => r.m);
+  Teach.motion = make(zoned, r => r.m);
   // the sound model must know every spot the motion data covers, or it would force taps into the wrong one
-  const heard = Teach.data.filter(r => r.s), n = (rows, z) => rows.filter(r => r.z === z).length;
-  if (ZONES.every((_, z) => n(Teach.data, z) < 5 || n(heard, z) >= 5)) Teach.full = make(heard, r => r.m.concat(r.s));
+  const heard = zoned.filter(r => r.s), n = (rows, z) => rows.filter(r => r.z === z).length;
+  if (ZONES.every((_, z) => n(zoned, z) < 5 || n(heard, z) >= 5)) Teach.full = make(heard, r => r.m.concat(r.s));
+  // The dot: glass taps and back taps, but not edges
+  const spots = Teach.data.filter(r => r.q && r.u !== undefined && r.z < 3), loud = spots.filter(r => r.s && r.z >= 0);
+  Spot.motion = learnSpot(spots, r => r.q); Spot.full = loud.length >= 18 ? learnSpot(loud, r => r.q.concat(r.s)) : null;
+  Spot.on = Spot.full && Spot.motion ? (Spot.full.err < Spot.motion.err ? Spot.full : Spot.motion) : Spot.motion;
 }
-const counts = () => ZONES.map((_, z) => Teach.data.filter(r => r.z === z).length);
 function keepTaps() {
-  for (let z = 0; z < ZONES.length; z++) while (counts()[z] > 20) Teach.data.splice(Teach.data.findIndex(r => r.z === z), 1);   // newest 20 each
+  const trim = (test, max) => { while (Teach.data.filter(test).length > max) Teach.data.splice(Teach.data.findIndex(test), 1); };   // newest win
+  trim(r => r.z === -1, 24); for (let z = 0; z < ZONES.length; z++) trim(r => r.z === z, z < 3 ? 26 : 14);
   buildModels();
-  try { localStorage.setItem('sensorSynthTaps', JSON.stringify({ v: 2, data: Teach.data })); } catch (_) {}
+  try { localStorage.setItem('sensorSynthTaps', JSON.stringify({ v: 3, data: Teach.data })); } catch (_) {}
 }
-// Tap first, then say where it was. Works alone or as a correction after teaching.
-function labelTap() {
-  const z = $('label').value; $('label').value = ''; $('label').disabled = true;
-  if (z === '' || !B.lastTap || Teach.on) return;
-  Teach.data.push({ z: +z, m: B.lastTap.m, s: B.lastTap.s }); B.lastTap = null; keepTaps();
-  B.taps = [{ zones: [+z], t: performance.now() }]; setText('tFace', ZONES[z].name);
-  const n = counts()[z];
-  tapHelp(`Saved as ${ZONES[z].name}. ` + (n < 8 ? `${8 - n} more there is ideal.` : `${n} examples there.`) + (Teach.full || Teach.motion ? ' Now using what you taught it.' : ''));
+// Dot in the wrong place? Touch the picture where you really tapped, and it learns.
+function fixDot(x, y) {
+  const L = B.lastTap, g = B.box; if (!L || !g || Teach.on || performance.now() - L.t < 330) return;
+  let u = (x - g.cx) / (g.W / 2), v = (g.cy - y) / (g.H / 2); if (Math.abs(u) > 1.45 || Math.abs(v) > 1.2) return;
+  const z = Math.abs(u) > 0.93 && Math.abs(u) - 1 > Math.abs(v) - 1 ? (u < 0 ? 3 : 4) : Math.abs(v) > 0.95 ? (v > 0 ? 5 : 6) : v > 0.33 ? 0 : v < -0.33 ? 2 : 1;
+  u = z === 3 ? -1 : z === 4 ? 1 : clamp(u, -0.95, 0.95); v = z === 5 ? 1 : z === 6 ? -1 : clamp(v, -0.95, 0.95);
+  Teach.data.push({ z, u, v, m: L.m, s: L.s, q: L.q }); B.lastTap = null; keepTaps();
+  B.taps = [{ u, v, err: 0.4, t: performance.now(), fixed: true }]; setText('tFace', ZONES[z].name); tapHelp('Got it. Every fix makes the dot better.' + (Spot.on && Spot.on.back ? ` Usually within ${size(Spot.on.err)} now.` : ''));
 }
+$('cBody').addEventListener('pointerdown', e => { const r = $('cBody').getBoundingClientRect(); fixDot(e.clientX - r.left, e.clientY - r.top); });
+
 async function teachStart() {
-  if (Teach.on) { Teach.on = false; Teach.data = Teach.kept || []; buildModels(); return tapHelp(); }
-  if (!S.live) return tapHelp('This needs a phone with motion sensors.');
+  if (Teach.on) return teachStop();
+  if (!S.live || !S.haveMotion) return tapHelp('This needs a phone with motion sensors.');
   $('teach').disabled = true; await micOn(); $('teach').disabled = false;
   if (tab !== 'touch') return;
-  Teach.kept = Teach.data; Teach.data = []; B.lastTap = null; $('label').disabled = true; Teach.on = true; Teach.miss = 0; B.taps = []; B.touchAt = performance.now() + 500; tapHelp();
+  Teach.kept = Teach.data; Teach.data = []; B.lastTap = null; Teach.on = Teach.glass = true; Teach.k = 0; Teach.miss = 0; Teach.next = performance.now() + 500; B.taps = []; glassShow(); tapHelp();
 }
+function teachStop() {                                        // keep the glass round if it's finished, otherwise put the old lessons back
+  const done = !Teach.glass; Teach.on = Teach.glass = false; $('glass').hidden = true;
+  if (done) keepTaps(); else { Teach.data = Teach.kept || []; buildModels(); } tapHelp();
+}
+function glassShow() {
+  $('glass').hidden = false; const g = GLASS[Teach.k]; $('glassDot').style.left = (g.u + 1) * 50 + '%'; $('glassDot').style.top = (1 - g.v) * 50 + '%'; $('glassN').textContent = `${Teach.k} of ${GLASS.length}`;
+}
+$('glass').addEventListener('pointerdown', e => {
+  if (e.target === $('glassStop')) return; const now = performance.now(); if (!Teach.glass || now < Teach.next) return; Teach.next = now + 420;
+  const u = e.clientX / innerWidth * 2 - 1, v = 1 - e.clientY / innerHeight * 2;
+  setTimeout(() => {
+    if (!Teach.glass) return; const w = B.buf.filter(b => b.t > now - 60 && b.t < now + 125), pk = Math.max(0, ...w.map(b => Math.hypot(...b.h)));
+    if (pk < Math.max(0.3, B.rms * 3)) { $('glassMsg').textContent = 'Harder. Give it a proper knock.'; return; }
+    const q = tapShape(now, -1); if (!q) return; $('glassMsg').textContent = 'Tap each glowing dot with a firm fingertip.'; Teach.data.push({ z: -1, u, v, q }); Teach.k++; pulse = 0.2;
+    if (Teach.k === GLASS.length) { Teach.glass = false; Teach.k = 0; $('glass').hidden = true; B.last = performance.now() + 900; B.touchAt = performance.now() + 400; tapHelp(); } else glassShow();
+  }, 150);
+});
+$('glassStop').addEventListener('click', teachStop);
 function teachTap(f, now) {
-  const z = Math.floor(Teach.data.length / PER_ZONE);
-  Teach.data.push({ z, m: f.m, s: f.s }); B.taps.push({ zones: [z], t: now - 1500 }); pulse = 0.25;
-  if (Teach.data.length % PER_ZONE === 0) B.last = now + 900;                             // time to move your finger
-  if (Teach.data.length === ZONES.length * PER_ZONE) {
-    Teach.on = false; keepTaps();
-  }
+  const l = lesson(); Teach.data.push({ z: l.z, u: l.u, v: l.v, m: f.m, s: f.s, q: f.q }); Teach.k++; B.taps.push({ u: l.u, v: l.v, err: 0.4, t: now - 1200 }); pulse = 0.25;
+  if (l.left === 1) B.last = now + 800;                                                  // time to move your finger
+  if (Teach.k === BACKS) { Teach.on = false; keepTaps(); }
   tapHelp();
 }
 function tapHelp(msg) {
-  const h = $('tapHelp'), taught = Teach.full || Teach.motion; h.classList.toggle('big', Teach.on); $('teach').textContent = Teach.on ? 'STOP' : Teach.data.length ? 'RETEACH' : 'TEACH'; $('copyTaps').disabled = Teach.on || !Teach.data.length;
+  const h = $('tapHelp'); h.classList.toggle('big', Teach.on); $('teach').textContent = Teach.on ? 'STOP' : Teach.data.length ? 'TEACH AGAIN' : 'TEACH IT'; $('copyTaps').disabled = Teach.on || !Teach.data.length;
+  const O = Spot.on;
   if (msg) h.textContent = msg;
-  else if (Teach.on) { const n = Teach.data.length; h.textContent = `Tap the glowing spot: ${ZONES[Math.floor(n / PER_ZONE)].name}. ${n % PER_ZONE} of ${PER_ZONE}${!Mic.on ? ' (no mic)' : Teach.miss > 2 ? ' (too loud: motion only)' : ''}`; }
-  else if (taught) { const m = Mic.on && Teach.full || Teach.motion || Teach.full, joined = m.groups.filter(g => g.length > 1);
-    h.textContent = `Learned. In a self-test it got ${m.right} of ${m.total} taps right.` + (joined.length ? ` It can’t separate: ${joined.map(zoneNames).join('; ')}.` : '') + (Teach.full && !Mic.on ? ' Allow the mic for better results.' : ' Wrong spot? Pick the right one below.'); }
-  else if (Teach.data.length >= 25) h.textContent = 'Those taps looked too alike to tell apart. Try again in a quiet spot, with one knuckle or fingertip and the same grip.';
-  else if (Teach.data.length) h.textContent = `${Teach.data.length} taps saved, not enough to go on yet. Tap and pick where, about 8 times each for two or more spots.`;
-  else h.textContent = 'Not taught yet, so taps are rough guesses. TEACH walks you through it, somewhere quiet. Or tap, then pick where. The mic’s sound never leaves your phone.';
+  else if (Teach.on) { const l = lesson(); h.textContent = l.z < 3 ? `Reach behind the glowing dot and tap the back. ${Teach.k} of ${BACKS}` : `Now tap the ${ZONES[l.z].name.toLowerCase()}. ${Teach.k} of ${BACKS}`; }
+  else if (O && O.back) { const m = Mic.on && Teach.full || Teach.motion || Teach.full, joined = m ? m.groups.filter(g => g.length > 1 && !g.every(i => i < 3)) : [];
+    h.textContent = (O.err > O.blind * 0.8 ? 'Your back taps feel too alike to place well. Try TEACH AGAIN: firmer taps, a looser grip, no case.' : `Learned. On taps it hadn’t seen, the dot was off by ${size(O.err)} on average.`) + (joined.length ? ` It mixes up: ${joined.map(zoneNames).join('; ')}.` : '') + ' Wrong spot? Touch the picture where you really tapped.'; }
+  else if (O) h.textContent = 'Learned from the glass only. TEACH AGAIN and do the back too for a better dot. Or fix it: touch the picture where you really tapped.';
+  else h.textContent = 'Tap the back and watch the dot. It’s guessing until you TEACH IT, which takes about a minute. The mic listens for the knock, and the sound never leaves your phone.';
 }
-function openTouch() { tapHelp(); if (Teach.full) micOn().then(() => tapHelp()); }
+function openTouch() { tapHelp(); if (Teach.full || Spot.full) micOn().then(() => tapHelp()); }
 $('teach').addEventListener('click', teachStart);
-$('label').innerHTML = '<option value="">I TAPPED…</option>' + ZONES.map((z, i) => `<option value="${i}">${z.name}</option>`).join('');
-$('label').addEventListener('change', labelTap);
 $('copyTaps').addEventListener('click', () => {               // measurements only, no audio
-  const round = a => a && a.map(v => +v.toFixed(2)), text = JSON.stringify({ v: 2, zones: ZONES.map(z => z.name), data: Teach.data.map(r => [r.z, round(r.m), round(r.s)]) });
+  const round = a => a && a.map(v => +v.toFixed(2)), text = JSON.stringify({ v: 3, err: Spot.on && +Spot.on.err.toFixed(2), blind: Spot.on && +Spot.on.blind.toFixed(2), sound: Spot.on === Spot.full, data: Teach.data.map(r => [r.z, r.u, r.v, round(r.q), round(r.m), round(r.s)]) });
   (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Tap data copied. It’s ready to paste.', 4000), () => toast('Copying was blocked by the browser.', 3000));
 });
-try { const d = JSON.parse(localStorage.getItem('sensorSynthTaps')); if (d && d.v === 2) { Teach.data = d.data; buildModels(); } } catch (_) { Teach.data = []; }
+try { const d = JSON.parse(localStorage.getItem('sensorSynthTaps')); if (d && d.v === 3) { Teach.data = d.data; buildModels(); } } catch (_) { Teach.data = []; }
 function drawBody(now) {
   const w = views.cBody, x = w.x, H = Math.min(w.h - 120, (w.w - 90) * 2), W = H * 0.48, cx = w.w / 2, cy = w.h / 2;
   x.clearRect(0, 0, w.w, w.h); if (H < 60) return;
@@ -1319,9 +1778,15 @@ function drawBody(now) {
   glow(x, g > 0.5 ? '#ff3d7f' : '#37e0ff', 2 + g * 3);
   x.strokeStyle = '#1f4a56'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx + W*0.27, cy - H*0.4, W*0.09, 0, 7); x.moveTo(cx + W*0.36, cy - H*0.29); x.arc(cx + W*0.27, cy - H*0.29, W*0.09, 0, 7); x.stroke();
   for (const f of fingers.values()) { x.fillStyle = f.ink; x.beginPath(); x.arc(cx - W/2 + f.x / innerWidth * W, cy - H/2 + f.y / innerHeight * H, 9, 0, 7); x.fill(); }
-  const spot = (z, a) => { const q = ZONES[z], w2 = q.w * W, h2 = q.h * H; x.globalAlpha = a; x.fillStyle = '#ff8a2b'; x.fillRect(cx + q.u * W/2 - w2/2, cy - q.v * H/2 - h2/2, w2, h2); };
-  for (const t of B.taps) { const k = (now - t.t) / 1800; if (k < 1) for (const z of t.zones) spot(z, (1 - k) * 0.95); }
-  if (Teach.on) { const z = Math.floor(Teach.data.length / PER_ZONE); spot(z, 0.35 + (calmMotion ? 0.2 : 0.2 * Math.sin(now / 160))); }
+  B.box = { cx, cy, W, H };
+  const spot = (t, k) => {                                    // the magic dot: a bright core, rings, and a halo as wide as its real error
+    const px = cx + t.u * W / 2, py = cy - t.v * H / 2, e = 1 - Math.pow(1 - Math.min(1, k * 3), 3), ink = t.fixed ? ACC : '#ff8a2b', halo = clamp((t.err || 1) / 3.6 * W / 2, 10, W * 0.6), g = x.createRadialGradient(px, py, 2, px, py, halo);
+    g.addColorStop(0, ink); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.globalAlpha = 0.45 * (1 - k); x.beginPath(); x.arc(px, py, halo, 0, 7); x.fill();
+    x.strokeStyle = x.fillStyle = ink; if (!calmMotion) for (let n = 0; n < 3; n++) { x.globalAlpha = (1 - k) * (0.8 - n * 0.24) * (1 - e * 0.6); x.lineWidth = 2.5 - n * 0.6; x.beginPath(); x.arc(px, py, 9 + e * (66 - n * 18), 0, 7); x.stroke(); }
+    x.globalAlpha = 0.35 * (1 - k); x.lineWidth = 1; x.beginPath(); x.moveTo(cx - W/2, py); x.lineTo(cx + W/2, py); x.moveTo(px, cy - H/2); x.lineTo(px, cy + H/2); x.stroke();
+    x.globalAlpha = 1 - k * 0.6; x.beginPath(); x.arc(px, py, 8, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(px, py, 3.4, 0, 7); x.fill(); };
+  B.taps.forEach((t, i) => { const k = (now - t.t) / 2600; if (k < 1) spot(t, k); else if (i === B.taps.length - 1 && !Teach.on) { x.globalAlpha = 0.45; x.fillStyle = t.fixed ? ACC : '#ff8a2b'; x.beginPath(); x.arc(cx + t.u * W / 2, cy - t.v * H / 2, 7, 0, 7); x.fill(); } });
+  if (Teach.on && !Teach.glass) { const l = lesson(), px = cx + l.u * W / 2, py = cy - l.v * H / 2, b = calmMotion ? 0.5 : 0.5 + 0.5 * Math.sin(now / 160); x.fillStyle = ACC; x.globalAlpha = 0.2 + 0.2 * b; x.beginPath(); x.arc(px, py, 20 + 7 * b, 0, 7); x.fill(); x.globalAlpha = 1; x.beginPath(); x.arc(px, py, 9, 0, 7); x.fill(); }
   x.globalAlpha = 1;
   setText('tN', String(fingers.size)); setText('tGrip', bumpy ? 'bumpy' : S.haveMotion ? Math.round(g * 100) + '%' : '--');
 }
@@ -1579,7 +2044,7 @@ function extrasTick() {
   }
 }
 function loopNext() {
-  const b = $('loop'), c = A.ctx; if (!c) return;
+  const b = $('loop'), c = A.ctx; if (!c) return; if (Loop.st === 'off' && A.muted) setMuted(false);
   if (Loop.st === 'off') { Loop.st = 'rec'; Loop.d = []; Loop.t0 = c.currentTime; b.className = 'btn rec'; }
   else if (Loop.st === 'rec' && c.currentTime - Loop.t0 > 0.5) {
     Loop.len = c.currentTime - Loop.t0; const bt = BEATS[Beat.i]; if (bt) { const bar = 240 / bt.bpm; Loop.len = Math.max(1, Math.round(Loop.len / bar)) * bar; }
@@ -1590,7 +2055,7 @@ function loopNext() {
   } else if (Loop.st === 'play') { Loop.v.g.gain.setTargetAtTime(0, c.currentTime, 0.03); Loop.v.o.forEach(o => o.stop(c.currentTime + 0.2)); Loop.st = 'off'; b.className = 'btn'; b.textContent = 'LOOP ME'; }
 }
 $('loop').addEventListener('click', loopNext);
-$('beat').addEventListener('click', () => { Beat.i = (Beat.i + 1) % BEATS.length; Beat.next = 0; $('beat').textContent = Beat.i ? BEATS[Beat.i].name : 'ADD BEAT'; $('beat').classList.toggle('on', !!Beat.i); });
+$('beat').addEventListener('click', () => { Beat.i = (Beat.i + 1) % BEATS.length; if (Beat.i && A.muted) setMuted(false); Beat.next = 0; $('beat').textContent = Beat.i ? BEATS[Beat.i].name : 'ADD BEAT'; $('beat').classList.toggle('on', !!Beat.i); });
 
 /* ---------- small saved values; everything still works if storage is blocked ---------- */
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem('vectra.' + k)); return v === null ? d : v; } catch (_) { return d; } };
@@ -1727,8 +2192,8 @@ function applyId() {
 }
 const idSay = (b, n = '') => { $('idBig').textContent = b; $('idNote').textContent = n; };
 function idBtns(list) { $('idBtns').replaceChildren(...list.map(([t, f, main]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (main ? ' main' : ''); b.textContent = t; b.addEventListener('click', f); return b; })); }
-function idOpen() { Id.open = true; $('idView').hidden = false; $('app').inert = true; if (Id.me) idCard(); else { idStep(''); idSay('BECOME A VECTOR', 'No name, email or password. Just hold me and move me. Your ID stays on this phone.' + (standalone ? '' : ' Adding Vectra to your Home Screen? Do that first.')); idBtns([['NOT NOW', idClose], ['BEGIN', () => idStep('still'), true]]); } }
-function idClose() { Id.open = false; Id.step = ''; $('idView').hidden = true; $('app').inert = false; }
+function idOpen() { Id.open = true; applyMute(); session(); $('idView').hidden = false; $('app').inert = true; if (Id.me) idCard(); else { idStep(''); idSay('BECOME A VECTOR', 'No name, email or password. Just hold me and move me. Your ID stays on this phone.' + (standalone ? '' : ' Adding Vectra to your Home Screen? Do that first.')); idBtns([['NOT NOW', idClose], ['BEGIN', () => idStep('still'), true]]); } }
+function idClose() { Id.open = false; applyMute(); session(); Id.step = ''; $('idView').hidden = true; $('app').inert = false; }
 function idStep(s) {
   Id.step = s; Id.t = 0; $('idCard').hidden = true; $('cRite').hidden = $('idSay').hidden = false; $('pickL').hidden = $('pickR').hidden = !s.startsWith('ask');
   const v = views.cRite; v.x.clearRect(0, 0, v.w, v.h); resize();
@@ -1827,7 +2292,8 @@ function openTab(name) {
   $('navInk').style.transform = `translateX(${order.indexOf(name) * 100}%)`;
   for (const n of order) { const v = $(TABS[n]); v.hidden = n !== name; v.classList.remove('fromL', 'fromR'); }
   if (dir) $(TABS[name]).classList.add(dir > 0 ? 'fromR' : 'fromL');
-  $('cal').hidden = name !== 'synth'; $('sub').textContent = '// ' + name.toUpperCase();
+  applyMute(); session(); if (name === 'drive') { gateShow(); if (goMode === 'air') offlineCheck(); }
+  $('cal').hidden = name !== 'synth'; $('sub').textContent = '// ' + (name === 'drive' && goMode === 'air' ? 'FLIGHT' : name.toUpperCase());
   if (Lab.cur) labClose();
   resize();
   if (name === 'sky') openSky();
@@ -1835,11 +2301,13 @@ function openTab(name) {
 }
 if (load('seen', 0)) $('tabSky').textContent = 'SKY';
 for (const b of document.querySelectorAll('#nav button')) b.addEventListener('click', () => openTab(b.dataset.tab));
-$('gpsOn').addEventListener('click', () => { $('gpsErr').hidden = true; G.lookup = true; startGps(); if (G.id !== null) $('gate').hidden = true; lookUp(); });
+$('gpsOn').addEventListener('click', () => { $('gpsErr').hidden = true; if (goMode === 'car') G.lookup = true; startGps(); gateShow(); if (G.fix && goMode === 'car') { lookUp(); mapTick(); routeTick(); } });
+for (const m of ['car', 'air']) { const t = load('trip.' + m, null); if (t && Date.now() - t.set < 36 * 3600e3) Trips[m] = t; }
+setGo(load('go', 'car') === 'air' ? 'air' : 'car');
 $('unit').addEventListener('click', () => { mph = !mph; unitPicked = true; });
 $('voice').addEventListener('click', () => {
   G.voice = !G.voice; $('voice').setAttribute('aria-pressed', G.voice);
-  if (G.voice) say(G.town ? 'You are in ' + G.town : 'I will say each new town'); else if (window.speechSynthesis) speechSynthesis.cancel();
+  if (G.voice) say(goMode === 'air' ? (Air.here ? 'You are over ' + Air.here.n : 'I will say each new country') : G.town ? 'You are in ' + G.town : 'I will say each new town'); else if (window.speechSynthesis) speechSynthesis.cancel();
 });
 
 /* ============================================================
@@ -1950,14 +2418,11 @@ $('mode').addEventListener('click', () => {
   if (!A.quant && A.ctx) { const t = A.ctx.currentTime; A.env.gain.cancelScheduledValues(t); A.env.gain.setTargetAtTime(0.8, t, 0.05); }
 });
 $('scale').addEventListener('click', () => { A.scale = (A.scale + 1) % SCALES.length; A.held = null; $('scale').textContent = SCALES[A.scale].name; });
-$('mute').addEventListener('click', () => {
-  A.muted = !A.muted; applyMute();
-  $('mute').setAttribute('aria-pressed', A.muted); $('mute').textContent = A.muted ? 'UNMUTE' : 'MUTE';
-});
+$('mute').addEventListener('click', () => setMuted(!A.muted));
 
 // iOS suspends audio for calls, Siri and tab switches; any tap brings it back
 const wake = () => { if (A.ctx && A.ctx.state !== 'running' && !document.hidden) A.ctx.resume().catch(() => {}); };
-addEventListener('pointerup', wake); addEventListener('touchend', wake);
+addEventListener('pointerup', wake); addEventListener('touchend', wake); addEventListener('online', () => { G.asked = 0; Map2.hold = 0; });
 document.addEventListener('visibilitychange', () => {
   if (!A.ctx && !running) return;
   if (document.hidden) { if (A.ctx) A.ctx.suspend().catch(() => {}); }
@@ -1969,7 +2434,7 @@ for (const t of ['gesturestart', 'gesturechange', 'touchmove', 'contextmenu', 'd
   document.addEventListener(t, e => e.preventDefault(), { passive: false });
 
 addEventListener('resize', resize);
-if (window.ResizeObserver) new ResizeObserver(resize).observe($('app'));
+if (window.ResizeObserver) { const ro = new ResizeObserver(resize); for (const id of ['app', 'gaugeBox', 'mapBox']) ro.observe($(id)); }
 // Rotating the screen swaps the axes, so take a new neutral once it settles
 addEventListener('orientationchange', () => setTimeout(() => { if (S.haveQ) { S.q = S.qRaw.slice(); calibrate(); } }, 350));
 function makeRoom() {
@@ -1980,6 +2445,9 @@ addEventListener('DOMContentLoaded', makeRoom); addEventListener('load', makeRoo
 resize(); applyId(); requestAnimationFrame(drawField);
 })();
 </script>
+<!-- World map: Natural Earth (public domain). Airports: OurAirports (public domain).
+Airport time zones: OpenFlights (openflights.org), Open Database License 1.0.
+Roads and places: (c) OpenStreetMap contributors, via OpenMapTiles and OpenFreeMap. -->
 <!-- Star and constellation data from d3-celestial:
 Copyright (c) 2015, Olaf Frohn
 All rights reserved.
