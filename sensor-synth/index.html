@@ -47,11 +47,11 @@
   #app {
     position: absolute; inset: 0; height: 100vh; height: 100dvh;
     display: grid; gap: 7px;
-    grid-template-rows: 40px minmax(0, 1fr) clamp(54px, 12vh, 100px) clamp(54px, 12vh, 100px) 40px 46px;
-    grid-template-areas: "top" "stage" "seis" "scope" "read" "ctl";
     padding: calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + var(--pad))
              calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + var(--pad));
   }
+  #vSynth { grid-template-rows: minmax(0, 1fr) clamp(46px, 10.5vh, 96px) clamp(46px, 10.5vh, 96px) 40px 46px;
+    grid-template-areas: "stage" "seis" "scope" "read" "ctl"; }
   #top { grid-area: top; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
   #top h1 { font: 700 19px/1 var(--label); letter-spacing: .05em; white-space: nowrap; }
   #top h1 span { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; letter-spacing: .14em; color: var(--dim); }
@@ -124,12 +124,73 @@
   @media (max-height: 500px) { #start.failed { gap: 14px; padding-top: 12px; padding-bottom: 12px; } #start.failed #engage { min-height: 56px; } }
 
   @media (orientation: landscape) and (max-height: 560px) {
-    #app { grid-template-columns: 1.05fr 1fr; grid-template-rows: 40px minmax(0,1fr) minmax(0,1fr) 38px 44px;
-      grid-template-areas: "top top" "stage seis" "stage scope" "stage read" "stage ctl"; }
     #start { gap: 14px; padding-top: 12px; padding-bottom: 12px; }
     #start h2 { font-size: 44px; } #start h2 em { display: inline; font-size: 20px; margin-left: 8px; }
     #engage { min-height: 56px; }
   }
+
+  /* ---------- tabs ---------- */
+  #app { grid-template-rows: 40px minmax(0, 1fr) 42px; grid-template-areas: "top" "view" "nav"; }
+  .view { grid-area: view; min-width: 0; min-height: 0; display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr); }
+  #nav { grid-area: nav; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--line); }
+  #nav button { font: 700 17px/1 var(--label); letter-spacing: .06em; color: var(--dim); border-top: 3px solid transparent; margin-top: -1px; }
+  #nav button[aria-selected="true"] { color: var(--text); border-top-color: var(--gyro); }
+  #nav #tabSky { color: var(--g); }
+  #cTouch { position: fixed; z-index: 20; pointer-events: none; }
+
+  /* ---------- drive ---------- */
+  #vDrive { grid-template-rows: minmax(0, 1.25fr) auto minmax(0, .8fr) auto; position: relative; }
+  #speedBox { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; padding-top: 5%; }
+  #spd { font: 700 clamp(72px, min(34vw, 19vh), 170px)/.8 var(--label); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  #unit { pointer-events: auto; min-height: 44px; min-width: 88px; font: 700 19px/1 var(--label); letter-spacing: .08em; color: var(--gyro); }
+  #spdState { font-size: 12px; color: var(--dim); text-align: center; }
+  #vDrive.stale #spd { opacity: .3; } #vDrive.stale #spdState { color: var(--g); }
+  #placeBox { padding: 11px 12px; }
+  #town { font: 700 clamp(30px, 10vw, 46px)/1 var(--label); letter-spacing: .01em; color: var(--wave); overflow-wrap: anywhere; transition: color .6s; }
+  #town.new { color: #fff; transition: none; }
+  #road { font-size: 16px; line-height: 1.35; margin-top: 5px; } #region, #coords { font-size: 12.5px; line-height: 1.45; color: var(--dim); }
+  #coords { color: var(--text); margin-top: 3px; }
+  #voice { position: absolute; top: 7px; right: 7px; z-index: 3; padding: 0 10px; height: 40px; font-size: 13px; }
+  #voice[aria-pressed="true"] { background: var(--wave); border-color: var(--wave); color: var(--bg); }
+  #stats { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 6px; }
+  #stats div { padding-left: 9px; border-left: 1px solid var(--line); min-width: 0; }
+  #stats small { display: block; font: 700 12px/1 var(--label); letter-spacing: .07em; color: var(--dim); margin-bottom: 3px; }
+  #stats output { display: block; font-size: 15px; line-height: 1.15; white-space: nowrap; }
+  #credit { font-size: 10px; margin-top: 4px; color: var(--dim); }
+  #gate { position: absolute; inset: 0; z-index: 4; background: var(--bg); display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 0 16px; }
+  #gate h2 { font: 700 clamp(38px, 13vw, 58px)/.92 var(--label); } #gate p { font-size: 14px; line-height: 1.55; color: #a9bfc1; }
+  #gpsOn { height: auto; min-height: 62px; background: var(--wave); color: var(--bg); border: 0; font-size: 21px; flex: none; }
+  #gpsErr { color: var(--text) !important; border-left: 3px solid var(--g); padding-left: 12px; }
+
+  /* ---------- touch ---------- */
+  #vTouch { grid-template-rows: minmax(0, 1fr) auto; }
+  #vTouch .hud { color: var(--wave); } #vTouch .hud span { display: block; font: 700 30px/1 var(--num); letter-spacing: -.04em; }
+  #tFace { font: 700 20px/1 var(--label) !important; letter-spacing: .04em !important; color: var(--g); }
+  #vTouch p { font-size: 12.5px; line-height: 1.45; color: #a9bfc1; }
+
+  /* ---------- sky ---------- */
+  #vSky { position: relative; } #vSky .panel { background: #02040a; }
+  #skyAim { color: var(--text); } #skyMsg { position: absolute; z-index: 3; left: 20px; right: 20px; top: 24%; text-align: center; pointer-events: none;
+    font: 700 clamp(36px, 12vw, 56px)/.95 var(--label); text-wrap: balance; opacity: 0; transition: opacity .8s; text-shadow: 0 0 24px #02040a, 0 0 8px #02040a; }
+  #skyMsg.on { opacity: 1; }
+  #skyCard { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 34px; pointer-events: none; opacity: 0; transition: opacity .25s; text-shadow: 0 0 8px #02040a, 0 0 3px #02040a; }
+  #skyCard::before { content: ''; position: absolute; inset: -34px -12px -34px; background: linear-gradient(transparent, #02040a 45%); opacity: .85; }
+  #skyCard > * { position: relative; }
+  #skyCard.on { opacity: 1; } #skyCard b { display: block; font: 700 38px/1 var(--label); letter-spacing: .02em; }
+  #skyCard span { font-size: 14px; line-height: 1.4; }
+  #skyFoot { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 9px; font-size: 11.5px; color: #9fb6bb; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  @media (orientation: landscape) and (max-height: 560px) {
+    #app { grid-template-columns: minmax(0,1fr); grid-template-rows: 38px minmax(0,1fr) 34px; grid-template-areas: "top" "view" "nav"; gap: 5px; }
+    #vSynth { grid-template-columns: 1.05fr 1fr; grid-template-rows: minmax(0,1fr) minmax(0,1fr) 36px 42px;
+      grid-template-areas: "stage seis" "stage scope" "stage read" "stage ctl"; }
+    #vDrive { grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0,1fr) auto; }
+    #vDrive { grid-template-rows: minmax(0,1fr) auto; } #gaugeBox { grid-row: 1 / 3; } #mapBox { display: none; }
+    #gate { gap: 9px; } #gate h2 { font-size: 32px; } #gate p { font-size: 12.5px; } #gpsOn { min-height: 46px; }
+    #skyMsg { top: 12%; font-size: 34px; }
+  }
+  @media (max-height: 500px) and (orientation: portrait) { #vDrive { grid-template-rows: minmax(0,1fr) auto auto; } #mapBox { display: none; } #vTouch p { font-size: 11px; } }
+
   @media (prefers-reduced-motion: reduce) { #engage { animation: none; } #start { transition: none; } }
 </style>
 </head>
@@ -141,6 +202,7 @@
     <button id="cal" class="btn" type="button">ZERO POSITION</button>
   </header>
 
+  <div id="vSynth" class="view">
   <section id="stage" class="panel" aria-label="Orientation wireframe and G-force radar">
     <canvas id="cRadar"></canvas>
     <canvas id="cGyro"></canvas>
@@ -176,14 +238,53 @@
     <button id="scale" class="btn" type="button">D MIN PENTA</button>
     <button id="mute" class="btn" type="button" aria-pressed="false">MUTE SYNTH</button>
   </nav>
+  </div>
+
+  <section id="vDrive" class="view" hidden aria-label="GPS speed and location">
+    <div id="gaugeBox" class="panel"><canvas id="cGauge"></canvas>
+      <div id="speedBox"><output id="spd">--</output><button id="unit" type="button" aria-label="Switch speed unit">KM/H</button><div id="spdState">Waiting for GPS</div></div>
+      <button id="voice" class="btn" type="button" aria-pressed="false">SAY TOWNS</button></div>
+    <div id="placeBox" class="panel"><div id="town">Finding you</div><div id="road"></div><div id="region"></div><div id="coords"></div><div id="credit">Place names © OpenStreetMap contributors, BigDataCloud</div></div>
+    <div id="mapBox" class="panel strip"><canvas id="cMap"></canvas><div class="hud tl" style="color:var(--gyro)">YOUR TRAIL</div><div class="hud tr" id="mapScale" style="color:var(--dim)"></div></div>
+    <div id="stats">
+      <div><small>HEADING</small><output id="dHead">--</output></div><div><small>ALTITUDE</small><output id="dAlt">--</output></div><div><small>GPS ERROR</small><output id="dAcc">--</output></div>
+      <div><small>TRIP</small><output id="dTrip">0.0</output></div><div><small>TIME</small><output id="dTime">0:00</output></div><div><small>TRIP TOP</small><output id="dMax">0</output></div>
+    </div>
+    <div id="gate"><h2>WHERE AM I, HOW FAST?</h2>
+      <p>For passengers. If you’re the one driving, hand the phone over.</p>
+      <p id="gpsErr" role="alert" hidden></p>
+      <button id="gpsOn" class="btn" type="button">TURN ON GPS</button>
+      <p>To name your town and street, your position is sent to OpenStreetMap and BigDataCloud. Nothing is saved.</p></div>
+  </section>
+
+  <section id="vTouch" class="view" hidden aria-label="Touch and tap detector">
+    <div class="panel"><canvas id="cBody"></canvas>
+      <div class="hud tl"><b>FINGERS</b><span id="tN">0</span></div><div class="hud tr"><b>BODY TAPS</b><span id="tC">0</span></div>
+      <div class="hud bl"><b>GRIP</b><span id="tGrip">--</span></div><div class="hud br"><b>LAST TAP</b><span id="tFace">Tap the back</span></div></div>
+    <p>On the glass: exact. On the back and edges: a best guess from how the phone jolts. Grip: how hard your hand trembles, because iPhones have no squeeze sensor.</p>
+  </section>
+
+  <section id="vSky" class="view" hidden aria-label="Live sky">
+    <div class="panel"><canvas id="cSky"></canvas><div id="skyMsg"></div>
+      <div class="hud tl" id="skyAim"></div>
+      <div id="skyCard"><b id="skyName"></b><span id="skyInfo"></span></div><div id="skyFoot"></div></div>
+  </section>
+
+  <nav id="nav" role="tablist" aria-label="Instruments">
+    <button role="tab" data-tab="synth" aria-selected="true" type="button">SYNTH</button>
+    <button role="tab" data-tab="drive" aria-selected="false" type="button">DRIVE</button>
+    <button role="tab" data-tab="touch" aria-selected="false" type="button">TOUCH</button>
+    <button role="tab" data-tab="sky" id="tabSky" aria-selected="false" type="button">? ? ?</button>
+  </nav>
 </main>
+<canvas id="cTouch"></canvas>
 
 <div id="pulse"></div>
 <div id="toast" role="status"></div>
 
 <div id="start">
   <h2>SENSOR SYNTH<em>// TELEMETRY LAB</em></h2>
-  <p class="intro">Tilt forward and back for pitch. Tilt side to side for filter and pan. Shake for drums.</p>
+  <p class="intro">A synth you play by tilting, a GPS speedometer, a tap detector, and one thing I’m not going to tell you about.</p>
   <p id="error" role="alert" hidden></p>
   <button id="engage" type="button">ENGAGE SENSORS &amp; AUDIO</button>
   <button id="skip" class="btn" type="button" hidden>CONTINUE WITH TOUCH CONTROL</button>
@@ -271,7 +372,7 @@ const screenAngle = () => (screen.orientation && typeof screen.orientation.angle
 
 function ingestOrientation(alpha, beta, gamma) {
   const dev = qEuler(alpha, beta, gamma), m = qMat(dev);
-  S.up = [m[6], m[7], m[8]];
+  S.up = [m[6], m[7], m[8]]; bodyTurn(dev, performance.now());
   const h = -screenAngle() * RAD / 2;
   S.qRaw = qMul(dev, [Math.cos(h), 0, 0, Math.sin(h)]);
   if (!S.haveQ) { S.haveQ = true; S.q = S.qRaw.slice(); calibrate(); }
@@ -306,10 +407,12 @@ function ingestMotion(lin, raw, now) {
   seis[seisHead] = v; seisHead = (seisHead + 1) % SEIS_N;
   S.vib = Math.max(Math.abs(v), S.vib * Math.exp(-dt / 0.35));
 
+  bodyJolt(S.hp.map(h => h * flip), now, dt);
+
   // Percussion runs here, not in the render loop, for the lowest latency
   const mag = Math.hypot(...S.acc) / GRAV;
   S.peak = Math.max(S.peak, mag);
-  if (mag > TUNE.hitG && now - S.lastHit > TUNE.hitGapMs) {
+  if (tab === 'synth' && mag > TUNE.hitG && now - S.lastHit > TUNE.hitGapMs) {
     const side = Math.abs(S.acc[0]) > Math.max(Math.abs(S.acc[1]), Math.abs(S.acc[2]));
     hit(mag > TUNE.subG ? 'sub' : side ? 'snare' : 'kick', mag, now);
   }
@@ -319,6 +422,7 @@ function onOrientation(e) {
   if (e.beta === null || e.gamma === null) return;
   gotSensors();
   ingestOrientation(e.alpha || 0, e.beta, e.gamma);
+  findNorth(e, qEuler(e.alpha || 0, e.beta, e.gamma));
 }
 function onMotion(e) {
   const r = e.accelerationIncludingGravity, l = e.acceleration;
@@ -328,7 +432,7 @@ function onMotion(e) {
 }
 function gotSensors() {
   S.live = true;
-  if (S.sim) { S.sim = false; S.haveQ = false; S.hpIn = null; }
+  if (S.sim) { S.sim = false; K.north = null; S.haveQ = false; S.hpIn = null; }
 }
 
 function calibrate() {
@@ -339,7 +443,7 @@ function calibrate() {
 const sim = { beta: 45, gamma: 0, vx: 0, vy: 0, kick: 0, drag: null };
 function startSim() {
   if (S.live || S.sim) return;
-  S.sim = true; sim.beta = 45; sim.gamma = 0;
+  S.sim = true; K.north = 0; sim.beta = 45; sim.gamma = 0;
   toast(matchMedia('(pointer: coarse)').matches
     ? 'Touch control: drag the wireframe to tilt, double-tap it for a drum hit.'
     : 'No motion sensors here. Drag the wireframe to tilt, press Space for a drum hit.', 6000);
@@ -445,6 +549,8 @@ function initAudio() {
   if (A.panner) { voice.connect(A.panner); voice = A.panner; }
   voice.connect(comp); voice.connect(send); voice.connect(A.revSend);
 
+  A.bells = gain(0.8); A.bells.connect(comp); A.bells.connect(A.revSend); A.bells.connect(send);
+
   // --- drums, lightly saturated so low hits still read on a phone speaker
   const curve = new Float32Array(1024);
   for (let i = 0; i < 1024; i++) curve[i] = Math.tanh((i / 511.5 - 1) * 2.4);
@@ -485,7 +591,7 @@ function mapSound(dt) {
   A.f2.frequency.setTargetAtTime(Math.min(A.cut * 1.5, 12000), now, 0.04);
   A.vib.gain.setTargetAtTime(A.quant ? 4 : 11, now, 0.1);
   if (A.panner) A.panner.pan.setTargetAtTime(A.pan, now, 0.04);
-  A.level.gain.setTargetAtTime(0.8 + 0.8 * S.energy, now, 0.08);   // still = soft, moving = full
+  A.level.gain.setTargetAtTime(tab === 'synth' ? 0.8 + 0.8 * S.energy : 0, now, 0.08);   // still = soft, moving = full
 }
 function pluck() {
   if (!A.ctx) return;
@@ -526,7 +632,7 @@ function hit(type, mag, now) {
    because canvas shadowBlur is too slow for 60 fps on a phone.
    ============================================================ */
 const views = {};
-for (const id of ['cRadar', 'cGyro', 'cSeis', 'cScope']) views[id] = { el: $(id), x: $(id).getContext('2d'), w: 0, h: 0 };
+for (const id of ['cRadar', 'cGyro', 'cSeis', 'cScope', 'cGauge', 'cMap', 'cBody', 'cSky']) views[id] = { el: $(id), x: $(id).getContext('2d'), w: 0, h: 0 };
 function resize() {
   const d = Math.min(window.devicePixelRatio || 1, 2);
   for (const v of Object.values(views)) {
@@ -542,7 +648,7 @@ function resize() {
   const over = [...document.querySelectorAll('#app .btn, #mode span')].some(b => b.scrollWidth > b.clientWidth + 1);
   document.body.classList.toggle('tight', over || $('app').scrollWidth > innerWidth);
   const mk = (v, stops) => { const g = v.x.createLinearGradient(0, 0, 0, v.h); stops.forEach(([p, c]) => g.addColorStop(p, c)); return g; };
-  views.cSeis.ink = mk(views.cSeis, [[0, '#ffd23c'], [.25, '#ff3d7f'], [.5, '#a02a5c'], [.75, '#ff3d7f'], [1, '#ffd23c']]);
+  if (views.cSeis.h) views.cSeis.ink = mk(views.cSeis, [[0, '#ffd23c'], [.25, '#ff3d7f'], [.5, '#a02a5c'], [.75, '#ff3d7f'], [1, '#ffd23c']]);
 }
 function glow(x, color, width) {
   x.strokeStyle = color;
@@ -682,6 +788,489 @@ function drawText(now) {
 }
 
 /* ============================================================
+   DRIVE: GPS speed and place
+   ============================================================ */
+const G = { id: null, wanted: false, fix: null, at: 0, v: 0, P: 100, shown: 0, rej: 0, hist: [], trail: [], dist: 0, t0: 0, max: 0, head: null, source: '',
+  lookup: false, asked: 0, askedAt: null, wait: 12000, town: '', voice: false };
+const mphPlaces = /-(US|GB|LR|MM)\b/i.test(navigator.language || '');
+let mph = mphPlaces, unitPicked = false;
+function metres(a, b) {
+  const p = Math.sin((b.lat - a.lat) * RAD / 2), q = Math.sin((b.lon - a.lon) * RAD / 2);
+  return 12742000 * Math.asin(Math.min(1, Math.sqrt(p*p + Math.cos(a.lat*RAD) * Math.cos(b.lat*RAD) * q*q)));
+}
+function startGps() {
+  G.wanted = true;
+  if (G.id !== null) return;
+  if (!navigator.geolocation) return gpsProblem('This browser has no GPS access.');
+  G.id = navigator.geolocation.watchPosition(onFix, onGpsError, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  G.at = performance.now();
+}
+function stopGps() { if (G.id !== null) { navigator.geolocation.clearWatch(G.id); G.id = null; } }
+function onGpsError(e) {
+  if (e.code === 1) { stopGps(); G.wanted = false; gpsProblem('Location is blocked. In iPhone Settings, open Privacy & Security, then Location Services, then Safari Websites. Choose While Using and turn on Precise Location. Then reload this page.'); }
+  // timeouts and lost signal: the watch keeps running and the stale state shows it
+}
+function gpsProblem(msg) { $('gpsErr').textContent = msg; $('gpsErr').hidden = false; $('gate').hidden = false; }
+
+function onFix(pos) {
+  const c = pos.coords, f = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, t: pos.timestamp };
+  const prev = G.fix;
+  if (prev && f.t <= prev.t) return;
+  G.at = performance.now();
+  if (f.acc > 100 && prev && prev.acc < 60 && f.t - prev.t < 8000) return;      // a wild cell-tower fix mid-trip
+  if (!G.t0) G.t0 = Date.now();
+  const dt = prev ? Math.min((f.t - prev.t) / 1000, 30) : 1;
+
+  // Best source: the GPS chip's own speed (Doppler shift, not distance over time).
+  // Otherwise: distance over the last few seconds, ignored if it is within GPS error.
+  let z = null, R = 0.25;
+  if (typeof c.speed === 'number' && c.speed >= 0) { z = c.speed; G.source = 'GPS live'; }
+  else {
+    const old = G.hist.find(h => f.t - h.t <= 8000 && f.t - h.t >= 2500);
+    if (old) {
+      const s = (f.t - old.t) / 1000, d = metres(old, f);
+      z = d > Math.max(old.acc, f.acc) * 0.6 ? d / s : 0; R = Math.max(0.5, Math.pow(f.acc * 0.4 / s, 2)); G.source = 'Worked out from distance';
+    }
+  }
+  if (z !== null) {
+    if (z < 0.6) z = 0;                                                       // GPS jitter while parked
+    if (Math.abs(z - G.v) > 4 + 10 * dt && G.rej < 2 && G.max > 0) G.rej++;   // no car changes speed that fast: glitch
+    else {
+      G.rej = 0; G.P += 6 * dt * dt;                                          // Kalman filter, one state
+      const K = G.P / (G.P + R); G.v = Math.max(0, G.v + K * (z - G.v)); G.P *= 1 - K;
+      if (z === 0 && G.v < 0.8) G.v = 0;
+      G.max = Math.max(G.max, G.v, 0.01);
+    }
+  }
+  if (typeof c.heading === 'number' && c.heading >= 0 && G.v > 1.2) G.head = c.heading;
+  G.alt = typeof c.altitude === 'number' && c.altitudeAccuracy > 0 ? c.altitude : null;
+  const lastTrail = G.trail[G.trail.length - 1];
+  if (f.acc < 50) {
+    const d = lastTrail ? metres(lastTrail, f) : 0;
+    if (!lastTrail || d > Math.max(8, f.acc * 0.5)) { if (lastTrail) G.dist += d; G.trail.push(f); if (G.trail.length > 1500) G.trail = G.trail.filter((_, i) => i % 2); }
+  }
+  G.hist.push(f); while (G.hist.length && f.t - G.hist[0].t > 10000) G.hist.shift();
+  G.fix = f;
+  $('gate').hidden = true;
+  if (G.lookup) lookUp();
+}
+
+async function lookUp() {
+  const f = G.fix, now = performance.now();
+  if (!f || G.busy || (G.asked && now - G.asked < G.wait) || (G.askedAt && metres(G.askedAt, f) < 40)) return;
+  G.busy = true; G.asked = now;
+  const get = async url => {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 9000);
+    try { const r = await fetch(url, { signal: stop.signal }); if (!r.ok) throw 0; return await r.json(); } catch (_) { return null; } finally { clearTimeout(t); }
+  };
+  const lat = f.lat.toFixed(5), lon = f.lon.toFixed(5);
+  const [osm, bdc] = await Promise.all([
+    get(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=en`),
+    get(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`)]);
+  G.busy = false;
+  if (!osm && !bdc) { G.wait = Math.min(G.wait * 1.6, 60000); if (!G.town) { setText('town', 'Place lookup offline'); setText('road', 'Retrying. Speed and position still work.'); } return; }
+  G.wait = 12000; G.askedAt = f;
+  const a = (osm && osm.address) || {}, b = bdc || {};
+  const cc = (a.country_code || b.countryCode || '').toLowerCase();
+  if (cc && !unitPicked) mph = ['us', 'gb', 'lr', 'mm'].includes(cc);
+  const town = a.city || a.town || a.village || a.hamlet || b.city || b.locality || a.municipality || a.county || 'Off the map';
+  const area = a.neighbourhood || a.suburb || a.quarter || a.city_district || (b.locality !== town ? b.locality : '');
+  const road = a.road ? (G.v < 4 && a.house_number ? 'Near ' + a.house_number + ' ' : 'On ') + a.road : '';
+  setText('road', [road, area && area !== town ? area : ''].filter(Boolean).join(', '));
+  setText('region', [...new Set([a.county || a.region, a.state || b.principalSubdivision, a.country || b.countryName, a.postcode])].filter(x => x && x !== town).join(', '));
+  if (town !== G.town) {
+    const first = !G.town; G.town = town; setText('town', town);
+    $('town').classList.add('new'); setTimeout(() => $('town').classList.remove('new'), 900);
+    if (!first) { bell(74, 0.25); bell(81, 0.2, 0.14); say('Welcome to ' + town); }
+  }
+}
+function say(t) { if (G.voice && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; speechSynthesis.speak(u); } }
+const compass = d => ['N','NE','E','SE','S','SW','W','NW'][Math.round(d / 45) % 8];
+const unitV = v => v * (mph ? 2.236936 : 3.6), unitD = m => mph ? m / 1609.344 : m / 1000;
+
+function gpsTick(now, dt) {
+  const age = (now - G.at) / 1000;
+  // iOS can silently stop sending fixes after a call or app switch, so restart the watch
+  if (G.wanted && G.id !== null && age > 25 && !document.hidden) { stopGps(); startGps(); }
+  G.stale = !G.fix || (now - G.at) / 1000 > (G.v < 1 ? 15 : 5);
+  G.shown = lerp(G.shown, G.v, ease(dt, 0.35));
+}
+function drawDrive(now) {
+  const v = views.cGauge, x = v.x, cx = v.w / 2, cy = v.h * 0.55, R = Math.min(v.w * 0.46, v.h * 0.5) - 6;
+  x.clearRect(0, 0, v.w, v.h);
+  if (R > 20) {
+    const full = mph ? 90 : 140, a0 = 0.78 * Math.PI, a1 = 2.22 * Math.PI, k = clamp(unitV(G.shown) / full, 0, 1), at = f => a0 + (a1 - a0) * f;
+    x.lineCap = 'butt'; x.strokeStyle = '#1c2a30'; x.lineWidth = 9; x.beginPath(); x.arc(cx, cy, R, a0, a1); x.stroke();
+    for (let s = 0; s <= full; s += 10) { const a = at(s / full), big = s % 20 === 0, r = R - 9 - (big ? 9 : 4);
+      x.strokeStyle = '#5e7a80'; x.lineWidth = big ? 2 : 1; x.beginPath(); x.moveTo(cx + Math.cos(a)*(R-9), cy + Math.sin(a)*(R-9)); x.lineTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r); x.stroke(); }
+    if (k > 0.002 && !G.stale) { x.beginPath(); x.arc(cx, cy, R, a0, at(k)); x.strokeStyle = '#b8ff3c'; x.globalAlpha = 0.16; x.lineWidth = 24; x.stroke(); x.globalAlpha = 1; x.lineWidth = 9; x.stroke(); }
+  }
+  const m = views.cMap, y = m.x;
+  y.clearRect(0, 0, m.w, m.h);
+  if (m.w && m.h && G.fix) {
+    const o = G.fix, kx = 111320 * Math.cos(o.lat * RAD), pts = G.trail.map(p => [(p.lon - o.lon) * kx, (p.lat - o.lat) * 110950]);
+    let ext = 60; for (const p of pts) ext = Math.max(ext, Math.abs(p[0]) / (m.w / m.h), Math.abs(p[1]));
+    const s = (m.h / 2 - 14) / ext, mx = m.w / 2, my = m.h / 2;
+    const nice = [50,100,200,500,1000,2000,5000,10000,20000,50000,100000].find(n => n > ext * 0.4) || 200000;
+    y.strokeStyle = '#1c2a30'; y.lineWidth = 1; for (let r = nice; r * s < m.w; r += nice) { y.beginPath(); y.arc(mx, my, r * s, 0, 7); y.stroke(); }
+    if (pts.length) { y.beginPath(); pts.forEach((p, i) => i ? y.lineTo(mx + p[0]*s, my - p[1]*s) : y.moveTo(mx + p[0]*s, my - p[1]*s)); y.lineTo(mx, my); glow(y, '#b8ff3c', 2); }
+    y.save(); y.translate(mx, my); y.rotate((G.head || 0) * RAD); y.fillStyle = '#fff'; y.beginPath();
+    if (G.head === null) y.arc(0, 0, 5, 0, 7); else { y.moveTo(0, -10); y.lineTo(7, 8); y.lineTo(0, 4); y.lineTo(-7, 8); } y.fill(); y.restore();
+    setText('mapScale', 'ring ' + (nice < 1000 ? nice + ' m' : nice / 1000 + ' km'));
+  }
+  if (now - G.textAt < 100) return; G.textAt = now;
+  $('vDrive').classList.toggle('stale', G.stale);
+  setText('spd', G.fix && (!G.stale || now - G.at < 12000) ? String(Math.round(unitV(G.shown))) : '--');
+  setText('unit', mph ? 'MPH' : 'KM/H');
+  setText('spdState', !G.fix ? 'Waiting for GPS' : G.stale ? 'No signal for ' + Math.round((now - G.at) / 1000) + ' s' : G.source || 'Move to get a speed');
+  if (!G.fix) return;
+  const f = G.fix, ll = (n, p, q) => Math.abs(n).toFixed(5) + '° ' + (n >= 0 ? p : q);
+  setText('coords', ll(f.lat, 'N', 'S') + '  ' + ll(f.lon, 'E', 'W'));
+  setText('dHead', G.head === null ? '--' : compass(G.head) + ' ' + Math.round(G.head) + '°');
+  setText('dAlt', G.alt === null ? '--' : mph ? Math.round(G.alt * 3.28084) + ' ft' : Math.round(G.alt) + ' m');
+  setText('dAcc', '±' + (mph ? Math.round(f.acc * 3.28084) + ' ft' : Math.round(f.acc) + ' m'));
+  setText('dTrip', unitD(G.dist).toFixed(1) + (mph ? ' mi' : ' km'));
+  const s = Math.floor((Date.now() - G.t0) / 1000), p2 = n => String(n).padStart(2, '0');
+  setText('dTime', s < 3600 ? Math.floor(s / 60) + ':' + p2(s % 60) : Math.floor(s / 3600) + ':' + p2(Math.floor(s / 60) % 60) + ':' + p2(s % 60));
+  setText('dMax', String(Math.round(unitV(G.max))));
+}
+G.textAt = 0;
+
+/* ============================================================
+   TOUCH: exact fingers on the glass, estimated taps on the body
+   ============================================================ */
+const INK = ['#37e0ff', '#b8ff3c', '#ff8a2b', '#ff3d7f', '#ffffff'];
+const fingers = new Map(), ripples = [];
+let touchLoop = false, inkN = 0;
+function press(id, x, y, r) { fingers.set(id, { x, y, r: r || 18, t: performance.now(), ink: INK[inkN++ % INK.length], path: [[x, y]] }); ripples.push({ x, y, t: performance.now(), ink: fingers.get(id).ink }); if (ripples.length > 30) ripples.shift(); B.touchAt = performance.now(); if (!touchLoop) { touchLoop = true; sizeTouch(); requestAnimationFrame(drawTouch); } }
+function drag(id, x, y, r) { const f = fingers.get(id); if (!f) return; f.x = x; f.y = y; if (r) f.r = lerp(f.r, r, 0.4); f.path.push([x, y]); if (f.path.length > 22) f.path.shift(); }
+function lift(id) { const f = fingers.get(id); if (f) { ripples.push({ x: f.x, y: f.y, t: performance.now(), ink: f.ink, small: true }); fingers.delete(id); B.touchAt = performance.now(); } }
+const eachTouch = fn => e => { for (const t of e.changedTouches) fn('t' + t.identifier, t.clientX, t.clientY, Math.max(t.radiusX || 0, t.radiusY || 0)); };
+const quiet = { passive: true, capture: true };
+document.addEventListener('touchstart', eachTouch(press), quiet);
+document.addEventListener('touchmove', eachTouch(drag), quiet);
+document.addEventListener('touchend', eachTouch(lift), quiet);
+document.addEventListener('touchcancel', eachTouch(lift), quiet);
+document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') press('m', e.clientX, e.clientY); }, quiet);
+document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') drag('m', e.clientX, e.clientY); }, quiet);
+document.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') lift('m'); }, quiet);
+const tc = $('cTouch'), tx = tc.getContext('2d');
+function sizeTouch() { const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(innerWidth * d), h = Math.round(innerHeight * d); if (tc.width !== w || tc.height !== h) { tc.width = w; tc.height = h; } tx.setTransform(d, 0, 0, d, 0, 0); }
+function drawTouch(now) {
+  sizeTouch(); tx.clearRect(0, 0, innerWidth, innerHeight); tx.lineCap = 'round';
+  for (let i = ripples.length; i--;) {
+    const r = ripples[i], k = (performance.now() - r.t) / (r.small ? 350 : 750);
+    if (k >= 1) { ripples.splice(i, 1); continue; }
+    tx.strokeStyle = r.ink; const e = 1 - Math.pow(1 - k, 3);
+    for (let n = 0; n < (r.small ? 1 : 3); n++) { tx.globalAlpha = (1 - k) * (0.9 - n * 0.25); tx.lineWidth = 3 - n; tx.beginPath(); tx.arc(r.x, r.y, 14 + e * (r.small ? 30 : 95 - n * 26), 0, 7); tx.stroke(); }
+  }
+  for (const f of fingers.values()) {
+    const held = (performance.now() - f.t) / 1000, R = clamp(f.r, 12, 60) + 26;
+    tx.strokeStyle = tx.fillStyle = f.ink;
+    for (let i = 1; i < f.path.length; i++) { tx.globalAlpha = i / f.path.length * 0.5; tx.lineWidth = 2 + i / 3; tx.beginPath(); tx.moveTo(...f.path[i-1]); tx.lineTo(...f.path[i]); tx.stroke(); }
+    tx.globalAlpha = 0.22; tx.beginPath(); tx.arc(f.x, f.y, R, 0, 7); tx.fill();
+    tx.globalAlpha = 1; tx.lineWidth = 3; tx.beginPath(); tx.arc(f.x, f.y, R + 6, -Math.PI/2, -Math.PI/2 + Math.PI*2*Math.min(1, held / 1.5)); tx.stroke();
+    tx.globalAlpha = 0.45; tx.lineWidth = 1; tx.beginPath(); tx.moveTo(0, f.y); tx.lineTo(innerWidth, f.y); tx.moveTo(f.x, 0); tx.lineTo(f.x, innerHeight); tx.stroke();
+    tx.globalAlpha = 1; tx.font = '12px ui-monospace, Menlo, monospace';
+    const s = held > 0.6 ? 'HELD ' + held.toFixed(1) + 's' : Math.round(f.x) + ', ' + Math.round(f.y);
+    const w = tx.measureText(s).width; tx.fillText(s, clamp(f.x - w / 2, 6, innerWidth - w - 6), f.y - R - 14 < 14 ? f.y + R + 24 : f.y - R - 14);
+  }
+  tx.globalAlpha = 1;
+  if (fingers.size || ripples.length) requestAnimationFrame(drawTouch); else { tx.clearRect(0, 0, innerWidth, innerHeight); touchLoop = false; }
+}
+
+const B = { rms: 0.05, base: 0.05, grip: 0, ev: null, last: 0, touchAt: -1e4, taps: [], n: 0, turn: [0,0,0], calm: 0, qPrev: null, qAt: 0 };
+function bodyTurn(q, now) {           // angular velocity in phone axes, from successive orientations
+  if (B.qPrev) {
+    const dt = clamp((now - B.qAt) / 1000, 0.008, 0.1), d = qMul(qConj(B.qPrev), q), s = (d[0] < 0 ? -2 : 2) / dt;
+    B.turn = [d[1]*s, d[2]*s, d[3]*s]; B.calm = lerp(B.calm, Math.hypot(...B.turn), ease(dt, 0.2));
+    if (B.ev && Math.hypot(...B.turn) > Math.hypot(...B.ev.turn)) B.ev.turn = B.turn;
+  }
+  B.qPrev = q; B.qAt = now;
+}
+function bodyJolt(h, now, dt) {
+  const m = Math.hypot(...h);
+  if (B.ev) { if (m > B.ev.peak) { B.ev.peak = m; if (now - B.ev.t < 45) B.ev.f = h; } if (now - B.ev.t > 75) endTap(now); return; }
+  if (m > Math.max(0.8, B.rms * 6) && now - B.last > 280 && B.calm < 0.9) { B.ev = { t: now, f: h, peak: m, turn: B.turn, dt }; return; }
+  if (now - B.last < 280) return;
+  B.rms = lerp(B.rms, m, ease(dt, 0.35));
+  B.base = Math.max(0.012, lerp(B.base, B.rms, ease(dt, B.rms < B.base ? 0.6 : 25)));   // your relaxed hold
+  B.grip = lerp(B.grip, clamp((B.rms / B.base - 1.25) / 3, 0, 1), ease(dt, 0.2));
+}
+function endTap(now) {
+  const { f, turn, peak, dt } = B.ev; B.ev = null; B.last = now;
+  if (now - B.touchAt < 260 || fingers.size || peak > 28 || tab !== 'touch') return;     // screen touch or a shake
+  // The phone jumps away from the finger, so the jolt gives the side.
+  // An off-centre push also spins it, so the spin gives the spot.
+  const a = f.map(Math.abs), dv = i => Math.sign(f[i]) * Math.max(a[i] * dt * 2, 0.02), sq = v => Math.tanh(v);
+  let face, u = 0, v = 0;
+  if (a[2] >= a[0] && a[2] >= a[1]) { face = f[2] > 0 ? 'Back' : 'Front'; u = sq(-turn[1] * 0.00043 / dv(2) / 0.036); v = sq(turn[0] * 0.0019 / dv(2) / 0.075); }
+  else if (a[0] >= a[1]) { face = f[0] > 0 ? 'Left edge' : 'Right edge'; u = f[0] > 0 ? -1 : 1; v = sq(-turn[2] * 0.0023 / dv(0) / 0.075); }
+  else { face = f[1] > 0 ? 'Bottom edge' : 'Top edge'; v = f[1] > 0 ? -1 : 1; u = sq(turn[2] * 0.0023 / dv(1) / 0.036); }
+  B.n++; B.taps.push({ face, u, v, t: now, k: clamp(peak / 8, 0.3, 1) }); if (B.taps.length > 8) B.taps.shift();
+  const spot = Math.abs(v) === 1 ? '' : v > 0.3 ? ', high' : v < -0.3 ? ', low' : ', middle';
+  setText('tC', String(B.n)); setText('tFace', face + spot);
+  hit(face === 'Back' || face === 'Front' ? 'kick' : 'snare', 1, now);
+}
+function drawBody(now) {
+  const w = views.cBody, x = w.x, H = Math.min(w.h - 120, (w.w - 90) * 2), W = H * 0.48, cx = w.w / 2, cy = w.h / 2;
+  x.clearRect(0, 0, w.w, w.h); if (H < 60) return;
+  const box = r => { x.beginPath(); const l = cx - W/2, t = cy - H/2; x.moveTo(l + r, t); x.arcTo(l + W, t, l + W, t + H, r); x.arcTo(l + W, t + H, l, t + H, r); x.arcTo(l, t + H, l, t, r); x.arcTo(l, t, l + W, t, r); x.closePath(); };
+  const bumpy = G.v > 2.5 && !G.stale, g = bumpy ? 0 : B.grip;
+  box(W * 0.16); x.fillStyle = '#071318'; x.fill();
+  x.strokeStyle = '#ff3d7f'; x.globalAlpha = g * 0.35; x.lineWidth = 10 + g * 38; x.stroke(); x.globalAlpha = 1;
+  glow(x, g > 0.5 ? '#ff3d7f' : '#37e0ff', 2 + g * 3);
+  x.strokeStyle = '#1f4a56'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx + W*0.27, cy - H*0.4, W*0.09, 0, 7); x.moveTo(cx + W*0.36, cy - H*0.29); x.arc(cx + W*0.27, cy - H*0.29, W*0.09, 0, 7); x.stroke();
+  for (const f of fingers.values()) { x.fillStyle = f.ink; x.beginPath(); x.arc(cx - W/2 + f.x / innerWidth * W, cy - H/2 + f.y / innerHeight * H, 9, 0, 7); x.fill(); }
+  for (const t of B.taps) {
+    const k = (now - t.t) / 2600; if (k > 1) continue;
+    const px = cx + t.u * W / 2 * (Math.abs(t.u) === 1 ? 1 : 0.85), py = cy - t.v * H / 2 * (Math.abs(t.v) === 1 ? 1 : 0.85), e = 1 - Math.pow(1 - Math.min(1, k * 3), 3);
+    x.strokeStyle = x.fillStyle = '#ff8a2b'; x.globalAlpha = 1 - k; x.beginPath(); x.arc(px, py, 7, 0, 7); x.fill();
+    x.setLineDash([5, 5]); x.lineWidth = 1.5; x.beginPath(); x.arc(px, py, W * 0.24, 0, 7); x.stroke(); x.setLineDash([]);      // dashed = how unsure the spot is
+    x.globalAlpha = (1 - k) * (1 - e); x.lineWidth = 4; x.beginPath(); x.arc(px, py, e * 90 * t.k + 8, 0, 7); x.stroke();
+  }
+  x.globalAlpha = 1;
+  setText('tN', String(fingers.size)); setText('tGrip', bumpy ? 'bumpy' : S.haveMotion ? Math.round(g * 100) + '%' : '--');
+}
+
+/* ============================================================
+   ? ? ?   The real sky, worked out on the phone from time, place and pose.
+   Star data: d3-celestial, (c) 2015 Olaf Frohn, BSD 3-Clause.
+   Planets: Paul Schlyter's orbital elements. Magnetic north: WMM2025.
+   ============================================================ */
+const SKY={"stars":[2026,-334,-14,0,1920,-1054,-6,0,4278,384,0,3,4398,-1217,0,2,5585,776,0,0,1583,920,1,2,1573,-164,2,0,2297,104,4,1,489,-1145,4,0,1776,148,4,4,4219,-1207,6,0,5954,177,8,1,3733,-1262,8,0,1380,330,9,4,4026,-223,10,0,4947,-529,11,4,2327,561,12,2,6888,-592,12,0,3839,-1194,12,0,6207,906,12,0,4398,-1217,14,2,3042,239,14,0,2093,-579,15,0,2273,638,16,0,3756,-1142,16,4,5268,-742,16,0,1626,127,16,0,1631,572,16,0,2766,-1394,17,0,1681,-24,17,0,6641,-939,17,0,1704,-39,17,0,2448,-947,18,0,3870,1119,18,0,1022,997,18,1,5521,-688,18,0,3319,1235,18,3,2142,-528,18,2,4138,986,18,0,2513,-1190,19,3,5287,-860,19,1,1798,899,19,0,5043,-1381,19,3,1989,328,19,0,2624,-1094,19,0,6128,-1135,19,0,759,1785,20,1,1913,-359,20,0,2838,-173,20,3,636,469,20,3,3100,397,20,3,218,-360,20,2,5676,-526,20,0,4233,-727,21,2,42,582,21,0,349,712,21,4,1739,-193,21,0,4454,1483,21,3,6813,-938,21,4,5275,251,21,0,941,819,21,0,619,847,21,3,3545,291,21,0,284,1214,22,0,3808,-979,22,0,2418,-800,22,0,2785,-1186,22,0,4673,534,22,0,2740,-869,22,4,4020,1099,22,0,6111,805,22,2,203,1131,22,3,5383,1030,22,4,1660,-6,22,0,46,1183,23,1,4099,-1069,23,0,4802,-452,23,0,5051,-686,23,3,4410,-948,23,0,4378,-843,23,0,3309,1128,23,0,4425,541,24,2,6521,198,24,4,5312,-781,24,0,131,-846,24,3,3569,1074,24,0,5152,-314,24,0,6919,562,24,4,2220,-586,24,0,6393,1252,24,1,2811,-1100,25,0,6231,679,25,2,6924,304,25,0,911,82,25,4,4986,-211,25,0,4178,-946,26,0,3371,410,26,0,4827,-396,26,0,1664,-356,26,0,3642,-1014,26,0,3679,-351,26,0,5713,-598,26,0,4585,-188,26,0,4721,129,26,3,573,416,26,0,1698,-681,26,0,1799,744,26,0,3772,-468,26,2,429,1205,27,0,4173,368,27,1,4493,-863,27,0,1485,663,27,4,3234,-988,27,2,3786,-1383,27,0,5254,-746,27,0,2186,-742,27,4,5505,-597,27,3,5931,212,27,4,4872,-74,27,4,4920,1230,27,2,3215,-1288,27,0,3808,-29,27,1,1677,-118,28,0,4003,-734,28,0,4454,-321,28,0,5317,91,28,3,1539,-102,28,0,4951,430,28,2,5173,288,28,3,3676,-1175,28,0,5252,1046,28,2,4676,-823,28,0,1641,-415,28,2,5006,632,28,2,129,-1545,28,1,4979,-564,28,0,5540,-508,28,2,66,304,28,0,2438,-486,28,1,4776,-1269,28,1,1171,638,28,1,5226,-1111,28,3,5259,-998,28,0,1137,482,28,0,3911,219,28,2,6535,-323,28,0,594,-1231,29,1,5925,903,29,0,1915,450,29,4,4595,-1374,29,0,6693,-1205,29,3,891,-806,29,0,5749,-420,29,1,2236,166,29,0,3880,766,29,0,4794,-522,29,0,1189,800,29,0,4906,-512,29,1,6458,-111,29,2,924,1070,29,2,2936,-1301,29,1,6815,604,29,2,2050,-1012,29,3,3749,-330,29,0,6629,-6,30,2,1190,-270,30,4,1688,423,30,0,2929,475,30,2,5429,-608,30,2,3995,-463,30,2,5338,-803,30,1,5727,277,30,0,648,700,30,0,3348,890,30,3,4604,1437,30,0,5059,-761,30,0,6570,-747,30,0,1115,956,30,0,1902,-601,30,0,2115,-477,30,0,3651,-452,30,3,1510,876,30,1,3831,-1362,30,0,4360,766,30,0,5854,559,30,3,6105,-296,30,2,2020,503,31,3,3112,830,31,4,5763,1353,31,2,5488,-735,31,4,2677,119,31,2,3248,-324,31,3,3479,-1260,31,0,6188,-946,31,2,1755,-715,31,3,2696,961,31,1,5093,-1120,31,4,5175,497,31,0,4496,-842,31,0,2805,688,31,4,2856,-1141,32,4,5175,736,32,3,1989,-864,32,0,2864,1034,32,1,5144,1314,32,0,5628,-540,32,0,1533,825,32,0,4413,-1300,32,1,1449,139,32,1,1527,-447,32,3,5088,188,32,3,5349,-741,32,3,6365,605,32,2,7097,1553,32,2,4607,-813,32,0,4892,-94,32,2,5507,-58,32,2,6443,1411,32,0,2041,-1239,32,1,6057,-16,32,0,2246,-866,32,4,4232,-534,32,3,4520,-506,32,4,5695,654,32,0,1136,-1485,33,4,197,617,33,3,5210,-500,33,0,6873,-316,33,0,1565,-324,33,0,3069,-1401,33,0,4625,1179,33,3,1370,-1101,33,0,3160,-1234,33,0,1874,450,33,4,5227,-1128,33,0,330,-934,33,2,926,777,33,4,3677,1141,33,0,5161,-865,33,1,5395,-195,33,2,5735,-553,33,3,1272,-1249,33,2,3371,309,33,0,2346,-497,33,3,572,1273,34,0,1622,-48,34,0,2026,258,34,1,2551,1214,34,2,5827,62,34,1,4613,-894,34,0,2634,128,34,2,4073,-12,34,0,1676,199,34,0,3085,-1227,34,4,3878,68,34,4,6654,1164,34,4,1343,317,34,0,442,-866,34,4,1203,250,34,0,4148,-834,34,0,4561,-1042,34,2,6226,1237,34,2,6807,217,34,0,565,592,34,1,4801,-768,34,0,5332,554,34,2,6225,-1324,34,0,2755,-1179,34,0,3083,468,34,1,5731,-98,34,0,3085,858,34,0,246,1156,35,1,343,-204,35,3,2384,-1060,35,0,4578,666,35,2,817,65,35,0,4148,-849,35,0,3037,335,35,0,5014,778,35,2,520,-319,35,2,2109,-559,35,4,3392,662,35,3,4510,808,35,2,5535,-919,35,0,6843,-1026,35,0,2049,-650,35,0,2201,440,35,1,6848,1324,35,2,5994,390,35,4,6850,492,35,2,1116,-195,35,2,2906,198,35,1,2984,-1091,35,0,5650,667,35,0,5689,-422,35,3,6651,124,35,0,1343,384,35,2,2483,184,35,4,3465,-637,35,2,4748,-69,35,0,5288,-308,35,1,1289,-676,36,0,1735,-296,36,0,4297,-921,36,0,5505,1455,36,1,6044,-1324,36,2,97,-176,36,3,683,-1030,36,0,3397,-296,36,3,5062,-760,36,0,2322,488,36,2,2718,943,36,0,4359,607,36,3,4609,-725,36,4,2190,331,36,0,6090,-251,36,2,490,973,36,3,1588,-137,36,0,1722,-449,36,1,3553,35,36,1,3707,-1208,36,3,420,-164,36,3,2064,679,36,0,2601,-1058,36,0,2854,-809,36,1,4685,-563,36,3,5255,-1214,36,0,850,545,36,0,1024,181,36,2,3053,-247,36,2,3911,-1431,36,3,5329,-1294,36,3,457,307,36,2,1146,481,36,0,2326,-759,36,4,5073,-847,36,3,6910,847,36,0,3528,-1335,36,0,6188,292,36,1,1299,313,36,2,2858,1261,36,1,4731,308,36,0,5433,-1002,36,0,6744,0,36,1,4639,582,37,1,4693,-596,37,0,4222,1288,37,0,6274,-1169,37,3,1456,112,37,0,2618,-664,37,0,5937,371,37,3,6947,-423,37,3,185,1078,37,0,580,-1032,37,2,1512,822,37,3,2926,-1250,37,2,3530,956,37,3,6500,-333,37,1,998,-435,37,4,5389,585,37,2,6986,66,37,2,1471,49,37,0,1782,-283,37,1,2361,-812,37,2,4754,90,37,0,5437,191,37,0,5977,128,37,2,1065,-189,37,2,1124,482,37,0,1798,1086,37,2,6325,879,37,4,1036,195,37,0,4431,38,37,0,5368,1137,37,3,6507,-1548,37,2,6863,-152,37,4,557,-207,37,3,4910,383,37,1,6374,761,37,1,2721,-942,38,3,5339,54,38,0,1668,-1250,38,2,1757,-418,38,2,1944,-141,38,0,5723,-435,38,2,5849,1035,38,0,6756,1006,38,0,853,1118,38,4,1126,852,38,1,1315,351,38,2,1694,-52,38,0,2529,-1323,38,3,2603,-933,38,2,5049,-1181,38,4,6198,318,38,0,6433,-448,38,2,6635,507,38,1,2144,-1410,38,2,2229,556,38,2,2955,1181,38,1,3267,-1177,38,2,4406,275,38,0,6238,-190,38,0,947,897,38,2,3267,684,38,2,3391,631,38,1,960,-580,38,1,2294,-536,38,0,4674,211,38,1,5786,1067,38,2,6068,935,38,3,1378,-611,38,2,3139,-1175,38,1,4714,526,38,0,7088,929,38,2,610,55,38,0,2794,736,38,0,3457,1387,38,4,4955,40,38,0,5297,920,38,0,3130,-337,38,3,4191,-842,38,0,4439,-1581,38,3,1121,-1296,38,3,1122,646,38,0,1343,319,38,2,2675,-1213,38,0,3164,186,38,0,3187,-965,38,1,3762,-1443,38,0,5438,575,38,0,5469,-421,38,0,5941,1405,38,2,1270,-846,38,3,1736,-1021,38,0,1911,-669,38,2,3074,-842,38,0,3767,1396,38,0,3789,-971,38,0,4782,313,38,1,5518,435,38,3,5576,-165,38,3,284,770,39,0,1391,-286,39,3,1656,-709,39,3,4877,-1274,39,3,4967,-1578,39,2,5381,745,39,3,6708,-28,39,0,1129,487,39,0,2630,-921,39,0,4193,-896,39,0,4415,-113,39,1,4784,-584,39,0,5962,20,39,1,47,-915,39,2,568,386,39,0,2964,520,39,3,4560,-975,39,0,6952,-905,39,2,882,-178,39,3,2071,-484,39,4,2772,46,39,0,3700,-13,39,0,5982,702,39,2,2899,-23,39,3,3405,-1090,39,0,4055,-788,39,3,1216,120,39,0,2528,-78,39,0,3740,-1005,39,0,4526,-941,39,0,4678,-296,39,2,4899,926,39,0,5101,619,39,0,5808,-357,39,1,6379,105,39,1,131,-874,39,0,456,-981,39,2,871,1055,39,2,1382,-67,39,0,2309,-1452,39,2,3343,-1180,39,3,4834,-413,39,0,5403,59,39,0,342,-1105,39,0,2306,-191,39,2,2319,-579,39,0,2623,363,39,3,6286,823,39,0,617,1448,40,0,1983,-385,40,2,1243,954,40,0,1796,-856,40,3,2703,836,40,1,2756,-1246,40,0,5813,-889,40,0,5819,-812,40,0,6077,954,40,3,7015,-402,40,3,1320,-680,40,3,1757,783,40,3,2184,-1359,40,2,2601,-706,40,2,3658,-1047,40,0,4755,-673,40,0,6003,-1458,40,0,6746,-870,40,2,6833,471,40,3,1195,716,40,0,6470,912,40,2,600,-422,40,4,1874,-125,40,3,3122,-1481,40,1,4026,1100,40,0,6987,-1165,40,1,2712,-1328,40,0,3420,211,40,1,4860,-389,40,0,518,1014,40,0,1428,-65,40,0,2121,411,40,2,2174,-535,40,0,4410,-756,40,0,4809,1171,40,1,4899,-1003,40,3,5615,-1429,40,3,6147,607,40,1,2653,-554,40,3,3642,-495,40,1,5698,301,40,3,5708,-115,40,3,687,677,40,0,1517,1209,40,2,2633,575,40,2,3873,-1144,40,0,5427,50,40,2,6166,226,40,0,7197,137,40,1,1259,-137,40,1,3529,131,40,4,4326,1037,40,1,6777,-2,40,0,945,992,40,1,2493,-1538,40,1,2622,-853,40,2,3406,121,40,0,4147,316,40,4,4303,-758,40,0,4389,-989,40,0,6848,-272,40,4,1482,270,41,3,2280,538,41,4,3424,-354,41,0,3688,-1359,41,4,3692,-1280,41,0,4418,-703,41,3,5098,-1063,41,3,4280,-120,41,1,4544,-906,41,0,4588,-1176,41,0,6746,1168,41,2,237,485,41,3,709,-1373,41,0,797,7,41,0,912,-472,41,0,2071,-241,41,3,2872,-1185,41,0,3299,-366,41,3,5677,879,41,3,6330,-345,41,0,6410,396,41,3,1685,186,41,2,4744,363,41,4,484,828,41,1,821,985,41,1,2346,-927,41,0,5544,-981,41,2,5750,-787,41,3,803,-797,41,2,2119,-313,41,0,2588,-860,41,0,2957,-297,41,2,3177,-1572,41,4,3533,-1224,41,2,4684,-1326,41,3,5747,-758,41,0,6904,-1055,41,2,798,-1365,41,0,1274,968,41,2,1812,193,41,0,3626,175,41,2,5976,-837,41,3,6259,-538,41,4,6749,-875,41,4,1620,-156,41,2,1945,404,41,0,4769,-335,41,2,6230,-505,41,1,6830,-1628,41,0,7100,113,41,1,1054,259,41,3,1132,479,41,0,2588,114,41,0,3634,-1292,41,1,4665,627,41,0,4788,538,41,3,6523,513,41,1,6680,755,41,3,2159,-10,42,0,5218,743,42,0,7102,887,42,0,1821,465,42,2,2246,636,42,1,4822,-227,42,1,5232,-484,42,1,165,1259,42,0,1147,-724,42,2,6684,-156,42,2,4264,-205,42,3,4282,922,42,0,4982,-705,42,4,6675,1141,42,1,6803,-541,42,0,4147,-689,42,4,5628,411,42,1,1654,119,42,0,2384,-458,42,2,3139,734,42,2,4971,849,42,0,6833,243,42,1,6880,-651,42,2,1045,1199,42,1,1327,446,42,0,5030,1641,42,2,6148,1260,42,0,6432,-1307,42,1,853,766,42,1,1134,-465,42,1,2367,-962,42,0,4833,-736,42,0,4935,-369,42,0,5504,1427,42,0,5636,-95,42,3,5661,-1244,42,0,5673,738,42,4,6228,614,42,2,6387,788,42,0,6972,-121,42,4,100,-1297,42,1,2317,578,42,3,3959,558,42,1,4128,-661,42,1,4208,31,42,0,4844,899,42,0,5015,-1550,42,3,5732,-741,42,1,6518,1176,42,4,6534,986,42,0,344,1725,42,3,735,-954,42,0,821,-277,42,0,3692,-1586,42,0,3769,827,42,1,4957,-694,42,0,5307,-258,42,0,6979,-182,42,3,379,-1378,42,1,1233,1007,42,0,1378,203,42,0,1383,825,42,3,1546,-175,42,0,2514,864,42,4,3867,-804,42,1,4338,1514,42,3,6527,1222,42,1,348,945,43,0,527,183,43,2,1000,-861,43,2,1069,-433,43,0,1280,-1030,43,1,1470,1327,43,0,2692,237,43,0,5283,-773,43,3,5408,432,43,1,6619,1293,43,1,315,158,43,2,825,202,43,1,1278,178,43,0,1391,250,43,0,1411,459,43,0,3935,-998,43,0,4593,-958,43,0,5816,-896,43,1,6233,322,43,2,7040,128,43,3,1332,456,43,1,2885,1627,43,4,3136,-621,43,3,5237,-597,43,1,6067,1131,43,0,6411,-337,43,2,6650,664,43,1,6934,-870,43,1,1084,8,43,1,1598,-264,43,0,3197,-1112,43,2,3565,-678,43,0,4720,1556,43,0,4956,-332,43,2,6632,-277,43,0,6758,-647,43,0,7091,865,43,0,293,-587,43,0,741,169,43,0,1126,489,43,0,1143,-752,43,0,1327,359,43,0,1800,919,43,4,2616,68,43,0,3278,495,43,0,3485,-16,43,2,3548,-1276,43,0,3760,-324,43,1,4302,-1128,43,0,6088,-250,43,2,2603,-1195,43,0,4335,-1673,43,3,4622,748,43,1,4837,-417,43,2,6192,-22,43,2,1082,964,43,0,1402,-393,43,4,1661,372,43,4,1877,590,43,2,2632,-271,43,2,2859,459,43,4,3615,-1266,43,1,3950,351,43,1,4159,-660,43,0,4458,-872,43,0,5204,-257,43,0,2241,179,43,3,3866,-979,43,3,4331,-908,43,1,5177,-532,43,2,5443,-1273,43,1,5499,721,43,3,184,674,43,0,193,586,43,2,356,1103,43,0,1724,-1315,43,0,1959,-468,43,0,2503,-1550,43,3,2781,-1151,43,4,2884,-987,43,0,4209,-912,43,1,4690,-851,43,3,5233,83,43,4,5624,752,43,0,5635,364,43,0,6523,347,43,3,6748,954,43,4,958,395,44,2,1453,178,44,0,1975,-1060,44,0,2086,1168,44,2,2440,-1372,44,0,2642,117,44,0,3735,565,44,3,4589,-603,44,3,5261,1732,44,0,5516,-1230,44,3,5782,763,44,3,6525,-661,44,0,158,-1259,44,0,217,-1149,44,0,665,177,44,2,1053,960,44,3,1223,442,44,3,1464,-109,44,1,1566,-259,44,0,1788,-706,44,0,2081,-341,44,0,2443,-60,44,2,4230,-824,44,0,5884,-26,44,0,10,-120,44,4,1883,-703,44,2,2194,-499,44,0,3301,-845,44,0,5444,416,44,0,5999,-706,44,0,3950,-111,44,0,6044,1554,44,0,7030,-413,44,3,7065,-756,44,0,568,-926,44,4,1148,1311,44,4,1674,190,44,0,1772,406,44,1,1919,92,44,0,2411,47,44,3,3040,200,44,3,4515,42,44,2,5070,203,44,0,5205,-422,44,1,5900,360,44,2,5905,350,44,2,6399,-1069,44,0,286,468,44,2,2340,-519,44,0,2445,-385,44,0,5685,-1345,44,1,6590,-1100,44,1,2049,-1072,44,2,2156,605,44,3,4315,-790,44,0,5254,522,44,3,5393,604,44,1,6390,698,44,0,6939,1508,44,2,6990,-184,44,0,6994,-651,44,3,1838,295,44,0,1989,-365,44,3,2168,-893,44,3,2171,-527,44,0,2470,-807,44,3,3312,404,44,0,4451,-559,44,3,4732,147,44,1,5409,26,44,0,6718,1045,44,2,7027,468,44,1,1131,-242,44,4,1276,-153,44,2,1486,1075,44,0,5769,783,44,0,6013,-554,44,4,6119,644,44,3,6217,301,44,1,6239,-101,44,4,73,-379,44,4,243,152,44,4,1282,-1186,44,3,1403,-837,44,1,1898,1180,44,0,2270,-446,44,1,2457,-792,44,4,2493,-733,44,1,4363,-1009,44,0,5844,493,44,4,507,110,44,3,845,-648,44,2,1561,-237,44,0,1860,284,44,0,2594,67,44,3,2700,-825,44,2,3178,-1151,44,4,3229,-1611,44,0,3383,-73,44,0,4961,-429,44,0,5778,1467,44,3,5870,148,44,3,745,1348,45,0,1171,-59,45,2,1566,57,45,3,2744,1032,45,1,3358,-457,45,0,3640,-1013,45,0,4936,-951,45,0,6863,-658,45,0,826,-371,45,1,1002,581,45,4,1493,34,45,3,1941,-652,45,0,1965,147,45,0,2391,-985,45,0,2726,-1452,45,1,2823,524,45,3,2874,1041,45,0,3556,-903,45,3,4373,595,45,1,4486,-87,45,1,6372,200,45,1,6631,-791,45,3,224,966,45,0,1204,-1243,45,4,1332,312,45,1,2039,48,45,3,3040,-7,45,0,4617,-1186,45,0,4921,-401,45,2,6919,76,45,0,6933,-475,45,2,610,1418,45,0,1368,-595,45,2,2020,265,45,3,2163,-935,45,1,2363,-777,45,0,3037,705,45,0,4404,328,45,0,5882,1004,45,1,6336,-500,45,4,6521,575,45,1,7110,36,45,0,7114,-291,45,0,7200,-1312,45,0,1696,82,45,0,1749,-1123,45,3,2634,-1135,45,0,3105,-1121,45,0,3540,404,45,1,4136,349,45,1,6079,556,45,3,6348,-227,45,2,6444,-436,45,2,6642,-660,45,0,6669,794,45,3,6803,886,45,3,92,736,45,0,358,602,45,3,1746,784,45,2,2846,-719,45,3,2897,-1227,45,0,4708,393,45,0,6014,1357,45,3,6220,-1038,45,1,6485,-389,45,0,6737,-1299,45,0,7172,1150,45,3,840,585,45,3,4013,-1220,45,0,4020,-1291,45,2,4296,-267,45,0,4522,539,45,3,5456,-919,45,2,5809,-319,45,0,6227,1152,45,1,6450,473,45,4,6752,862,45,0,158,-1259,45,0,249,822,45,0,1800,-61,45,3,2287,-699,45,0,4267,1036,45,1,5233,-102,45,1,5338,-557,45,1,6237,730,45,0,6963,988,45,1,1591,667,45,3,1975,-459,45,0,2860,-24,45,0,2871,728,45,2,2872,1397,45,2,4457,382,45,2,4561,-396,45,0,4616,-737,45,0,5985,-543,45,3,6935,188,45,4,7046,255,45,2,19,-347,46,0,1050,1178,46,1,1522,-710,46,3,2100,1540,46,3,2249,240,46,3,2961,1081,46,0,4679,-899,46,0,4903,-483,46,2,5440,-569,46,2,6510,1426,46,3,6705,931,46,0,6723,990,46,0,858,701,46,4,1194,-1228,46,4,1767,552,46,0,2733,769,46,2,3376,462,46,4,4331,-904,46,0,5278,-930,46,0,6261,542,46,2,6333,953,46,4,1085,-805,46,2,4927,281,46,0,4928,-469,46,1,5310,1443,46,1,5674,453,46,2,5742,-810,46,3,5967,482,46,0,1677,-97,46,0,2958,-931,46,3,3218,-1211,46,4,3961,-1198,46,0,4157,1294,46,4,4862,-559,46,0,5289,-162,46,0,7003,475,46,0,207,-922,46,2,1114,-746,46,3,1152,1427,46,0,1634,62,46,0,2601,1287,46,3,2846,-55,46,1,3098,-1101,46,4,3363,-1206,46,1,4748,521,46,2,4768,-507,46,0,5622,792,46,0,5884,-498,46,0,7145,-563,46,0,1291,1006,46,0,3026,-261,46,0,3284,-743,46,2,4426,339,46,2,4627,-775,46,0,4763,849,46,1,5803,1314,46,0],"names":{"0":"Sirius","1":"Canopus","2":"Arcturus","3":"Rigil Kentaurus","4":"Vega","5":"Capella","6":"Rigel","7":"Procyon","8":"Achernar","9":"Betelgeuse","10":"Hadar","11":"Altair","12":"Acrux","13":"Aldebaran","14":"Spica","15":"Antares","16":"Pollux","17":"Fomalhaut","18":"Mimosa","19":"Deneb","20":"Toliman","21":"Regulus","22":"Adhara","23":"Castor","24":"Gacrux","25":"Shaula","26":"Bellatrix","27":"Elnath","28":"Miaplacidus","29":"Alnilam","30":"Alnair","31":"Alnitak","32":"Regor","33":"Alioth","34":"Mirfak","35":"Kaus Australis","36":"Dubhe","37":"Wezen","38":"Alkaid","39":"Avior","40":"Sargas","41":"Menkalinan","42":"Atria","43":"Alhena","44":"Alsephina","45":"Peacock","46":"Polaris","47":"Mirzam","48":"Alphard","49":"Hamal","50":"Algieba","51":"Diphda","52":"Nunki","53":"Menkent","54":"Alpheratz","55":"Mirach","56":"Saiph","57":"Kochab","58":"Tiaki","59":"Rasalhague","60":"Algol","61":"Almach","62":"Denebola","63":"Navi","64":"Muhlifain","65":"Naos","66":"Aspidiske","67":"Alphecca","68":"Suhail","69":"Mizar","70":"Sadr","71":"Shedar","72":"Eltanin","73":"Mintaka","74":"Caph","76":"Dschubba","77":"Larawag","78":"Men","80":"Merak","81":"Izar","82":"Enif","83":"Mula","84":"Ankaa","85":"Phecda","86":"Sabik","87":"Scheat","88":"Aludra","89":"Alderamin","90":"Markeb","91":"Aljanah","92":"Markab","93":"Menkar","94":"Saik","95":"Alnair","96":"Zosma","97":"Acrab","98":"Arneb","100":"Gienah"},"lines":[[619,847,349,712,197,617,42,582],[286,468,237,485,193,586,197,617,184,674,7091,865,6910,847],[7091,865,7102,887,7088,929],[349,712,284,770,249,822,348,945,490,973],[7102,887,7130,928],[2846,-719,3136,-621,3284,-743],[4439,-1581,4902,-1574,5015,-1550,4967,-1578],[6238,-190,6263,-180,6458,-111,6629,-6,6708,-28,6744,0,6777,-2,6863,-152,6990,-184,6947,-423],[6458,-111,6632,-277],[6629,-6,6684,-156],[6744,0,6726,28],[7015,-402,6990,-184,7109,-356],[5931,212,5954,177,5977,128,6057,-16,5962,20,5827,62,5727,277,5954,177,5827,62,5731,-98],[5227,-1128,5255,-1214,5049,-1181,5093,-1120,5098,-1063,5259,-998,5226,-1111],[850,545,636,469,573,416,568,386],[1798,899,1583,920,1533,825,1485,663,1631,572,1799,744,1798,899,1798,1086,1583,920,1510,876,1512,822],[4136,349,4173,368,4278,384,4359,607,4360,766,4510,808,4578,666,4425,541,4278,384,4406,275],[4360,766,4282,922,4267,1036,4326,1037,4282,922],[1354,-899,1403,-837,1410,-743,1522,-710],[1486,1075,1517,1209,1470,1327,1152,1427,1148,1311,1045,1199],[1470,1327,1894,1386,2100,1540],[2692,237,2623,363,2616,429,2633,575],[2623,363,2483,184],[3880,766,3769,827],[1913,-359,2026,-334,2115,-477,2142,-528,2109,-559,2093,-579,1902,-601],[2220,-586,2142,-528],[2026,-334,2081,-341,2119,-313,2071,-241,2081,-341],[2297,104,2236,166],[6088,-250,6105,-296,6144,-356,6230,-505,6259,-538,6433,-448,6535,-323,6500,-333,6411,-337,6330,-345,6088,-250],[1989,-864,1920,-1054,2766,-1394,3069,-1401,3215,-1288,3160,-1234,3085,-1227,2785,-1186,2513,-1190,2384,-1060,2448,-947,2624,-1094,2785,-1186],[3215,-1288,3333,-1248,3343,-1239,3363,-1206,3343,-1180,3267,-1177,3160,-1234],[572,1273,429,1205,284,1214,203,1131,46,1183],[3405,-1090,3642,-1014,3740,-1005,3808,-979,4099,-1069,4178,-946,4148,-849,4148,-834,4233,-727,4378,-843,4496,-842],[4148,-834,4003,-734],[4398,-1217,4099,-1069,4219,-1207],[3740,-1005,3658,-1047,3459,-1189],[6148,1260,6226,1237,6393,1252,6518,1176,6675,1141,6654,1164,6746,1168,6848,1324,7097,1553,6443,1411,6393,1252],[6443,1411,6848,1324],[817,65,779,112,741,169,825,202,899,178,911,82,817,65,797,7,697,-60,557,-207,520,-319,218,-360,97,-176,343,-204,420,-164,557,-207],[2493,-1538,3177,-1572,3226,-1609,3692,-1586,3598,-1564,3177,-1572],[4588,-1176,4413,-1300,4617,-1186],[1911,-669,1755,-715,1698,-681,1656,-709],[1755,-715,1796,-856],[3950,351,3959,558,3735,565],[5694,-742,5732,-741,5747,-758,5750,-787,5742,-810,5716,-842,5648,-869,5568,-846],[4665,627,4639,582,4673,534,4714,526,4748,521,4788,538,4807,597],[3642,-495,3651,-452,3679,-351,3749,-330,3772,-468,3651,-452],[3483,-196,3423,-217,3397,-296,3299,-366,3358,-457,3417,-376,3424,-354,3524,-367,3580,-343],[3397,-296,3424,-354],[3839,-1194,3676,-1175],[3733,-1262,3756,-1142],[6365,605,6231,679,6111,805,5925,903,5849,1035,5786,1067],[6207,906,6111,805,5982,702,5854,559],[6166,226,6188,292,6198,318,6233,322,6217,301,6188,292],[1280,-1030,1370,-1101,1668,-1250,1724,-1315,1771,-1262,1668,-1250,1528,-1149,1370,-1101],[5368,1137,5383,1030,5252,1046,5261,1103,5368,1137,5763,1353,5504,1427,5144,1314,4920,1230,4809,1171,4625,1179,4222,1288,3767,1396,3457,1387],[5504,1427,5505,1455],[5763,1353,5941,1405],[6379,105,6372,200,6352,203],[1539,-102,1428,-65,1382,-67,1259,-137,1190,-270,1131,-242,1116,-195,1065,-189,882,-178,821,-277,826,-371,912,-472,998,-435,1069,-433,1134,-465,1378,-611,1320,-680,1289,-676,1147,-724,1085,-805,1000,-861,891,-806,803,-797,735,-954,683,-1030,580,-1032,489,-1145],[960,-580,845,-648,622,-586],[1874,450,1915,450,2020,503,2156,605,2273,638,2327,561,2280,538,2201,440,2121,411,1989,328,2026,258],[2201,440,2190,331],[6904,-1055,6843,-1026,6813,-938,6749,-875,6641,-939,6813,-938],[6746,-870,6678,-827,6631,-791,6570,-747],[4910,383,4951,430,5006,632,5014,778,4971,849,4899,926,4844,899,4763,849],[5006,632,5101,619],[5014,778,5175,736],[5381,745,5218,743,5175,736,5101,619,5175,497,5332,554,5389,585,5438,575],[5173,288,4951,430],[1270,-846,813,-1016,787,-1051,803,-1091,918,-1195,894,-1281],[2634,128,2642,117,2616,68,2594,67,2588,114,2634,128,2677,119,2772,46,2899,-23,2838,-173,2957,-297,3053,-247,3130,-337,3248,-324,3465,-637,3565,-678,3995,-463,4232,-534,4451,-559],[129,-1545,1136,-1485,798,-1365,709,-1373,575,-1353,594,-1231],[6188,-946,6220,-1038,6274,-1169,6590,-1100,6399,-1069,6188,-946],[6718,1045,6756,1006,6748,954,6705,931,6752,862,6803,886,6748,954,6723,990,6718,1045],[6752,862,6669,794,6680,755],[3042,239,3037,335,3100,397,3371,410,3545,291,3371,309,3042,239],[3100,397,3083,468,2964,520,2929,475],[3037,705,3130,676,3267,684,3139,734,3037,705,2871,728],[1831,-299,1782,-283,1735,-296,1664,-356,1565,-324,1527,-447,1641,-415,1722,-449,1757,-418],[1566,-259,1565,-324,1598,-264],[4520,-506,4454,-321,4585,-188,4678,-296,4685,-563,4693,-596],[4454,-321,4678,-296],[4755,-673,4699,-688,4609,-725,4607,-813,4493,-863,4410,-948,4561,-1042,4593,-958,4613,-894,4676,-823,4801,-768,4833,-736],[4607,-813,4676,-823],[1898,1180,2086,1168,2234,984,2514,864,2703,836,2794,736,2805,688],[5624,752,5622,792,5585,776,5624,752,5673,738,5695,654,5650,667,5624,752],[1851,-1495,1659,-1527,1476,-1499,1514,-1426],[6250,-676,6242,-880,6404,-816,6390,-643,6306,-645,6250,-676],[2306,-191,2443,-60,2159,-10,1944,-141,1874,-125],[2159,-10,2039,48,1919,92,1965,147,2005,198],[3528,-1335,3688,-1359,3786,-1383,3831,-1362,3911,-1431,3762,-1443,3786,-1383],[4832,-903,4936,-951,4899,-1003,4816,-985,4832,-903],[4335,-1673,6830,-1628,6507,-1548,4335,-1673],[5395,-195,5339,54,5317,91,5275,251,5088,188,4955,40,4872,-74,4892,-94,4986,-211,5152,-314],[5088,188,4986,-211,4956,-332,4935,-369,4921,-401,4928,-469],[5317,91,5152,-314,5210,-500,5237,-597],[1838,295,1772,406,1820,403,1860,284,1812,193,1776,148,1626,127,1474,203],[1493,34,1471,49,1456,112,1449,139,1453,178,1474,203,1482,270,1523,308,1548,312],[1573,-164,1622,-48,1660,-6,1626,127,1676,199,1776,148,1704,-39,1739,-193],[1704,-39,1681,-24,1660,-6],[6128,-1135,6225,-1324,6044,-1324,5661,-1244,5516,-1230,5443,-1273,5329,-1294,5615,-1429,6003,-1458,6225,-1324,6432,-1307],[6650,664,6815,604,6919,562,42,582,66,304,6924,304,6833,243,6807,217,6651,124,6521,198],[6924,304,6919,562,6850,492,6833,471,6635,507,6523,513],[1122,646,1171,638,1195,716,1189,800,1126,852,1115,956,1082,964,1022,997,924,1070,853,1118,871,1055,945,992,947,897,941,819,956,792,926,777,894,793,898,821,941,819],[1233,1007,1274,968,1243,954,1115,956],[945,992,821,985,518,1014],[131,-846,330,-934,442,-866,456,-981,342,-1105,330,-934,47,-915,131,-846],[2041,-1239,1749,-1123,1736,-1021],[369,492,358,602,397,545,369,492,357,421,457,307,527,183,610,55,568,64,507,110,451,123,369,152,315,158,243,152,7197,137,7100,113,7040,128,7002,108,6986,66,7035,25,7110,36,7132,70,7100,113],[6986,66,6919,76],[6803,-541,6888,-592,6880,-651,6863,-658,6758,-647,6642,-660,6525,-661,6539,-618,6642,-660,6803,-541],[1989,-864,2186,-742,2277,-567,2294,-536,2346,-497,2384,-458,2438,-486,2418,-800,2448,-947],[2346,-497,2340,-519,2319,-579,2277,-567],[2418,-800,2601,-706,2618,-664,2653,-554],[1272,-1249,1282,-1186,1194,-1228,1121,-1296,1272,-1249],[5900,360,5937,371,5994,390],[5905,350,5937,371],[5488,-735,5521,-688,5505,-597,5540,-508,5469,-421],[5813,-889,5819,-812,5713,-598,5628,-540,5540,-508],[5976,-837,5999,-706,5979,-526,5884,-498,5826,-490,5778,-505,5676,-526,5628,-540,5505,-597,5429,-608,5521,-688,5713,-598,5735,-553,5676,-526,5723,-435,5749,-420,5788,-379,5808,-357,5809,-319],[5723,-435,5689,-422,5671,-455,5676,-526],[4794,-522,4802,-452,4827,-396],[4802,-452,4906,-512,4947,-529,4979,-564,5051,-686,5059,-761,5073,-847,5161,-865,5287,-860,5338,-803,5312,-781,5268,-742],[293,-587,7145,-563,6994,-651,7065,-756],[5576,-165,5636,-95,5611,-181,5546,-291,5576,-165],[4731,308,4708,393,4744,363,4782,313,4731,308,4674,211,4721,129,4754,90,4872,-74],[5152,-314,5288,-308,5395,-195,5415,-164,5507,-58,5681,84],[3040,-7,2963,-162,3147,-55,3151,-13],[1688,423,1380,330,1343,317,1299,313,1315,351,1343,384,1631,572],[1299,313,1203,250,1036,195,1216,120],[1036,195,1024,181,1084,8],[5456,-919,5535,-919,5544,-981],[565,592,648,700,687,677,565,592],[5043,-1381,4776,-1269,4595,-1374,5043,-1381],[6693,-1205,6987,-1165,158,-1259,100,-1297,7200,-1312,6737,-1299,6693,-1205],[3677,1141,3319,1235,3309,1128,3569,1074,3677,1141,3870,1119,4020,1099,4138,986],[3569,1074,3530,956,3392,662,3391,631],[3530,956,3348,890,3112,830],[3348,890,3085,858],[3319,1235,2858,1261,2551,1214,2955,1181,3309,1128],[3309,1128,2961,1081,2864,1034,2696,961],[2718,943,2864,1034],[4720,1556,4888,1515,4604,1437,4454,1483,4720,1556,5030,1641,5261,1732,759,1785],[2624,-1094,2811,-1100,2984,-1091,3234,-988,3074,-842,2854,-809,2740,-869,2448,-947],[3529,131,3553,35,3700,-13,3808,-29,3950,-111,4026,-223,4280,-120,4415,-113],[3911,219,3878,68,3808,-29],[3950,-111,4073,-12,4208,31,4431,38],[2712,-1328,2529,-1323,2440,-1372,2184,-1359,2144,-1410,2440,-1372,2712,-1328],[5781,428,5844,493,5967,482,6006,555,6079,556]],"cons":[["Andromeda",1,43],["Aquarius",338,-5],["Aquila",291,8],["Aries",42,22],["Auriga",82,37],["Boötes",224,35],["Camelopardalis",84,72],["Cancer",128,27],["Canes Venatici",192,43],["Canis Major",98,-26],["Canis Minor",110,5],["Capricornus",315,-22],["Carina",144,-66],["Cassiopeia",354,56],["Centaurus",200,-40],["Cepheus",338,71],["Cetus",28,-5],["Corona Borealis",238,32],["Crux",194,-62],["Cygnus",308,50],["Draco",268,64],["Eridanus",52,-18],["Gemini",107,24],["Hercules",254,35],["Hydra",150,-22],["Leo",159,15],["Libra",231,-26],["Lyra",279,30],["Monoceros",115,-6],["Ophiuchus",258,3],["Orion",84,13],["Pavo",297,-62],["Pegasus",334,16],["Perseus",66,45],["Phoenix",16,-43],["Pisces",20,15],["Piscis Austrinus",333,-29],["Puppis",111,-46],["Sagittarius",292,-34],["Scorpius",249,-38],["Taurus",54,15],["Triangulum Australe",240,-68],["Ursa Major",165,48],["Ursa Minor",226,68],["Vela",143,-46],["Virgo",200,-4]],"decl":[128,116,105,95,86,77,69,60,53,45,37,30,22,15,7,0,-8,-16,-24,-32,-41,-50,-59,-68,-78,-88,-98,-109,-120,-132,-145,-159,-174,171,156,142,86,78,71,66,61,56,51,46,40,35,28,22,16,10,4,-2,-8,-14,-21,-28,-36,-45,-53,-61,-70,-78,-86,-95,-104,-115,-130,-152,173,137,112,97,49,47,46,44,42,41,39,36,33,28,22,16,10,4,-1,-5,-10,-14,-20,-27,-35,-43,-51,-58,-64,-69,-73,-76,-77,-74,-62,-17,31,45,49,50,32,32,32,31,31,30,30,29,27,23,17,10,2,-4,-9,-12,-14,-17,-21,-27,-35,-42,-49,-54,-57,-58,-57,-52,-43,-29,-13,3,15,23,28,31,23,23,23,23,23,23,23,22,21,18,12,4,-5,-12,-17,-19,-20,-20,-22,-26,-32,-38,-43,-46,-46,-44,-38,-30,-20,-11,-3,4,10,15,19,22,17,18,18,18,17,17,17,16,16,13,6,-3,-12,-18,-22,-24,-24,-23,-21,-20,-23,-28,-31,-33,-32,-28,-22,-15,-8,-3,1,4,7,11,14,16,14,14,14,14,14,13,12,12,11,8,1,-7,-16,-21,-24,-24,-23,-19,-15,-11,-10,-12,-16,-18,-18,-15,-11,-7,-3,0,1,3,5,8,11,13,11,11,11,11,11,10,10,9,8,4,-2,-10,-17,-21,-22,-21,-17,-13,-8,-4,-2,-2,-5,-8,-9,-8,-6,-3,0,1,1,2,4,6,9,11,10,10,9,9,9,9,8,8,6,2,-4,-11,-17,-20,-19,-16,-12,-7,-4,-1,1,2,0,-2,-4,-4,-3,-2,0,0,0,0,2,5,7,9,9,9,9,9,9,9,8,7,5,0,-6,-12,-16,-18,-16,-12,-8,-4,-1,1,3,3,2,0,-1,-1,-1,-1,0,-1,-2,-2,0,3,6,8,8,9,9,10,10,10,9,7,4,-1,-7,-12,-15,-16,-13,-10,-6,-2,0,2,3,4,3,2,1,0,0,-1,-1,-2,-4,-4,-3,0,3,6,6,8,10,11,12,12,11,8,4,-2,-8,-13,-15,-14,-12,-8,-5,-1,1,3,4,5,5,4,3,2,1,0,-2,-4,-6,-7,-6,-4,0,3,4,7,10,12,14,14,13,10,5,-2,-9,-14,-15,-14,-12,-8,-5,-1,2,4,5,6,6,6,6,5,4,1,-2,-6,-9,-10,-9,-7,-4,0,2,6,10,13,15,16,15,11,5,-3,-11,-16,-18,-16,-14,-10,-6,-2,1,4,6,8,10,11,11,10,7,3,-2,-7,-11,-13,-12,-10,-6,-2,1,5,10,14,17,18,17,13,5,-6,-15,-21,-22,-21,-17,-13,-9,-4,1,5,9,12,15,17,18,17,13,6,-2,-9,-14,-16,-15,-12,-9,-4,-2,4,9,13,17,19,17,12,0,-14,-24,-29,-29,-27,-23,-17,-12,-6,0,6,12,17,22,26,29,29,25,16,3,-9,-16,-19,-18,-15,-11,-7,-8,-3,2,6,8,7,2,-10,-24,-35,-39,-39,-37,-32,-26,-19,-12,-5,2,10,17,25,32,38,44,49,51,48,36,11,-13,-23,-24,-22,-18,-13]};
+const sinD = d => Math.sin(d * RAD), cosD = d => Math.cos(d * RAD);
+const unitEq = (ra, de) => [cosD(de)*cosD(ra), cosD(de)*sinD(ra), sinD(de)];
+const STAR_INK = ['#a9c8ff', '#dfe9ff', '#fff6e0', '#ffd9a3', '#ffb27a'];
+const stars = []; for (let i = 0; i < SKY.stars.length; i += 4) stars.push({ v: unitEq(SKY.stars[i] / 20, SKY.stars[i+1] / 20), mag: SKY.stars[i+2] / 10, ink: STAR_INK[SKY.stars[i+3]], name: SKY.names[i / 4] });
+const figures = SKY.lines.map(l => { const r = []; for (let i = 0; i < l.length; i += 2) r.push(unitEq(l[i] / 20, l[i+1] / 20)); return r; });
+const figNames = SKY.cons.map(c => ({ name: c[0], v: unitEq(c[1], c[2]) }));
+const LY = { Sirius: 8.6, Canopus: 310, Arcturus: 37, 'Rigil Kentaurus': 4.4, Vega: 25, Capella: 43, Rigel: 860, Procyon: 11.5, Achernar: 139, Betelgeuse: 550, Altair: 16.7, Aldebaran: 65, Spica: 250, Antares: 550, Pollux: 34, Fomalhaut: 25, Deneb: 2600, Regulus: 79, Castor: 51, Bellatrix: 250, Polaris: 430, Alioth: 83, Dubhe: 123, Mizar: 83, Alkaid: 104, Algol: 90, Hamal: 66, Denebola: 36, Elnath: 134 };
+const CITIES = [['Toronto',43.65,-79.38],['Vancouver',49.28,-123.12],['Montréal',45.5,-73.57],['New York',40.71,-74.01],['Los Angeles',34.05,-118.24],['Miami',25.76,-80.19],['Chicago',41.88,-87.63],['Mexico City',19.43,-99.13],['Havana',23.11,-82.37],['Bogotá',4.71,-74.07],['Lima',-12.05,-77.04],['Rio de Janeiro',-22.91,-43.17],['Buenos Aires',-34.6,-58.38],['Reykjavík',64.15,-21.94],['London',51.51,-.13],['Paris',48.86,2.35],['Madrid',40.42,-3.7],['Rome',41.9,12.5],['Berlin',52.52,13.4],['Athens',37.98,23.73],['Istanbul',41.01,28.98],['Moscow',55.76,37.62],['Cairo',30.04,31.24],['Beirut',33.89,35.5],['Lagos',6.52,3.38],['Nairobi',-1.29,36.82],['Cape Town',-33.92,18.42],['Dubai',25.2,55.27],['Tehran',35.69,51.39],['Karachi',24.86,67],['Mumbai',19.08,72.88],['Delhi',28.61,77.21],['Bangkok',13.76,100.5],['Singapore',1.35,103.82],['Hong Kong',22.32,114.17],['Beijing',39.9,116.41],['Seoul',37.57,126.98],['Tokyo',35.68,139.65],['Manila',14.6,120.98],['Jakarta',-6.2,106.85],['Perth',-31.95,115.86],['Sydney',-33.87,151.21],['Auckland',-36.85,174.76],['Honolulu',21.31,-157.86],['South Pole',-90,0],['North Pole',90,0]];
+const K = { north: null, nudge: 0, at: 0, intro: 0, lock: null, lockAt: 0, chimed: '', cities: [], bodies: [], lat: 0, lon: 0, approx: true };
+
+function declination(lat, lon) {                     // magnetic north to true north, from a 10° grid
+  const y = clamp((lat + 80) / 10, 0, 15.999), x = (((lon + 180) % 360 + 360) % 360) / 10, i = Math.floor(y), j = Math.floor(x), fy = y - i, fx = x - j;
+  const at = (a, b) => SKY.decl[a * 36 + b % 36], mix = (p, q, f) => p + wrap(q - p) * f;
+  return mix(mix(at(i, j), at(i, j+1), fx), mix(at(i+1, j), at(i+1, j+1), fx), fy);
+}
+// lat/lon where the sky is computed; until GPS answers, the time zone gives a rough guess
+function skyPlace() { if (G.fix) { K.lat = G.fix.lat; K.lon = G.fix.lon; K.approx = false; } else { K.lat = 42; K.lon = -new Date().getTimezoneOffset() / 4; K.approx = true; } }
+
+function findNorth(e, dev) {
+  const m = qMat(dev), top = Math.atan2(m[1], m[4]) * DEG;          // compass direction of the phone's top edge, by gyro
+  let truth = null;
+  if (typeof e.webkitCompassHeading === 'number' && e.webkitCompassHeading >= 0 && !(e.webkitCompassAccuracy < 0)) truth = e.webkitCompassHeading;
+  else if (e.absolute === true) truth = top;
+  else if (K.abs) { const q = qMat(qEuler(K.abs.alpha, K.abs.beta, K.abs.gamma)); truth = Math.atan2(q[1], q[4]) * DEG; }
+  if (truth === null || m[8] < 0.6) return;                         // the compass is only trustworthy with the phone near flat
+  skyPlace();
+  const off = wrap(top - truth - declination(K.lat, K.lon));
+  K.north = K.north === null ? off : wrap(K.north + wrap(off - K.north) * 0.03);
+}
+// equatorial to local east/north/up
+function localFrame(jd, lat, lon) {
+  const t = 280.46061837 + 360.98564736629 * (jd - 2451545) + lon, s = sinD(t), c = cosD(t), sp = sinD(lat), cp = cosD(lat);
+  return [-s, c, 0, -sp*c, -sp*s, cp, cp*c, cp*s, sp];
+}
+const mv = (m, v) => [m[0]*v[0]+m[1]*v[1]+m[2]*v[2], m[3]*v[0]+m[4]*v[1]+m[5]*v[2], m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
+const PLANETS = [
+  ['Mercury',48.3313,3.24587e-5,7.0047,5e-8,29.1241,1.01444e-5,.387098,0,.205635,5.59e-10,168.6562,4.0923344368,'#c9b8a4'],
+  ['Venus',76.6799,2.4659e-5,3.3946,2.75e-8,54.891,1.38374e-5,.72333,0,.006773,-1.302e-9,48.0052,1.6021302244,'#fff3cf'],
+  ['Mars',49.5574,2.11081e-5,1.8497,-1.78e-8,286.5016,2.92961e-5,1.523688,0,.093405,2.516e-9,18.6021,.5240207766,'#ff7a4d'],
+  ['Jupiter',100.4542,2.76854e-5,1.303,-1.557e-7,273.8777,1.64505e-5,5.20256,0,.048498,4.469e-9,19.895,.0830853001,'#ffdcae'],
+  ['Saturn',113.6634,2.3898e-5,2.4886,-1.081e-7,339.3939,2.97661e-5,9.55475,0,.055546,-9.499e-9,316.967,.0334442282,'#f0d48a'],
+  ['Uranus',74.0005,1.3978e-5,.7733,1.9e-8,96.6612,3.0565e-5,19.18171,-1.55e-8,.047318,7.45e-9,142.5905,.011725806,'#a6f0ee'],
+  ['Neptune',131.7806,3.0173e-5,1.77,-2.55e-7,272.8461,-6.027e-6,30.05826,3.313e-8,.008606,2.15e-9,260.2471,.005995147,'#7ea2ff']];
+function orbit(N, i, w, a, e, M) {                   // heliocentric (or geocentric, for the Moon) ecliptic x, y, z
+  M = ((M % 360) + 360) % 360; let E = M + e * DEG * sinD(M) * (1 + e * cosD(M));
+  for (let k = 0; k < 6; k++) E -= (E - e * DEG * sinD(E) - M) / (1 - e * cosD(E));
+  const x = a * (cosD(E) - e), y = a * Math.sqrt(1 - e*e) * sinD(E), r = Math.hypot(x, y), u = Math.atan2(y, x) * DEG + w;
+  return [r * (cosD(N)*cosD(u) - sinD(N)*sinD(u)*cosD(i)), r * (sinD(N)*cosD(u) + cosD(N)*sinD(u)*cosD(i)), r * sinD(u)*sinD(i)];
+}
+function skyBodies(jd, lat, lon) {
+  const d = jd - 2451543.5, ob = 23.4393 - 3.563e-7 * d, L = localFrame(jd, lat, lon);
+  const enu = p => mv(L, [p[0], p[1]*cosD(ob) - p[2]*sinD(ob), p[1]*sinD(ob) + p[2]*cosD(ob)]);
+  const ws = 282.9404 + 4.70935e-5*d, es = .016709 - 1.151e-9*d, Ms = 356.047 + .9856002585*d, sun = orbit(0, 0, ws, 1, es, Ms), out = [];
+  const add = (name, p, ink, size) => { const r = Math.hypot(...p); out.push({ name, v: p.map(c => c / r), r, ink, size }); };
+  add('Sun', enu(sun), '#ffd23c', 26);
+  // Moon, with the main perturbations and parallax (it is close enough for where you stand to matter)
+  const N = 125.1228 - .0529538083*d, w = 318.0634 + .1643573223*d, Mm = 115.3654 + 13.0649929509*d;
+  let m = orbit(N, 5.1454, w, 60.2666, .0549, Mm);
+  let lo = Math.atan2(m[1], m[0]) * DEG, la = Math.asin(m[2] / Math.hypot(...m)) * DEG, r = Math.hypot(...m);
+  const D = N + w + Mm - Ms - ws, F = w + Mm;
+  lo += -1.274*sinD(Mm-2*D) + .658*sinD(2*D) - .186*sinD(Ms) - .059*sinD(2*Mm-2*D) - .057*sinD(Mm-2*D+Ms) + .053*sinD(Mm+2*D) + .046*sinD(2*D-Ms) + .041*sinD(Mm-Ms) - .035*sinD(D) - .031*sinD(Mm+Ms) - .015*sinD(2*F-2*D) + .011*sinD(Mm-4*D);
+  la += -.173*sinD(F-2*D) - .055*sinD(Mm-F-2*D) - .046*sinD(Mm+F-2*D) + .033*sinD(F+2*D) + .017*sinD(2*Mm+F);
+  r += -.58*cosD(Mm-2*D) - .46*cosD(2*D);
+  m = enu([r*cosD(lo)*cosD(la), r*sinD(lo)*cosD(la), r*sinD(la)]); m[2] -= 1;
+  add('Moon', m, '#eef2f5', 22); const s = out[0].v, q = out[1].v;
+  out[1].lit = (1 - (s[0]*q[0] + s[1]*q[1] + s[2]*q[2])) / 2; out[1].waxing = ((lo - (Ms + ws)) % 360 + 360) % 360 < 180;
+  for (const p of PLANETS) {
+    const h = orbit(p[1]+p[2]*d, p[3]+p[4]*d, p[5]+p[6]*d, p[7]+p[8]*d, p[9]+p[10]*d, p[11]+p[12]*d);
+    add(p[0], enu([h[0]+sun[0], h[1]+sun[1], h[2]+sun[2]]), p[13], { Venus: 9, Jupiter: 9, Mars: 7, Saturn: 8 }[p[0]] || 5);
+  }
+  return out;
+}
+function skyRefresh(now) {
+  if (K.at && now - K.at < 1000) return; K.at = now;
+  skyPlace();
+  const jd = Date.now() / 86400000 + 2440587.5;
+  K.frame = localFrame(jd, K.lat, K.lon); K.bodies = skyBodies(jd, K.lat, K.lon);
+  const o = unitEq(K.lon, K.lat), L = localFrame(2451545, K.lat, K.lon - 280.46061837);     // same maths, Earth-fixed
+  K.cities = CITIES.map(c => { const p = unitEq(c[2], c[1]), d = p.map((q, i) => q - o[i]), n = Math.hypot(...d) || 1;
+    return { name: c[0], v: mv(L, d.map(q => q / n)), km: 6371 * 2 * Math.asin(Math.min(1, n / 2)), deep: 6371 * n, city: true }; }).filter(c => c.km > 60);
+}
+const big = n => Math.round(n).toLocaleString('en');
+const far = km => mph ? big(km * 0.621371) + ' mi' : big(km) + ' km';
+function describe(o) {
+  const under = o.v[2] < 0 ? ' It’s below your feet right now.' : '';
+  if (o.city) return `${far(o.km)} away around the Earth, or ${far(o.deep)} straight through the ground.`;
+  if (o.name === 'Sun') { const s = o.r * 499.005; return `Its light left ${Math.floor(s/60)} min ${Math.floor(s%60)} s ago.` + under; }
+  if (o.name === 'Moon') return `${o.lit > 0.985 ? 'Full moon' : Math.round(o.lit*100) + '% lit and ' + (o.waxing ? 'growing' : 'shrinking')}. ${far(o.r * 6378.14)} from you.` + under;
+  if (o.r) { const s = o.r * 499.005 / 60; return `${far(o.r * 149597871 / 1e6)} million away. Its light left ${s < 60 ? Math.round(s) + ' minutes' : (s/60).toFixed(1) + ' hours'} ago.`.replace(/ (km|mi) million/, ' million $1') + under; }
+  const y = LY[o.name]; if (!y) return 'A real star, exactly there.' + under;
+  const yr = new Date().getFullYear() - y;
+  return `About ${y} light years away. ` + (yr > 0 ? `This light left it around ${Math.round(yr)}.` : `This light left it around ${big(-yr)} BC.`) + under;
+}
+function openSky() {
+  startGps(); K.intro = performance.now(); K.chimed = ''; K.lock = null;
+  if (S.sim) { K.north = 0; sim.beta = 118; sim.gamma = 0; }
+  if (!K.streaks) K.streaks = Array.from({ length: 260 }, () => [Math.random() * 6.283, 0.05 + Math.random(), Math.random()]);
+  $('skyMsg').classList.remove('on');
+  clearTimeout(K.t1); clearTimeout(K.t2); clearTimeout(K.t3);
+  const warp = calmMotion ? 0 : 2600;
+  if (A.ctx && A.ctx.state === 'running') {
+    const c = A.ctx, t = c.currentTime, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), T = warp / 1000 || 0.1;
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(55, t); o.frequency.exponentialRampToValueAtTime(440, t + T);
+    f.type = 'lowpass'; f.frequency.setValueAtTime(150, t); f.frequency.exponentialRampToValueAtTime(5000, t + T);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + T * 0.95); g.gain.exponentialRampToValueAtTime(0.0001, t + T + 0.12);
+    o.connect(f); f.connect(g); g.connect(A.revSend); o.start(t); o.stop(t + T + 0.2);
+    [50, 57, 62, 66, 69, 74, 81].forEach((n, i) => bell(n, 0.3, T + i * 0.07, 5));
+  }
+  const msg = (s, on) => { if (s) $('skyMsg').textContent = s; $('skyMsg').classList.toggle('on', on); };
+  // Don't claim it's real until the compass has found north
+  const reveal = tries => {
+    if (tab !== 'sky') return;
+    if (K.north === null && tries < 60) { msg('LAY THE PHONE FLAT FOR A SECOND.', true); K.t1 = setTimeout(reveal, 200, tries + 1); return; }
+    msg(K.north === null ? 'NO COMPASS. DRAG THE SKY TO LINE IT UP.' : 'THIS IS THE REAL SKY. RIGHT NOW. THROUGH THE ROOF.', true);
+    K.t2 = setTimeout(msg, 4300, '', false);
+    K.t3 = setTimeout(() => { if (tab === 'sky') { msg('NOW POINT IT AT THE FLOOR.', true); K.t3 = setTimeout(msg, 3200, '', false); } }, 14000);
+  };
+  K.t1 = setTimeout(reveal, warp + 300, 0);
+}
+function bell(midi, vol, wait = 0, dur = 2.6) {
+  if (!A.ctx || A.ctx.state !== 'running') return;
+  const c = A.ctx, t = c.currentTime + wait, f = 440 * Math.pow(2, (midi - 69) / 12);
+  for (const [r, v, d] of [[1, 1, 1], [2.76, 0.35, 0.45], [5.4, 0.12, 0.2]]) {
+    const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * r;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur * d);
+    o.connect(g); g.connect(A.bells); o.start(t); o.stop(t + dur * d + 0.05);
+  }
+}
+function drawSky(now) {
+  const w = views.cSky, x = w.x, cx = w.w / 2, cy = w.h / 2; if (!w.w) return;
+  skyRefresh(now);
+  x.globalAlpha = 1; x.clearRect(0, 0, w.w, w.h);
+  const el = now - K.intro, warp = calmMotion ? 0 : 2600;
+  if (el < warp) {
+    const p = Math.max(0, el / warp), sp = p * p * p, L = Math.hypot(cx, cy); x.lineWidth = 1.6;
+    for (const s of K.streaks) {
+      const z = (s[2] + p * p * 5) % 1, r = z * z * L * 1.15 * (0.3 + s[1]), len = 2 + sp * 190 * z; x.strokeStyle = STAR_INK[Math.floor(s[1] * 4.7)]; x.globalAlpha = Math.min(1, z * 1.6);
+      x.beginPath(); x.moveTo(cx + Math.cos(s[0]) * r, cy + Math.sin(s[0]) * r); x.lineTo(cx + Math.cos(s[0]) * (r + len), cy + Math.sin(s[0]) * (r + len)); x.stroke();
+    }
+    x.globalAlpha = 1; setText('skyAim', ''); setText('skyFoot', ''); $('skyCard').classList.remove('on'); return;
+  }
+  const show = clamp((el - warp) / 700, 0, 1), f = Math.max(w.h, w.w) / 2 / Math.tan(33 * RAD);
+  // local east/north/up  ->  phone axes
+  const m = qMat(S.q), t = (K.north || 0) * RAD + K.nudge, ct = Math.cos(t), st = Math.sin(t);
+  const T = []; for (let c = 0; c < 3; c++) { const a = m[c], b = m[3+c]; T.push(a*ct - b*st, a*st + b*ct, m[6+c]); }
+  const E = K.frame, Q = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) Q.push(T[r*3]*E[c] + T[r*3+1]*E[3+c] + T[r*3+2]*E[6+c]);
+  const scr = (M, v) => { const p = mv(M, v); return p[2] > -0.08 ? null : [cx - p[0] / p[2] * f, cy + p[1] / p[2] * f, -p[2]]; };
+  const on = p => p && p[0] > -30 && p[0] < w.w + 30 && p[1] > -30 && p[1] < w.h + 30;
+  const chain = (M, pts) => { let pen = false; for (const v of pts) { const p = scr(M, v); if (p) pen ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); pen = !!p; } };
+  const ring = alt => { const r = []; for (let a = 0; a <= 360; a += 6) r.push([sinD(a)*cosD(alt), cosD(a)*cosD(alt), sinD(alt)]); return r; };
+
+  // Earth below, as a glowing cage
+  x.strokeStyle = '#ff8a2b'; x.lineWidth = 1; x.globalAlpha = 0.17 * show; x.beginPath();
+  for (const a of [-20, -40, -60, -80]) chain(T, ring(a));
+  for (let a = 0; a < 360; a += 30) { const l = []; for (let b = 0; b <= 80; b += 8) l.push([sinD(a)*cosD(b), cosD(a)*cosD(b), -sinD(b)]); chain(T, l); }
+  x.stroke(); x.beginPath(); chain(T, ring(0)); x.globalAlpha = show; glow(x, '#ff8a2b', 1.6);
+
+  x.globalAlpha = 0.34 * show; x.strokeStyle = '#4fa6c9'; x.lineWidth = 1; x.beginPath(); for (const l of figures) chain(Q, l); x.stroke();
+  for (const s of stars) { const p = scr(Q, s.v); if (!on(p)) continue;
+    const r = clamp(3.6 - s.mag * 0.62, 0.7, 4.4), tw = calmMotion ? 1 : 0.85 + 0.15 * Math.sin(now / 170 + s.v[0] * 900);
+    x.fillStyle = s.ink; if (s.mag < 1.6) { x.globalAlpha = 0.16 * show; x.beginPath(); x.arc(p[0], p[1], r * 3.4, 0, 7); x.fill(); }
+    x.globalAlpha = clamp(1.15 - s.mag * 0.14, 0.4, 1) * tw * show; x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fill(); }
+
+  // labels, most important first; anything that would overlap is dropped
+  const card = $('skyCard').classList.contains('on'), used = [], put = (s, px, py, ink, size, a) => {
+    x.font = `700 ${size}px "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif`; const tw = x.measureText(s).width, l = px - tw / 2;
+    if (l < 2 || l + tw > w.w - 2 || py < 74 && l < 215 || py > w.h - (card ? 150 : 34) || used.some(u => l < u[0] + u[2] + 5 && l + tw + 5 > u[0] && Math.abs(py - u[1]) < 17)) return; used.push([l, py, tw]); x.globalAlpha = a * show; x.fillStyle = ink; x.fillText(s, l, py); };
+  let best = null, bd = cosD(5.5); const aim = (o, p, bonus) => { if (p && p[2] + bonus > bd) { bd = p[2] + bonus; best = o; } };
+  for (const b of K.bodies) { const p = scr(T, b.v); aim(b, p, 0.002); if (!on(p)) continue;
+    x.fillStyle = b.ink; for (const [k, a] of [[2.6, 0.1], [1.7, 0.18], [1, 1]]) { x.globalAlpha = a * show; x.beginPath(); x.arc(p[0], p[1], b.size * k, 0, 7); if (b.name !== 'Moon' || k !== 1) x.fill(); }
+    if (b.name === 'Moon') moonFace(x, p, b, scr(T, K.bodies[0].v), mv(T, K.bodies[0].v));
+    if (b.name === 'Saturn') { x.strokeStyle = b.ink; x.lineWidth = 2; x.globalAlpha = show; x.beginPath(); x.ellipse(p[0], p[1], 17, 5, -0.35, 0, 7); x.stroke(); }
+    put(b.name.toUpperCase(), p[0], p[1] + b.size + 19, b.ink, 17, 1); }
+  for (const c of K.cities) { const p = scr(T, c.v); aim(c, p, 0); if (!on(p)) continue; x.fillStyle = '#ff8a2b'; x.globalAlpha = show; x.fillRect(p[0] - 3, p[1] - 3, 6, 6); put(c.name + '  ' + far(c.km), p[0], p[1] + 19, '#ffc08c', 14, 0.95); }
+  for (const s of stars) if (s.name) { const p = scr(Q, s.v); s.up = 0; aim(s, p, -0.0004); if (on(p) && s.mag < 1.7) put(s.name, p[0], p[1] + 19, '#dcebea', 14, 0.85); }
+  for (const [i, d] of ['N','NE','E','SE','S','SW','W','NW'].entries()) { const p = scr(T, [sinD(i*45), cosD(i*45), 0.0]); if (on(p)) put(d, p[0], p[1] - 9, '#ff8a2b', 20, 1); }
+  for (const c of figNames) { const p = scr(Q, c.v); if (on(p)) put(c.name.toUpperCase(), p[0], p[1], '#4fa6c9', 13, 0.75); }
+
+  x.globalAlpha = 0.8 * show; x.strokeStyle = best ? '#b8ff3c' : '#dcebea'; x.lineWidth = 1.5; const g = best ? 21 : 27;
+  x.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; x.moveTo(cx + Math.cos(a - 0.35) * g, cy + Math.sin(a - 0.35) * g); x.arc(cx, cy, g, a - 0.35, a + 0.35); } x.stroke(); x.globalAlpha = 1;
+
+  const key = best ? best.name : '';
+  if (key !== (K.lock || '')) { K.lock = key; K.lockAt = now; }
+  if (key && now - K.lockAt > 220 && K.chimed !== key) {
+    K.chimed = key; setText('skyName', best.name.toUpperCase()); const scale = [62, 65, 67, 69, 72, 74, 77, 79, 81, 84]; let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const n = scale[h % 10] - (best.city ? 12 : 0); bell(n, 0.3); bell(n + 7, 0.16, 0.09);
+  }
+  if (key && K.chimed === key) { const v = best.city || best.r ? best.v : mv(K.frame, best.v); setText('skyInfo', describe({ ...best, v })); $('skyName').style.color = best.city ? '#ff8a2b' : best.ink; }
+  $('skyCard').classList.toggle('on', !!key && K.chimed === key && !$('skyMsg').classList.contains('on'));
+  if (!key && now - K.lockAt > 900) K.chimed = '';
+
+  if (now - (K.textAt || 0) < 120) return; K.textAt = now;
+  const lk = [-T[6], -T[7], -T[8]], az = (Math.atan2(lk[0], lk[1]) * DEG + 360) % 360, alt = Math.asin(clamp(lk[2], -1, 1)) * DEG;
+  setText('skyAim', K.north === null ? 'Looking for north' : `Facing ${compass(az)} ${Math.round(az)}°\n${Math.round(Math.abs(alt))}° ${alt < 0 ? 'into the ground' : 'up'}${K.approx ? '\nRough: waiting for GPS' : ''}`);
+  const orb = 29.7847 * Math.sqrt(2 / K.bodies[0].r - 1) * 3600;
+  setText('skyFoot', `You’re doing ${far(orb)}/h around the Sun`);
+}
+function moonFace(x, p, b, sunP, sunV) {              // lit side faces the real Sun
+  const R = b.size, a = sunP ? Math.atan2(sunP[1] - p[1], sunP[0] - p[0]) : Math.atan2(-sunV[1], sunV[0]), k = 1 - 2 * b.lit;
+  x.save(); x.translate(p[0], p[1]); x.rotate(a); x.globalAlpha = 1; x.fillStyle = '#3a444c'; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill();
+  x.fillStyle = b.ink; x.beginPath(); x.arc(0, 0, R, -Math.PI/2, Math.PI/2); x.ellipse(0, 0, Math.abs(k) * R, R, 0, Math.PI/2, -Math.PI/2, k > 0); x.fill(); x.restore();
+}
+let skyDrag = null;
+$('cSky').addEventListener('pointerdown', e => { skyDrag = [e.clientX, e.clientY]; });
+addEventListener('pointerup', () => { skyDrag = null; }); addEventListener('pointercancel', () => { skyDrag = null; });
+addEventListener('pointermove', e => {
+  if (!skyDrag || tab !== 'sky') return;
+  const f = Math.max(views.cSky.h, views.cSky.w) / 2 / Math.tan(33 * RAD);
+  K.nudge += (e.clientX - skyDrag[0]) / f;                                    // fixes a compass thrown off by the car
+  if (S.sim) sim.beta = clamp(sim.beta + (e.clientY - skyDrag[1]) / f * DEG, 0, 180);
+  skyDrag = [e.clientX, e.clientY];
+});
+
+/* ---------- tabs ---------- */
+let tab = 'synth';
+function openTab(name) {
+  tab = name;
+  for (const b of document.querySelectorAll('#nav button')) b.setAttribute('aria-selected', b.dataset.tab === name);
+  for (const [id, n] of [['vSynth', 'synth'], ['vDrive', 'drive'], ['vTouch', 'touch'], ['vSky', 'sky']]) $(id).hidden = n !== name;
+  $('cal').hidden = name !== 'synth';
+  resize();
+  if (name === 'sky') openSky();
+}
+for (const b of document.querySelectorAll('#nav button')) b.addEventListener('click', () => openTab(b.dataset.tab));
+$('gpsOn').addEventListener('click', () => { $('gpsErr').hidden = true; G.lookup = true; startGps(); if (G.id !== null) $('gate').hidden = true; lookUp(); });
+$('unit').addEventListener('click', () => { mph = !mph; unitPicked = true; });
+$('voice').addEventListener('click', () => {
+  G.voice = !G.voice; $('voice').setAttribute('aria-pressed', G.voice);
+  if (G.voice) say(G.town ? 'You are in ' + G.town : 'I will say each new town'); else if (window.speechSynthesis) speechSynthesis.cancel();
+});
+
+/* ============================================================
    MAIN LOOP
    ============================================================ */
 let running = false, last = 0;
@@ -709,7 +1298,11 @@ function frame(now) {
   S.energy = lerp(S.energy, drive, ease(dt, drive > S.energy ? 0.08 : 0.7));
 
   mapSound(dt);
-  drawRadar(); drawGyro(); drawSeis(); drawScope(); drawText(now);
+  gpsTick(performance.now(), dt);
+  if (tab === 'synth') { drawRadar(); drawGyro(); drawSeis(); drawScope(); drawText(now); }
+  else if (tab === 'drive') drawDrive(performance.now());
+  else if (tab === 'touch') drawBody(performance.now());
+  else drawSky(performance.now());
 
   pulse *= Math.exp(-dt / 0.14); hitGlow *= Math.exp(-dt / 0.5);
   $('pulse').style.opacity = calmMotion ? 0 : pulse < 0.01 ? 0 : pulse.toFixed(3);
@@ -749,6 +1342,7 @@ function engage() {
       return fail('Motion access was declined, so the phone can’t report its tilt. Fully close Safari, open this page again, tap Engage, then tap Allow.');
     if (!listening) {
       listening = true;
+      if ('ondeviceorientationabsolute' in window) addEventListener('deviceorientationabsolute', e => { if (e.alpha !== null && e.beta !== null) K.abs = e; });
       addEventListener('deviceorientation', onOrientation);
       addEventListener('devicemotion', onMotion);
     }
@@ -807,5 +1401,19 @@ addEventListener('orientationchange', () => setTimeout(() => { if (S.haveQ) { S.
 resize();
 })();
 </script>
+<!-- Star and constellation data from d3-celestial:
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
 </body>
 </html>
