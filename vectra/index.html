@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vectra">
 <meta name="format-detection" content="telephone=no">
+<meta name="build" content="2026-12-23.2">
 <meta name="theme-color" content="#05080a">
 <style>
   :root {
@@ -110,29 +111,24 @@
   #toast.on { opacity: 1; }
 
   /* ---------- start overlay ---------- */
-  #start { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: center; gap: 26px;
-    padding: calc(env(safe-area-inset-top) + 24px) 26px calc(env(safe-area-inset-bottom) + 24px);
-    background: radial-gradient(circle at 50% 42%, #10201f 0, var(--bg) 62%); transition: opacity .45s; }
-  #start.gone { opacity: 0; pointer-events: none; }
-  #start > * { width: 100%; max-width: 420px; margin: 0 auto; }
-  #start h2 { font: 700 clamp(44px, min(17vw, 12vh), 78px)/.88 var(--label); letter-spacing: .01em; }
-  #start h2 em { display: block; margin-top: 12px; font: 400 clamp(19px, 6vw, 27px)/1 var(--label); letter-spacing: .1em; color: var(--gyro); }
-  #start p { font-size: 14px; line-height: 1.55; color: #a9bfc1; }
-  #engage { min-height: 74px; flex: none; text-wrap: balance; padding: 0 12px; background: var(--gyro); color: var(--bg); border-radius: 4px;
-    font: 700 23px/1.05 var(--label); letter-spacing: .05em;
-    box-shadow: 0 0 22px rgba(184,255,60,.55), 0 0 80px rgba(184,255,60,.25); animation: glow 2.6s ease-in-out infinite; }
-  #engage:active { transform: scale(.98); }
-  #engage:disabled { opacity: .7; animation: none; }
-  @keyframes glow { 50% { box-shadow: 0 0 34px rgba(184,255,60,.8), 0 0 120px rgba(184,255,60,.4); } }
-  #error { padding-left: 12px; border-left: 3px solid var(--g); color: var(--text) !important; }
-  #skip { height: auto; min-height: 48px; flex: none; }
-  #start.failed .intro { display: none; }
-  @media (max-height: 500px) { #start.failed { gap: 14px; padding-top: 12px; padding-bottom: 12px; } #start.failed #engage { min-height: 56px; } }
+  /* One dial, one word. The whole screen is the button. */
+  #start { position: absolute; inset: 0; z-index: 10; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(16px, 5vh, 44px);
+    padding: calc(env(safe-area-inset-top) + 20px) 26px calc(env(safe-area-inset-bottom) + 20px); background: var(--bg); transition: background-color .55s ease-out; }
+  #engage { position: relative; flex: none; width: min(68vw, 40vh, 320px); aspect-ratio: 1; padding: 0; border-radius: 50%; background: none; color: var(--text); transition: transform .22s cubic-bezier(.2,1.6,.4,1); }
+  #engage:active { transform: scale(.96); } #engage:focus { outline: none; } #engage:focus-visible { outline: 2px solid var(--gyro); outline-offset: 6px; }
+  #cField { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .65s cubic-bezier(.6,0,.15,1), opacity .25s .45s; }
+  #goLbl { position: absolute; inset: 0; display: grid; place-content: center; font: 700 clamp(20px, 3.8vh, 30px)/1.1 var(--label); letter-spacing: .08em; white-space: pre; text-align: center; }
+  #startText { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; text-align: center; animation: rise .7s .15s cubic-bezier(.2,.8,.2,1) backwards; } @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  #start h2 { font: 700 clamp(44px, min(17vw, 10vh), 78px)/1 var(--label); letter-spacing: .06em; margin-right: -.06em; }
+  #hello { margin-top: 10px; font: 400 17px/1.4 var(--label); letter-spacing: .02em; color: #a9bfc1; }
+  #install { margin-top: clamp(6px, 3vh, 26px); min-height: 44px; padding: 0 16px; background: none; color: var(--gyro); font: 700 16px/1 var(--label); letter-spacing: .02em; }
+  #error { margin: 14px 0; font-size: 14px; line-height: 1.55; text-align: left; padding-left: 12px; border-left: 3px solid var(--g); color: var(--text); }
+  #skip { height: auto; min-height: 48px; width: 100%; flex: none; }
+  #start.failed #engage { width: min(44vw, 24vh, 190px); } #start.failed #goLbl { font-size: 17px; } #start.failed #install, #start.failed #hello { display: none; }
+  #start.gone { background-color: transparent; pointer-events: none; } #start.gone #startText, #start.gone #goLbl { opacity: 0; transition: opacity .18s; animation: none; } #start.gone #cField { opacity: 0; }
 
   @media (orientation: landscape) and (max-height: 560px) {
-    #start { gap: 14px; padding-top: 12px; padding-bottom: 12px; }
-    #start h2 { font-size: 44px; } #start h2 em { display: inline; font-size: 20px; margin-left: 8px; }
-    #engage { min-height: 56px; }
+    #start { flex-direction: row; gap: 44px; } #engage, #start.failed #engage { width: min(62vh, 34vw); } #startText { width: auto; max-width: 340px; align-items: flex-start; text-align: left; } #install { padding: 0; }
   }
 
   /* ---------- tabs ---------- */
@@ -231,10 +227,9 @@
   }
   @media (max-height: 500px) and (orientation: portrait) { #vDrive { grid-template-rows: 40px minmax(0,1fr) auto auto minmax(0,1.1fr); } #stats, #region, #coords { display: none; } #placeBox { padding: 6px 10px; } #town { font-size: 26px; } #road { font-size: 13px; margin-top: 2px; } #vTouch p { font-size: 11px; } }
 
-  @media (prefers-reduced-motion: reduce) { #engage { animation: none; } #start { transition: none; } }
 
   /* ---------- motion & polish ---------- */
-  .btn, #nav button, .card, #engage { transition: transform .22s cubic-bezier(.2,1.6,.4,1), background-color .2s, color .2s, border-color .2s, opacity .2s; }
+  .btn, #nav button, .card { transition: transform .22s cubic-bezier(.2,1.6,.4,1), background-color .2s, color .2s, border-color .2s, opacity .2s; }
   .btn:active, .card:active, #nav button:active { transform: scale(.95); }
   .panel { border-radius: 10px; } .btn { border-radius: 8px; } #mode span { border-radius: 6px; }
   @keyframes inR { from { opacity: 0; transform: translateX(34px) scale(.985); } } @keyframes inL { from { opacity: 0; transform: translateX(-34px) scale(.985); } }
@@ -284,21 +279,13 @@
   #idBtns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 7px; height: 52px; margin-top: 12px; flex: none; } #idBtns .main { background: var(--gyro); border-color: var(--gyro); color: var(--bg); }
 
   /* ---------- start ---------- */
-  #start { background: var(--bg); overflow: hidden; } #cField { z-index: -1; }
-  #start h2 { font-size: clamp(72px, min(29vw, 20vh), 140px); letter-spacing: .02em; line-height: .8; }
-  #start h2 em { letter-spacing: .04em; margin-top: 18px; font-size: clamp(22px, 7vw, 32px); color: var(--text); }
-  #start .intro { text-shadow: 0 0 10px var(--bg), 0 0 5px var(--bg); color: #c3d4d5; }
-  #start.gone { transform: scale(1.25); transition: opacity .5s, transform .7s cubic-bezier(.5,0,.2,1); }
-  #engage { border-radius: 12px; box-shadow: 0 0 26px var(--gyro); animation: breathe 2.8s ease-in-out infinite; font-size: 26px; } @keyframes breathe { 50% { box-shadow: 0 0 52px var(--gyro); } }
-  #install { min-height: 48px; height: auto; flex: none; background: var(--panel); }
-  #start.failed #install { display: none; }
-  @media (max-height: 520px) and (orientation: portrait) { #seis { display: none; } #vSynth { grid-template-rows: minmax(0,1fr) 44px 38px 82px; grid-template-areas: "stage" "scope" "read" "ctl"; } .card span { display: none; } #start h2 em { margin-top: 10px; } #start { gap: 14px; } }
+  @media (max-height: 520px) and (orientation: portrait) { #seis { display: none; } #vSynth { grid-template-rows: minmax(0,1fr) 44px 38px 82px; grid-template-areas: "stage" "scope" "read" "ctl"; } .card span { display: none; } }
   @media (orientation: landscape) and (max-height: 560px) {
     #vSynth { grid-template-rows: minmax(0,1fr) minmax(0,1fr) 37px 76px; }
     #labMenu { grid-template-columns: repeat(3, 1fr); } .card span { display: none; } #labText { bottom: 62px; } #labText b { font-size: 40px; } #labGo { height: 44px; }
-    #start h2 { font-size: 62px; line-height: 1; } #start .intro ~ .intro { display: none; } #start h2 em { white-space: nowrap; } #start h2 em { font-size: 21px; } #sheet { gap: 9px; } #sheet h2 { font-size: 30px; } #sheet ol { gap: 7px; }
+    #sheet { gap: 9px; } #sheet h2 { font-size: 30px; } #sheet ol { gap: 7px; }
   }
-  @media (prefers-reduced-motion: reduce) { .view.fromR, .view.fromL, #labStage:not([hidden]), #idView, #sheet, #engage { animation: none; } #navInk, #start.gone { transition: opacity .3s; } }
+  @media (prefers-reduced-motion: reduce) { .view.fromR, .view.fromL, #labStage:not([hidden]), #idView, #sheet, #startText { animation: none; } #navInk { transition: opacity .3s; } #cField { transition: opacity .3s; } }
   @media (max-width: 350px) { #sub { display: none !important; } #nav button { font-size: 14px; letter-spacing: .02em; } }
   @media (max-height: 520px) and (orientation: portrait) { #cRite { opacity: .35; } #labNote { font-size: 12.5px; } #labText b { font-size: 38px; } #labText { bottom: 72px; } }
   /* The free host shows a small badge in the bottom corner. Make room for it until it is closed. */
@@ -424,14 +411,14 @@
 <div id="toast" role="status"></div>
 
 <div id="start">
-  <canvas id="cField"></canvas>
-  <h2><span id="word">VECTRA</span><em>Your phone has senses.</em></h2>
-  <p class="intro" id="hello"></p>
-  <p id="error" role="alert" hidden></p>
-  <button id="engage" type="button">WAKE IT UP</button>
-  <button id="skip" class="btn" type="button" hidden>CONTINUE WITH TOUCH CONTROL</button>
-  <button id="install" class="btn" type="button">ADD TO HOME SCREEN</button>
-  <p class="intro">It’ll ask to use motion. Tap Allow. Free, and no sign-up.</p>
+  <button id="engage" type="button"><canvas id="cField"></canvas><span id="goLbl">START</span></button>
+  <div id="startText">
+    <h2 id="word">VECTRA</h2>
+    <p id="hello"></p>
+    <p id="error" role="alert" hidden></p>
+    <button id="skip" class="btn" type="button" hidden>CONTINUE WITH TOUCH CONTROL</button>
+    <button id="install" type="button">Add to Home Screen</button>
+  </div>
 </div>
 
 <script>
@@ -630,7 +617,8 @@ addEventListener('keydown', e => {
 /* ============================================================
    AUDIO ENGINE
    oscillators > note envelope > 2x low-pass > level > pan > dry + delay + reverb
-   > compressor > analyser (scope) > mute > speakers
+   > gate > dry + echo + reverb > speakers. The gate comes first, so a silent
+   synth leaves nothing ringing in the echo. The scope listens on the side.
    ============================================================ */
 const A = { ctx: null, muted: true, quant: true, scale: 0, midi: TUNE.rootMidi, held: null, freq: 293.66, cut: 1240, pan: 0 };
 const SCALES = [
@@ -658,17 +646,11 @@ function initAudio() {
   comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.18;
   A.an = c.createAnalyser(); A.an.fftSize = 2048;
   A.buf = new Uint8Array(A.an.fftSize);
-  A.out = gain(0);
-  comp.connect(A.an); A.an.connect(A.out); A.out.connect(c.destination);
+  A.out = gain(0.8);
+  comp.connect(A.an); comp.connect(A.out); A.out.connect(c.destination); A.comp = comp;
 
-  // --- space: ping-pong delay and a generated reverb impulse
-  const send = gain(0.38), dl = c.createDelay(1.5), dr = c.createDelay(1.5), fb = gain(0.46), tone = filt('lowpass', 2600, 0.5);
-  const merge = c.createChannelMerger(2), wetDelay = gain(0.6);
-  dl.delayTime.value = 0.34; dr.delayTime.value = 0.34;
-  send.connect(tone); tone.connect(dl); dl.connect(dr); dr.connect(fb); fb.connect(tone);
-  dl.connect(merge, 0, 0); dr.connect(merge, 0, 1); merge.connect(wetDelay); wetDelay.connect(comp);
-
-  const rev = c.createConvolver(), len = Math.floor(c.sampleRate * 2.8), ir = c.createBuffer(2, len, c.sampleRate);
+  // --- space: ping-pong delay and a generated reverb impulse, wired up in freshAir()
+  const len = Math.floor(c.sampleRate * 2.8), ir = c.createBuffer(2, len, c.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
     const d = ir.getChannelData(ch); let lp = 0;
     for (let i = 0; i < len; i++) {
@@ -677,8 +659,7 @@ function initAudio() {
       d[i] = lp * Math.pow(1 - p, 3.2) * Math.min(1, i / 300);
     }
   }
-  rev.buffer = ir;
-  A.revSend = gain(0.55); A.revSend.connect(rev); rev.connect(comp);
+  A.ir = ir;
 
   // --- voice
   A.env = gain(0.6); A.f1 = filt('lowpass', 1240, 7); A.f2 = filt('lowpass', 1800, 0.7); A.level = gain(0);
@@ -694,27 +675,48 @@ function initAudio() {
   A.env.connect(A.f1); A.f1.connect(A.f2); A.f2.connect(A.level);
   let voice = A.level;
   if (A.panner) { voice.connect(A.panner); voice = A.panner; }
-  voice.connect(comp); voice.connect(send); voice.connect(A.revSend);
-
-  A.bells = gain(0.8); A.bells.connect(comp); A.bells.connect(A.revSend); A.bells.connect(send);
+  A.voice = voice;
+  A.peek = gain(1); voice.connect(A.peek); A.peek.connect(A.an);       // the scope still draws the wave while silent
 
   // --- drums, lightly saturated so low hits still read on a phone speaker
   const curve = new Float32Array(1024);
   for (let i = 0; i < 1024; i++) curve[i] = Math.tanh((i / 511.5 - 1) * 2.4);
-  A.drive = c.createWaveShaper(); A.drive.curve = curve;
-  A.drums = gain(0.6); A.drive.connect(A.drums); A.drums.connect(comp);
-  const dv = gain(0.22); A.drums.connect(dv); dv.connect(rev);
+  A.curve = curve;
   A.noise = c.createBuffer(1, c.sampleRate >> 1, c.sampleRate);
   const nd = A.noise.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
 
-  applyMute();
+  freshAir(); applyMute();
 }
-// The synth stays silent until you press PLAY. Other tabs keep their own sounds.
-const applyMute = () => { if (A.ctx) A.out.gain.setTargetAtTime(A.muted && playing() ? 0 : 0.8, A.ctx.currentTime, 0.03); };
+// Everything that can ring on (echo, reverb, drums, bells, rises) hangs off one bus.
+// Swapping the whole bus, inputs included, is the only way to be sure nothing is left sounding.
+function freshAir() {
+  const c = A.ctx, old = A.air; if (!c) return;
+  if (old) { const t = c.currentTime; old.gain.setValueAtTime(1, t); old.gain.linearRampToValueAtTime(0, t + 0.04); const g = A.gate; setTimeout(() => { old.disconnect(); A.voice.disconnect(g); }, 150); }
+  const gain = v => { const n = c.createGain(); n.gain.value = v; return n; }, air = A.air = gain(1); air.connect(A.comp);
+  const dl = c.createDelay(1.5), dr = c.createDelay(1.5), fb = gain(0.46), tone = c.createBiquadFilter(), merge = c.createChannelMerger(2), wet = gain(0.6), rev = c.createConvolver();
+  tone.type = 'lowpass'; tone.frequency.value = 2600; tone.Q.value = 0.5; dl.delayTime.value = dr.delayTime.value = 0.34; rev.buffer = A.ir;
+  const send = gain(0.38), wash = gain(0.55), drumSend = gain(0.22); send.connect(tone); tone.connect(dl); dl.connect(dr); dr.connect(fb); fb.connect(tone);
+  dl.connect(merge, 0, 0); dr.connect(merge, 0, 1); merge.connect(wet); wet.connect(air);
+  wash.connect(rev); drumSend.connect(rev); rev.connect(air);
+  A.gate = gain(0); A.voice.connect(A.gate); A.gate.connect(air); A.gate.connect(send); A.gate.connect(wash);
+  A.loopBus = gain(1); const ld = gain(0.6); A.loopBus.connect(ld); ld.connect(air); A.loopBus.connect(wash);
+  // bells and rises are scheduled ahead, so they get their own way in that goes when the bus goes
+  A.bells = gain(0.8); A.bells.connect(air); const bs = gain(0.38), br = gain(0.55); A.bells.connect(bs); bs.connect(tone); A.bells.connect(br); br.connect(rev);
+  A.rise = gain(0.55); A.rise.connect(rev);
+  A.drive = c.createWaveShaper(); A.drive.curve = A.curve; A.drums = gain(0.6); A.drive.connect(A.drums); A.drums.connect(air); A.drums.connect(drumSend);
+}
+// Nothing on the synth screen sounds until you press a button for it. Other tabs keep their own sounds.
+const live = () => !A.muted || Beat.i > 0 || Loop.st === 'play';
+const applyMute = () => {
+  if (!A.ctx) return; const t = A.ctx.currentTime;
+  A.gate.gain.setTargetAtTime(A.muted || !playing() ? 0 : 1, t, 0.02); A.peek.gain.setTargetAtTime(live() ? 0 : 1, t, 0.02);
+};
 // 'ambient' lets your own music carry on until Vectra has something to play
-const session = () => { try { if (navigator.audioSession && !Mic.on && !Mic.busy) navigator.audioSession.type = (tab === 'synth' && !Id.open ? A.muted : tab === 'drive' || tab === 'touch') ? 'ambient' : 'playback'; } catch (_) {} };
+const session = () => { try { if (navigator.audioSession && !Mic.on && !Mic.busy) navigator.audioSession.type = (tab === 'synth' && !Id.open ? !live() : tab === 'drive' || tab === 'touch') ? 'ambient' : 'playback'; } catch (_) {} };
 function setMuted(m) { A.muted = m; applyMute(); session(); $('mute').setAttribute('aria-pressed', !m); $('mute').textContent = m ? 'PLAY SYNTH' : 'STOP SYNTH'; }
+// Full stop: leaving the synth, leaving the app and STOP SYNTH all end here, and nothing restarts by itself
+function hush() { Beat.i = 0; beatLabel(); loopHold(); setMuted(true); freshAir(); }
 
 function mapSound(dt) {
   const t = clamp(S.pitch / TUNE.tiltRange, -1, 1) * TUNE.pitchSpan;
@@ -759,7 +761,7 @@ function hit(type, mag, now) {
   pulse = clamp(0.35 + mag * 0.15, 0.4, 0.8); hitGlow = 1;
   $('pulse').style.color = $('hit').style.color = HITS[type][1];
   setText('hit', HITS[type][0]);
-  if (!A.ctx || A.ctx.state !== 'running') return;
+  if (!A.ctx || A.ctx.state !== 'running' || !playing() || !live()) return;
   const c = A.ctx, t = c.currentTime, v = clamp(0.5 + mag * 0.2, 0.6, 1);
   const tone = (wave, f0, f1, sweep, dur, vol) => {
     const o = c.createOscillator(), g = c.createGain();
@@ -795,7 +797,7 @@ function resize() {
     v.x.lineJoin = v.x.lineCap = 'round';
   }
   // The big title must fit whatever font the phone has
-  const h2 = document.querySelector('#start h2'); h2.style.fontSize = ''; const room = $('start').clientWidth - 52, wide = $('word').getBoundingClientRect().width;
+  const h2 = document.querySelector('#start h2'); h2.style.fontSize = ''; const room = $('startText').clientWidth, wide = h2.scrollWidth;
   if (wide > room && room > 0) h2.style.fontSize = Math.floor(parseFloat(getComputedStyle(h2).fontSize) * room / wide) + 'px';
   // Fall back to smaller labels where the condensed iOS fonts are missing or the screen is narrow
   document.body.classList.remove('tight');
@@ -921,7 +923,7 @@ function drawScope() {
       i ? x.lineTo(px, py) : x.moveTo(px, py);
     }
   } else { x.moveTo(0, mid); x.lineTo(v.w, mid); }
-  x.globalAlpha = 1; glow(x, A.muted ? '#4f7f8a' : '#37e0ff', 1.5);
+  x.globalAlpha = 1; glow(x, !live() ? '#4f7f8a' : '#37e0ff', 1.5);
 }
 
 /* ---------- text readouts, ~12 per second so they are legible ---------- */
@@ -936,7 +938,7 @@ function drawText(now) {
   setText('tP', a(S.pitch)); setText('tR', a(S.roll)); setText('tY', a(S.yaw));
   setText('tX', sg(S.g[0], 2)); setText('tL', sg(S.g[1], 2)); setText('tK', ' ' + S.peak.toFixed(2)); setText('tG', S.gMag.toFixed(2));
   setText('tV', (S.vib / GRAV * 1000).toFixed(1) + ' mg');
-  setText('tS', !A.ctx || A.ctx.state !== 'running' ? 'TAP TO RESUME AUDIO' : A.muted ? 'SILENT' : '');
+  setText('tS', !A.ctx || A.ctx.state !== 'running' ? 'TAP TO RESUME AUDIO' : live() ? '' : 'SILENT');
   setText('note', noteName(A.midi)); setText('freq', A.freq.toFixed(1)); setText('cut', A.cut.toFixed(0));
   const p = Math.round(A.pan * 100); setText('pan', p === 0 ? 'C' : (p < 0 ? 'L' : 'R') + Math.abs(p));
 }
@@ -1527,8 +1529,7 @@ function endTap(now) {
   const p = z > 2 ? { u: ZONES[z].u, v: ZONES[z].v, err: 1.6 } : findSpot(f);
   setText('tFace', (z > 2 ? ZONES[z].name : 'Back' + (p.v > 0.33 ? ', high' : p.v < -0.33 ? ', low' : ', middle')) + (Spot.on || model ? '' : '?'));
   B.taps.push({ ...p, t: now }); if (B.taps.length > 8) B.taps.shift();
-  if (Mic.on) pulse = 0.3;                                                               // no drum: the mic would hear it
-  else hit(z > 2 ? 'snare' : 'kick', 1, now);
+  pulse = 0.3;
 }
 
 /* ---------- learning your taps ----------
@@ -1903,7 +1904,7 @@ function openSky() {
     o.type = 'sawtooth'; o.frequency.setValueAtTime(55, t); o.frequency.exponentialRampToValueAtTime(440, t + T);
     f.type = 'lowpass'; f.frequency.setValueAtTime(150, t); f.frequency.exponentialRampToValueAtTime(5000, t + T);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + T * 0.95); g.gain.exponentialRampToValueAtTime(0.0001, t + T + 0.12);
-    o.connect(f); f.connect(g); g.connect(A.revSend); o.start(t); o.stop(t + T + 0.2);
+    o.connect(f); f.connect(g); g.connect(A.rise); o.start(t); o.stop(t + T + 0.2);
     [50, 57, 62, 66, 69, 74, 81].forEach((n, i) => bell(n, 0.3, T + i * 0.07, 5));
   }
   const msg = (s, on) => { if (s) $('skyMsg').textContent = s; $('skyMsg').classList.toggle('on', on); };
@@ -2045,17 +2046,24 @@ function extrasTick() {
 }
 function loopNext() {
   const b = $('loop'), c = A.ctx; if (!c) return; if (Loop.st === 'off' && A.muted) setMuted(false);
+  if (Loop.st === 'held') { Loop.st = 'play'; Loop.v.out.disconnect(); Loop.v.out.connect(A.loopBus); Loop.t0 = c.currentTime; Loop.p = Loop.at = 0; b.className = 'btn on'; b.textContent = 'CLEAR LOOP'; applyMute(); session(); return; }
   if (Loop.st === 'off') { Loop.st = 'rec'; Loop.d = []; Loop.t0 = c.currentTime; b.className = 'btn rec'; }
   else if (Loop.st === 'rec' && c.currentTime - Loop.t0 > 0.5) {
     Loop.len = c.currentTime - Loop.t0; const bt = BEATS[Beat.i]; if (bt) { const bar = 240 / bt.bpm; Loop.len = Math.max(1, Math.round(Loop.len / bar)) * bar; }
     const g = c.createGain(), f = c.createBiquadFilter(), pan = c.createStereoPanner ? c.createStereoPanner() : null; g.gain.value = 0; f.Q.value = 5;
     const o = ['square', 'triangle'].map((w, i) => { const k = c.createOscillator(), q = c.createGain(); k.type = w; q.gain.value = i ? 0.4 : 0.14; k.connect(q); q.connect(f); k.start(); return k; });
-    f.connect(g); let out = g; if (pan) { g.connect(pan); out = pan; } out.connect(A.revSend); out.connect(A.drums);
-    Object.assign(Loop, { st: 'play', v: { o, f, g, pan }, t0: c.currentTime, p: 0, at: 0 }); b.className = 'btn on'; b.textContent = 'CLEAR LOOP';
+    f.connect(g); let out = g; if (pan) { g.connect(pan); out = pan; } out.connect(A.loopBus);
+    Object.assign(Loop, { st: 'play', v: { o, f, g, pan, out }, t0: c.currentTime, p: 0, at: 0 }); b.className = 'btn on'; b.textContent = 'CLEAR LOOP';
   } else if (Loop.st === 'play') { Loop.v.g.gain.setTargetAtTime(0, c.currentTime, 0.03); Loop.v.o.forEach(o => o.stop(c.currentTime + 0.2)); Loop.st = 'off'; b.className = 'btn'; b.textContent = 'LOOP ME'; }
+  applyMute(); session();
 }
+function loopHold() {                                    // keep a finished loop for later, drop a half-made one
+  const b = $('loop'); if (Loop.st === 'rec') { Loop.st = 'off'; b.className = 'btn'; b.textContent = 'LOOP ME'; }
+  if (Loop.st === 'play') { Loop.st = 'held'; Loop.v.g.gain.setTargetAtTime(0, A.ctx.currentTime, 0.02); b.className = 'btn'; b.textContent = 'PLAY LOOP'; }
+}
+const beatLabel = () => { $('beat').textContent = Beat.i ? BEATS[Beat.i].name : 'ADD BEAT'; $('beat').classList.toggle('on', !!Beat.i); };
 $('loop').addEventListener('click', loopNext);
-$('beat').addEventListener('click', () => { Beat.i = (Beat.i + 1) % BEATS.length; if (Beat.i && A.muted) setMuted(false); Beat.next = 0; $('beat').textContent = Beat.i ? BEATS[Beat.i].name : 'ADD BEAT'; $('beat').classList.toggle('on', !!Beat.i); });
+$('beat').addEventListener('click', () => { Beat.i = (Beat.i + 1) % BEATS.length; Beat.next = 0; beatLabel(); applyMute(); session(); });
 
 /* ---------- small saved values; everything still works if storage is blocked ---------- */
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem('vectra.' + k)); return v === null ? d : v; } catch (_) { return d; } };
@@ -2188,12 +2196,12 @@ function sigil(x, me, cx, cy, R, k = 1) {                      // your movement,
 function applyId() {
   ACC = Id.me ? idHue(Id.me) : '#b8ff3c'; document.documentElement.style.setProperty('--gyro', ACC);
   const c = $('idMini'), x = c.getContext('2d'); c.width = c.height = 78; c.hidden = !Id.me; if (Id.me) sigil(x, Id.me, 39, 39, 36);
-  $('hello').textContent = Id.me ? `Welcome back, ${Id.me.name}.` : 'Play it by tilting. See the stars through your roof. Measure a wall with sound.';
+  $('hello').textContent = Id.me ? `Welcome back, ${Id.me.name}.` : 'Your phone has senses.';
 }
 const idSay = (b, n = '') => { $('idBig').textContent = b; $('idNote').textContent = n; };
 function idBtns(list) { $('idBtns').replaceChildren(...list.map(([t, f, main]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (main ? ' main' : ''); b.textContent = t; b.addEventListener('click', f); return b; })); }
-function idOpen() { Id.open = true; applyMute(); session(); $('idView').hidden = false; $('app').inert = true; if (Id.me) idCard(); else { idStep(''); idSay('BECOME A VECTOR', 'No name, email or password. Just hold me and move me. Your ID stays on this phone.' + (standalone ? '' : ' Adding Vectra to your Home Screen? Do that first.')); idBtns([['NOT NOW', idClose], ['BEGIN', () => idStep('still'), true]]); } }
-function idClose() { Id.open = false; applyMute(); session(); Id.step = ''; $('idView').hidden = true; $('app').inert = false; }
+function idOpen() { Id.open = true; hush(); $('idView').hidden = false; $('app').inert = true; if (Id.me) idCard(); else { idStep(''); idSay('BECOME A VECTOR', 'No name, email or password. Just hold me and move me. Your ID stays on this phone.' + (standalone ? '' : ' Adding Vectra to your Home Screen? Do that first.')); idBtns([['NOT NOW', idClose], ['BEGIN', () => idStep('still'), true]]); } }
+function idClose() { Id.open = false; hush(); Id.step = ''; $('idView').hidden = true; $('app').inert = false; }
 function idStep(s) {
   Id.step = s; Id.t = 0; $('idCard').hidden = true; $('cRite').hidden = $('idSay').hidden = false; $('pickL').hidden = $('pickR').hidden = !s.startsWith('ask');
   const v = views.cRite; v.x.clearRect(0, 0, v.w, v.h); resize();
@@ -2265,20 +2273,29 @@ $('install').addEventListener('click', () => {
   $('sheetNote').textContent = 'Then it opens full screen, even with no signal. ' + (ios ? 'iPhone may ask for sensor access again each time you open it. That’s an Apple rule.' : ''); $('sheet').hidden = false;
 });
 $('sheetOk').addEventListener('click', () => { $('sheet').hidden = true; });
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  // It opens from the saved copy at once. If a newer one turns up before you start, swap it in, once.
+  navigator.serviceWorker.addEventListener('message', e => { try { if (e.data === 'new' && !running && !asking && !sessionStorage.fresh) { sessionStorage.fresh = 1; location.reload(); } } catch (_) {} });
+}
 
-// Start screen: a field of vectors that turns towards your finger
-const field = { x: 0, y: 0, k: 0 };
-$('start').addEventListener('pointermove', e => { field.x = e.clientX; field.y = e.clientY; field.k = 1; }); $('start').addEventListener('pointerdown', e => { field.x = e.clientX; field.y = e.clientY; field.k = 1; });
+// Start screen: a dial whose needle wakes the ticks as it sweeps, then follows your finger
+const field = { a: 0, v: 0, to: null, t0: 0 };
+for (const ev of ['pointermove', 'pointerdown']) $('start').addEventListener(ev, e => { const b = $('engage').getBoundingClientRect(); field.to = Math.atan2(e.clientX - b.x - b.width / 2, b.y + b.height / 2 - e.clientY); field.at = performance.now(); });
 function drawField(now) {
-  if (running && now - field.gone > 700) return; requestAnimationFrame(drawField);
-  const v = views.cField, x = v.x; if (!v.w) return; x.globalAlpha = 1; x.clearRect(0, 0, v.w, v.h); field.k *= 0.985; const out = running ? 1 : 0, t = calmMotion ? 0 : now / 2600, G = 32; x.strokeStyle = ACC; x.lineCap = 'round';
-  for (let py = G / 2; py < v.h + G; py += G) for (let px = G / 2; px < v.w + G; px += G) {
-    let a = Math.sin(px / 130 + t) * 1.6 + Math.cos(py / 110 - t * 0.8) * 1.6; const d = Math.hypot(px - field.x, py - field.y), w = field.k * Math.exp(-d / 150), to = Math.atan2(field.y - py, field.x - px);
-    if (out) a = Math.atan2(py - v.h / 2, px - v.w / 2); else a += Math.atan2(Math.sin(to - a), Math.cos(to - a)) * w;
-    const l = 7 + w * 11 + out * 14, c = Math.cos(a) * l, s = Math.sin(a) * l, b = 0.13 + 0.12 * Math.sin(px / 90 - py / 70 + t * 2) + w * 0.75 + out * 0.5; x.globalAlpha = clamp(b, 0.05, 1); x.lineWidth = 1.6 + w * 1.6;
-    x.beginPath(); x.moveTo(px - c, py - s); x.lineTo(px + c, py + s); x.lineTo(px + c - Math.cos(a - 0.6) * 6, py + s - Math.sin(a - 0.6) * 6); x.moveTo(px + c, py + s); x.lineTo(px + c - Math.cos(a + 0.6) * 6, py + s - Math.sin(a + 0.6) * 6); x.stroke();
+  if (running && now - field.gone > 800) return; requestAnimationFrame(drawField);
+  const v = views.cField, x = v.x; if (!v.w) return; field.t0 = field.t0 || now;
+  const p = calmMotion ? 1 : clamp((now - field.t0) / 1300, 0, 1), sweep = (1 - Math.pow(1 - p, 3)) * 2 * Math.PI, c = v.w / 2, R = c - 5;
+  if (p < 1) field.a = sweep;
+  else { const to = running ? 0 : field.to !== null && now - field.at < 2500 ? field.to : calmMotion ? 0 : Math.sin(now / 1700) * 0.5 + Math.sin(now / 730) * 0.12; field.v = (field.v + Math.sin((to - field.a)) * 0.02) * 0.86; field.a += field.v; }
+  x.globalAlpha = 1; x.clearRect(0, 0, v.w, v.h); x.lineCap = 'round';
+  for (let i = 0; i < 72; i++) {
+    const a = i * 5 * RAD, on = a <= sweep + 0.01, d = Math.abs(wrap((a - field.a) * DEG)), near = Math.exp(-d * d / 500), big = i % 18 === 0, r = R - (big ? 15 : 8) - near * 9;
+    x.strokeStyle = ACC; x.globalAlpha = on ? 0.3 + 0.7 * near : 0.08; x.lineWidth = big ? 2.5 : 1.5;
+    x.beginPath(); x.moveTo(c + Math.sin(a) * r, c - Math.cos(a) * r); x.lineTo(c + Math.sin(a) * R, c - Math.cos(a) * R); x.stroke();
   }
+  x.save(); x.translate(c, c); x.rotate(field.a); x.globalAlpha = 1; x.fillStyle = ACC; const n = R * 0.68, w = R * 0.085;
+  x.beginPath(); x.moveTo(0, -n - w * 1.5); x.lineTo(w, -n + w); x.lineTo(0, -n + w * 0.45); x.lineTo(-w, -n + w); x.closePath(); x.fill(); x.restore();
 }
 
 /* ---------- tabs ---------- */
@@ -2286,13 +2303,13 @@ let tab = 'synth';
 const TABS = { synth: 'vSynth', drive: 'vDrive', touch: 'vTouch', sky: 'vSky', lab: 'vLab' }, order = Object.keys(TABS);
 const playing = () => tab === 'synth' && !Id.open;
 function openTab(name) {
-  const dir = Math.sign(order.indexOf(name) - order.indexOf(tab)); tab = name;
+  const dir = Math.sign(order.indexOf(name) - order.indexOf(tab)), moved = tab !== name; tab = name; if (moved) hush();
   if (name === 'sky' && !load('seen', 0)) { save('seen', 1); $('tabSky').textContent = 'SKY'; }
   for (const b of document.querySelectorAll('#nav button')) b.setAttribute('aria-selected', b.dataset.tab === name);
   $('navInk').style.transform = `translateX(${order.indexOf(name) * 100}%)`;
   for (const n of order) { const v = $(TABS[n]); v.hidden = n !== name; v.classList.remove('fromL', 'fromR'); }
   if (dir) $(TABS[name]).classList.add(dir > 0 ? 'fromR' : 'fromL');
-  applyMute(); session(); if (name === 'drive') { gateShow(); if (goMode === 'air') offlineCheck(); }
+  if (name === 'drive') { gateShow(); if (goMode === 'air') offlineCheck(); }
   $('cal').hidden = name !== 'synth'; $('sub').textContent = '// ' + (name === 'drive' && goMode === 'air' ? 'FLIGHT' : name.toUpperCase());
   if (Lab.cur) labClose();
   resize();
@@ -2362,17 +2379,18 @@ function ask(Ev) {
   catch (err) { return Promise.resolve('error:' + err.name); }
 }
 let listening = false;
+let asking = false;
 function engage() {
+  if (asking || running) return; asking = true;
   // iOS only honours these while the tap is being handled, so all three
   // calls are made synchronously here, before anything is awaited.
   const pMotion = ask(window.DeviceMotionEvent), pOrient = ask(window.DeviceOrientationEvent);
   let audioError = null;
   try { initAudio(); } catch (err) { audioError = err; }
 
-  $('engage').disabled = true;
   const askedAt = performance.now();
   Promise.all([pMotion, pOrient]).then(res => {
-    $('engage').disabled = false;
+    asking = false;
     if (A.ctx && A.ctx.state !== 'running') A.ctx.resume().catch(() => {});   // the prompt can interrupt audio
     const refused = res.some(r => r === 'denied' || r.startsWith('error'));
     // File previews and embedded frames refuse without ever showing the prompt
@@ -2381,7 +2399,7 @@ function engage() {
     if (refused && performance.now() - askedAt < 400)
       return fail('Motion access was refused without asking you. If you’re in an app’s built-in browser, open this link in Safari. If you tapped Cancel earlier, fully close Safari and open the page again.');
     if (refused)
-      return fail('Motion access was declined, so the phone can’t report its tilt. Fully close Safari, open this page again, tap Wake it up, then tap Allow.');
+      return fail('Motion access was declined, so the phone can’t report its tilt. Fully close Safari, open this page again, tap Start, then tap Allow.');
     if (!listening) {
       listening = true;
       if ('ondeviceorientationabsolute' in window) addEventListener('deviceorientationabsolute', e => { if (e.alpha !== null && e.beta !== null) K.abs = e; });
@@ -2393,11 +2411,14 @@ function engage() {
     if (audioError) toast('Audio isn’t available in this browser. Visuals only.', 5000);
   });
 }
-function fail(msg) { $('error').textContent = msg; $('error').hidden = $('skip').hidden = false; $('engage').textContent = 'TRY AGAIN'; $('start').classList.add('failed'); }
+function fail(msg) { $('error').textContent = msg; $('error').hidden = $('skip').hidden = false; $('goLbl').textContent = 'TRY\nAGAIN'; $('start').classList.add('failed'); field.to = null; resize(); }
 function launch() {
   $('start').classList.add('gone'); $('start').inert = true; $('app').inert = false;
   if (document.activeElement) document.activeElement.blur();
-  field.gone = performance.now(); resize(); run(); keepAwake(); setTimeout(() => { $('start').hidden = true; }, 750);
+  field.gone = performance.now(); resize(); run();
+  // The dial flies into place as the radar on the synth screen
+  const a = $('engage').getBoundingClientRect(), b = $('cRadar').getBoundingClientRect(), g = stageGeom(views.cRadar);
+  if (!calmMotion && a.width && g.R > 0) $('cField').style.transform = `translate(${b.x + g.cx - a.x - a.width / 2}px, ${b.y + g.cy - a.y - a.height / 2}px) scale(${2 * g.R / (a.width - 10)})`; keepAwake(); setTimeout(() => { $('start').hidden = true; }, 750);
 }
 let toastTimer;
 function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), ms); }
@@ -2405,7 +2426,7 @@ function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList
 // Tilting isn't touching, so without this the screen would dim mid-performance
 async function keepAwake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (_) {} }
 
-$('engage').addEventListener('click', engage);
+$('start').addEventListener('click', e => { if (!e.target.closest('#skip, #install, #error')) engage(); });
 $('skip').addEventListener('click', () => { try { initAudio(); } catch (_) {} launch(); startSim(); });
 $('cal').addEventListener('click', () => {
   calibrate();
@@ -2418,14 +2439,14 @@ $('mode').addEventListener('click', () => {
   if (!A.quant && A.ctx) { const t = A.ctx.currentTime; A.env.gain.cancelScheduledValues(t); A.env.gain.setTargetAtTime(0.8, t, 0.05); }
 });
 $('scale').addEventListener('click', () => { A.scale = (A.scale + 1) % SCALES.length; A.held = null; $('scale').textContent = SCALES[A.scale].name; });
-$('mute').addEventListener('click', () => setMuted(!A.muted));
+$('mute').addEventListener('click', () => A.muted ? setMuted(false) : hush());
 
 // iOS suspends audio for calls, Siri and tab switches; any tap brings it back
 const wake = () => { if (A.ctx && A.ctx.state !== 'running' && !document.hidden) A.ctx.resume().catch(() => {}); };
 addEventListener('pointerup', wake); addEventListener('touchend', wake); addEventListener('online', () => { G.asked = 0; Map2.hold = 0; });
 document.addEventListener('visibilitychange', () => {
   if (!A.ctx && !running) return;
-  if (document.hidden) { if (A.ctx) A.ctx.suspend().catch(() => {}); }
+  if (document.hidden) { hush(); if (A.ctx) A.ctx.suspend().catch(() => {}); }
   else { last = performance.now(); wake(); if (running) keepAwake(); }
 });
 
