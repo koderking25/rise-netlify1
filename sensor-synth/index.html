@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SENSOR SYNTH // TELEMETRY LAB</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sensor Synth">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#05080a">
+<style>
+  :root {
+    --bg: #05080a;
+    --panel: #0a1013;
+    --line: #1c2a30;
+    --text: #dcebea;
+    --dim: #7f979c;
+    /* one colour per instrument */
+    --gyro: #b8ff3c;
+    --g: #ff8a2b;
+    --vib: #ff3d7f;
+    --wave: #37e0ff;
+    --label: "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+    --num: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --pad: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    overflow: hidden; overscroll-behavior: none;
+    background: var(--bg); color: var(--text);
+    font-family: var(--num);
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation;
+    -webkit-user-select: none; user-select: none; -webkit-appearance: none; appearance: none; border-radius: 0; }
+  button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  [hidden] { display: none !important; }
+
+  /* ---------- cockpit ---------- */
+  #app {
+    position: absolute; inset: 0; height: 100vh; height: 100dvh;
+    display: grid; gap: 7px;
+    grid-template-rows: 40px minmax(0, 1fr) clamp(54px, 12vh, 100px) clamp(54px, 12vh, 100px) 40px 46px;
+    grid-template-areas: "top" "stage" "seis" "scope" "read" "ctl";
+    padding: calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + var(--pad))
+             calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + var(--pad));
+  }
+  #top { grid-area: top; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+  #top h1 { font: 700 19px/1 var(--label); letter-spacing: .05em; white-space: nowrap; }
+  #top h1 span { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; letter-spacing: .14em; color: var(--dim); }
+  .btn { height: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); background: var(--panel);
+    font: 700 15px/1 var(--label); letter-spacing: .06em; white-space: nowrap; border-radius: 3px; }
+  .btn:active { background: #15232a; }
+  #cal { border-color: var(--gyro); color: var(--gyro); }
+  #cal.done { background: var(--gyro); color: var(--bg); }
+
+  .panel { position: relative; overflow: hidden; min-width: 0; min-height: 0; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 3px; }
+  #stage { grid-area: stage; cursor: grab; }
+  #seis  { grid-area: seis; }
+  #scope { grid-area: scope; }
+
+  .hud { position: absolute; z-index: 2; pointer-events: none; font-size: 12px; line-height: 1.5; white-space: pre; }
+  .hud b { font: 700 13px/1 var(--label); letter-spacing: .07em; color: var(--dim); display: inline-block; min-width: 3.1em; }
+  .hud i { font-style: normal; margin-left: 5px; }
+  .tl { top: 7px; left: 9px; } .tr { top: 7px; right: 9px; text-align: right; }
+  .bl { bottom: 6px; left: 9px; } .br { bottom: 6px; right: 9px; text-align: right; }
+  #stage .tl { color: var(--gyro); } #stage .tr, #stage .bl { color: var(--g); }
+  #stage .bl span { display: block; font: 700 32px/1 var(--num); letter-spacing: -.04em; }
+  #hit { font: 700 17px/1 var(--label); letter-spacing: .06em; opacity: .35; }
+  .strip .hud { top: 5px; line-height: 1; }
+  .strip .tl { font: 700 13px/1 var(--label); letter-spacing: .07em; }
+  #seis .hud { color: var(--vib); } #scope .hud { color: var(--wave); }
+
+  #read { grid-area: read; display: grid; grid-template-columns: .8fr 1.15fr 1.15fr .8fr; }
+  #read div { padding-left: 9px; border-left: 1px solid var(--line); min-width: 0; overflow: hidden; }
+  #read small { display: block; font: 700 12px/1 var(--label); letter-spacing: .07em; color: var(--dim); margin: 2px 0 4px; }
+  #read output { display: block; font-size: 17px; line-height: 1.15; white-space: nowrap; }
+  #note { color: var(--gyro); font-weight: 700; } #cut, #pan { color: var(--wave); }
+
+  #ctl { grid-area: ctl; display: grid; grid-template-columns: 2fr 1.05fr 1fr; gap: 7px; }
+  #ctl .btn { padding: 0 4px; min-width: 0; white-space: normal; }
+  body.tight .btn { font-size: 12px; letter-spacing: .02em; padding: 0 8px; }
+  body.tight #ctl .btn { font-size: 11.5px; letter-spacing: 0; padding: 0 3px; }
+  #mode { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; position: relative; }
+  #mode span { display: grid; place-items: center; border-radius: 2px; color: var(--dim); }
+  #mode[aria-checked="false"] span:first-child,
+  #mode[aria-checked="true"]  span:last-child { background: var(--gyro); color: var(--bg); }
+  #scale:disabled { opacity: .4; }
+  #mute[aria-pressed="true"] { background: var(--vib); border-color: var(--vib); color: var(--bg); }
+
+  #pulse { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; color: var(--g);
+    box-shadow: inset 0 0 0 3px currentColor, inset 0 0 90px 10px currentColor; }
+  #toast { position: absolute; z-index: 6; left: 50%; top: calc(env(safe-area-inset-top) + 58px); transform: translateX(-50%);
+    width: max-content; max-width: calc(100% - 40px); padding: 9px 13px; background: var(--text); color: var(--bg);
+    font-size: 13px; line-height: 1.35; border-radius: 3px; pointer-events: none; opacity: 0; transition: opacity .25s; }
+  #toast.on { opacity: 1; }
+
+  /* ---------- start overlay ---------- */
+  #start { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: center; gap: 26px;
+    padding: calc(env(safe-area-inset-top) + 24px) 26px calc(env(safe-area-inset-bottom) + 24px);
+    background: radial-gradient(circle at 50% 42%, #10201f 0, var(--bg) 62%); transition: opacity .45s; }
+  #start.gone { opacity: 0; pointer-events: none; }
+  #start > * { width: 100%; max-width: 420px; margin: 0 auto; }
+  #start h2 { font: 700 clamp(44px, min(17vw, 12vh), 78px)/.88 var(--label); letter-spacing: .01em; }
+  #start h2 em { display: block; margin-top: 12px; font: 400 clamp(19px, 6vw, 27px)/1 var(--label); letter-spacing: .1em; color: var(--gyro); }
+  #start p { font-size: 14px; line-height: 1.55; color: #a9bfc1; }
+  #engage { min-height: 74px; flex: none; text-wrap: balance; padding: 0 12px; background: var(--gyro); color: var(--bg); border-radius: 4px;
+    font: 700 23px/1.05 var(--label); letter-spacing: .05em;
+    box-shadow: 0 0 22px rgba(184,255,60,.55), 0 0 80px rgba(184,255,60,.25); animation: glow 2.6s ease-in-out infinite; }
+  #engage:active { transform: scale(.98); }
+  #engage:disabled { opacity: .7; animation: none; }
+  @keyframes glow { 50% { box-shadow: 0 0 34px rgba(184,255,60,.8), 0 0 120px rgba(184,255,60,.4); } }
+  #error { padding-left: 12px; border-left: 3px solid var(--g); color: var(--text) !important; }
+  #skip { height: auto; min-height: 48px; flex: none; }
+  #start.failed .intro { display: none; }
+  @media (max-height: 500px) { #start.failed { gap: 14px; padding-top: 12px; padding-bottom: 12px; } #start.failed #engage { min-height: 56px; } }
+
+  @media (orientation: landscape) and (max-height: 560px) {
+    #app { grid-template-columns: 1.05fr 1fr; grid-template-rows: 40px minmax(0,1fr) minmax(0,1fr) 38px 44px;
+      grid-template-areas: "top top" "stage seis" "stage scope" "stage read" "stage ctl"; }
+    #start { gap: 14px; padding-top: 12px; padding-bottom: 12px; }
+    #start h2 { font-size: 44px; } #start h2 em { display: inline; font-size: 20px; margin-left: 8px; }
+    #engage { min-height: 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #engage { animation: none; } #start { transition: none; } }
+</style>
+</head>
+<body>
+
+<main id="app" inert>
+  <header id="top">
+    <h1>SENSOR SYNTH<span>// TELEMETRY LAB</span></h1>
+    <button id="cal" class="btn" type="button">ZERO POSITION</button>
+  </header>
+
+  <section id="stage" class="panel" aria-label="Orientation wireframe and G-force radar">
+    <canvas id="cRadar"></canvas>
+    <canvas id="cGyro"></canvas>
+    <div class="hud tl"><b>PITCH</b><i id="tP">+0.0°</i>
+<b>ROLL</b><i id="tR">+0.0°</i>
+<b>YAW</b><i id="tY">+0.0°</i></div>
+    <div class="hud tr"><b>LAT</b><i id="tX">+0.00</i>
+<b>LONG</b><i id="tL">+0.00</i>
+<b>PEAK</b><i id="tK"> 0.00</i></div>
+    <div class="hud bl"><b>G-FORCE</b><span id="tG">0.00</span></div>
+    <div class="hud br" id="hit">SHAKE TO HIT</div>
+  </section>
+
+  <section id="seis" class="panel strip" aria-label="Vibration seismograph">
+    <canvas id="cSeis"></canvas>
+    <div class="hud tl">SEISMOGRAPH</div><div class="hud tr" id="tV">0.0 mg</div>
+  </section>
+
+  <section id="scope" class="panel strip" aria-label="Synth oscilloscope">
+    <canvas id="cScope"></canvas>
+    <div class="hud tl">OSCILLOSCOPE</div><div class="hud tr" id="tS"></div>
+  </section>
+
+  <section id="read" aria-label="Synth readout">
+    <div><small>NOTE</small><output id="note">D4</output></div>
+    <div><small>PITCH HZ</small><output id="freq">293.7</output></div>
+    <div><small>FILTER HZ</small><output id="cut">1240</output></div>
+    <div><small>PAN</small><output id="pan">C</output></div>
+  </section>
+
+  <nav id="ctl" aria-label="Synth controls">
+    <button id="mode" class="btn" type="button" role="switch" aria-checked="true" aria-label="Quantized scale mode"><span>THEREMIN</span><span>QUANTIZED</span></button>
+    <button id="scale" class="btn" type="button">D MIN PENTA</button>
+    <button id="mute" class="btn" type="button" aria-pressed="false">MUTE SYNTH</button>
+  </nav>
+</main>
+
+<div id="pulse"></div>
+<div id="toast" role="status"></div>
+
+<div id="start">
+  <h2>SENSOR SYNTH<em>// TELEMETRY LAB</em></h2>
+  <p class="intro">Tilt forward and back for pitch. Tilt side to side for filter and pan. Shake for drums.</p>
+  <p id="error" role="alert" hidden></p>
+  <button id="engage" type="button">ENGAGE SENSORS &amp; AUDIO</button>
+  <button id="skip" class="btn" type="button" hidden>CONTINUE WITH TOUCH CONTROL</button>
+  <p class="intro">Hold the phone at a comfortable angle when you tap. That angle becomes neutral.</p>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const DEG = 180 / Math.PI, RAD = Math.PI / 180, GRAV = 9.80665;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, k) => a + (b - a) * k;
+// Frame-rate independent lerp factor: the same feel at 60 Hz, 120 Hz or a dropped frame.
+const ease = (dt, tau) => 1 - Math.exp(-dt / tau);
+const wrap = d => ((d + 180) % 360 + 360) % 360 - 180;
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============================================================
+   TUNING: the numbers worth playing with
+   ============================================================ */
+const TUNE = {
+  tiltRange: 50,        // degrees from neutral to full deflection
+  pitchSpan: 17,        // semitones at full deflection
+  rootMidi: 62,         // D4 at neutral
+  cutLow: 220, cutHigh: 7000,
+  panMax: 0.85,
+  hitG: 1.25,           // G needed to trigger percussion
+  subG: 2.7,            // G needed for the sub-drop
+  hitGapMs: 230,
+  radarG: 1.0           // G at the outer radar ring
+};
+
+/* ============================================================
+   QUATERNIONS. Raw beta/gamma flip when the phone is near vertical,
+   so everything is derived from a quaternion instead.
+   ============================================================ */
+const qMul = (a, b) => [
+  a[0]*b[0] - a[1]*b[1] - a[2]*b[2] - a[3]*b[3],
+  a[0]*b[1] + a[1]*b[0] + a[2]*b[3] - a[3]*b[2],
+  a[0]*b[2] - a[1]*b[3] + a[2]*b[0] + a[3]*b[1],
+  a[0]*b[3] + a[1]*b[2] - a[2]*b[1] + a[3]*b[0]];
+const qConj = q => [q[0], -q[1], -q[2], -q[3]];
+function qEuler(alpha, beta, gamma) {          // W3C Z-X'-Y'' order
+  const z = alpha*RAD/2, x = beta*RAD/2, y = gamma*RAD/2;
+  const cx = Math.cos(x), sx = Math.sin(x), cy = Math.cos(y), sy = Math.sin(y), cz = Math.cos(z), sz = Math.sin(z);
+  return [cx*cy*cz - sx*sy*sz, sx*cy*cz - cx*sy*sz, cx*sy*cz + sx*cy*sz, cx*cy*sz + sx*sy*cz];
+}
+function qLerp(a, b, k) {
+  const s = a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3] < 0 ? -1 : 1;
+  const r = a.map((v, i) => lerp(v, b[i]*s, k)), n = Math.hypot(...r) || 1;
+  return r.map(v => v / n);
+}
+function qMat(q) {
+  const [w, x, y, z] = q;
+  return [1-2*(y*y+z*z), 2*(x*y-w*z), 2*(x*z+w*y),
+          2*(x*y+w*z), 1-2*(x*x+z*z), 2*(y*z-w*x),
+          2*(x*z-w*y), 2*(y*z+w*x), 1-2*(x*x+y*y)];
+}
+// Third row = "up" as seen by the phone, so these angles come from gravity
+// and stay stable at any holding angle.
+function angles(q) {
+  const m = qMat(q);
+  return { pitch: Math.atan2(m[7], m[8]) * DEG,
+           roll: Math.asin(clamp(-m[6], -1, 1)) * DEG,
+           yaw: Math.atan2(m[3], m[0]) * DEG };
+}
+
+/* ============================================================
+   SENSOR STATE
+   ============================================================ */
+const S = {
+  live: false, sim: false, haveQ: false, haveMotion: false,
+  qRaw: [1,0,0,0], q: [1,0,0,0], q0: [1,0,0,0], ref: { pitch: 0, roll: 0, yaw: 0 },
+  pitch: 0, roll: 0, yaw: 0,
+  acc: [0,0,0], g: [0,0,0], gMag: 0, peak: 0,
+  energy: 0, up: null, sign: 0,
+  hpIn: null, hp: [0,0,0], vib: 0, grav: null, lastMotion: 0, lastHit: 0
+};
+const SEIS_N = 420, seis = new Float32Array(SEIS_N);
+let seisHead = 0;
+
+const screenAngle = () => (screen.orientation && typeof screen.orientation.angle === 'number')
+  ? screen.orientation.angle : (window.orientation || 0);
+
+function ingestOrientation(alpha, beta, gamma) {
+  const dev = qEuler(alpha, beta, gamma), m = qMat(dev);
+  S.up = [m[6], m[7], m[8]];
+  const h = -screenAngle() * RAD / 2;
+  S.qRaw = qMul(dev, [Math.cos(h), 0, 0, Math.sin(h)]);
+  if (!S.haveQ) { S.haveQ = true; S.q = S.qRaw.slice(); calibrate(); }
+}
+
+// lin = acceleration without gravity, raw = with gravity (both m/s², device axes)
+function ingestMotion(lin, raw, now) {
+  const dt = clamp((now - S.lastMotion) / 1000, 0.004, 0.1);
+  S.lastMotion = now; S.haveMotion = true;
+
+  // iOS reports acceleration with the opposite sign to the W3C spec.
+  // Compare gravity against the known "up" vector instead of sniffing the browser.
+  if (S.up) {
+    const d = (raw[0]*S.up[0] + raw[1]*S.up[1] + raw[2]*S.up[2]) / GRAV;
+    S.sign = S.sign ? lerp(S.sign, d, 0.05) : d;
+  }
+  const flip = S.sign < 0 ? -1 : 1;
+
+  if (!lin) {                                   // no gyro: estimate gravity with a slow low-pass
+    S.grav = S.grav ? S.grav.map((v, i) => lerp(v, raw[i], ease(dt, 0.4))) : raw.slice();
+    lin = raw.map((v, i) => v - S.grav[i]);
+  }
+  const a = screenAngle() * RAD, c = Math.cos(a), s = Math.sin(a);
+  S.acc = [flip*(lin[0]*c - lin[1]*s), flip*(lin[0]*s + lin[1]*c), flip*lin[2]];
+
+  // Seismograph: ~6 Hz high-pass removes gravity and slow hand movement
+  const k = 0.0265 / (0.0265 + dt);
+  if (S.hpIn) for (let i = 0; i < 3; i++) S.hp[i] = k * (S.hp[i] + raw[i] - S.hpIn[i]);
+  S.hpIn = raw.slice();
+  let v = 0;
+  for (const h of S.hp) if (Math.abs(h) > Math.abs(v)) v = h;
+  seis[seisHead] = v; seisHead = (seisHead + 1) % SEIS_N;
+  S.vib = Math.max(Math.abs(v), S.vib * Math.exp(-dt / 0.35));
+
+  // Percussion runs here, not in the render loop, for the lowest latency
+  const mag = Math.hypot(...S.acc) / GRAV;
+  S.peak = Math.max(S.peak, mag);
+  if (mag > TUNE.hitG && now - S.lastHit > TUNE.hitGapMs) {
+    const side = Math.abs(S.acc[0]) > Math.max(Math.abs(S.acc[1]), Math.abs(S.acc[2]));
+    hit(mag > TUNE.subG ? 'sub' : side ? 'snare' : 'kick', mag, now);
+  }
+}
+
+function onOrientation(e) {
+  if (e.beta === null || e.gamma === null) return;
+  gotSensors();
+  ingestOrientation(e.alpha || 0, e.beta, e.gamma);
+}
+function onMotion(e) {
+  const r = e.accelerationIncludingGravity, l = e.acceleration;
+  if (!r || r.x === null) return;
+  gotSensors();
+  ingestMotion(l && l.x !== null ? [l.x, l.y, l.z] : null, [r.x, r.y, r.z], performance.now());
+}
+function gotSensors() {
+  S.live = true;
+  if (S.sim) { S.sim = false; S.haveQ = false; S.hpIn = null; }
+}
+
+function calibrate() {
+  S.q0 = S.q.slice(); S.ref = angles(S.q); S.peak = 0;
+}
+
+/* ---------- touch / mouse stand-in when there are no sensors ---------- */
+const sim = { beta: 45, gamma: 0, vx: 0, vy: 0, kick: 0, drag: null };
+function startSim() {
+  if (S.live || S.sim) return;
+  S.sim = true; sim.beta = 45; sim.gamma = 0;
+  toast(matchMedia('(pointer: coarse)').matches
+    ? 'Touch control: drag the wireframe to tilt, double-tap it for a drum hit.'
+    : 'No motion sensors here. Drag the wireframe to tilt, press Space for a drum hit.', 6000);
+}
+function stepSim(dt, now) {
+  const f = Math.exp(-dt / 0.08);
+  sim.vx *= f; sim.vy *= f; sim.kick *= Math.exp(-dt / 0.05);
+  const j = sim.kick * (Math.random() - 0.5) * 3;
+  const lin = [sim.vx * 0.5 + j, sim.vy * 0.5 + j * 0.6, sim.kick];
+  ingestOrientation(0, sim.beta, sim.gamma);
+  const u = S.up;
+  ingestMotion(lin, [lin[0] + u[0]*GRAV, lin[1] + u[1]*GRAV, lin[2] + u[2]*GRAV], now);
+}
+const stage = $('stage');
+let lastTap = 0;
+stage.addEventListener('pointerdown', e => {
+  if (!S.sim) return;
+  sim.drag = [e.clientX, e.clientY];
+  try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+  if (e.timeStamp - lastTap < 320) sim.kick = 20;
+  lastTap = e.timeStamp;
+});
+stage.addEventListener('pointermove', e => {
+  if (!S.sim || !sim.drag) return;
+  const dx = e.clientX - sim.drag[0], dy = e.clientY - sim.drag[1];
+  sim.drag = [e.clientX, e.clientY];
+  sim.gamma = clamp(sim.gamma + dx * 0.4, -80, 80);
+  sim.beta = clamp(sim.beta + dy * 0.4, -20, 110);
+  sim.vx = clamp(sim.vx + dx * 0.35, -14, 14); sim.vy = clamp(sim.vy - dy * 0.35, -14, 14);
+});
+for (const t of ['pointerup', 'pointercancel']) stage.addEventListener(t, () => { sim.drag = null; });
+addEventListener('keydown', e => {
+  if (e.code === 'Space' && S.sim && e.target.tagName !== 'BUTTON' && !e.repeat) { e.preventDefault(); sim.kick = 20; }
+});
+
+/* ============================================================
+   AUDIO ENGINE
+   oscillators > note envelope > 2x low-pass > level > pan > dry + delay + reverb
+   > compressor > analyser (scope) > mute > speakers
+   ============================================================ */
+const A = { ctx: null, muted: false, quant: true, scale: 0, midi: TUNE.rootMidi, held: null, freq: 293.66, cut: 1240, pan: 0 };
+const SCALES = [
+  { name: 'D MIN PENTA', steps: [0, 3, 5, 7, 10] },
+  { name: 'D LYDIAN', steps: [0, 2, 4, 6, 7, 9, 11] }
+];
+const NAMES = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const noteName = m => { const n = Math.round(m); return NAMES[n % 12] + (Math.floor(n / 12) - 1); };
+
+// Must be called directly inside the tap handler
+function initAudio() {
+  if (A.ctx) { A.ctx.resume().catch(() => {}); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) throw new Error('Web Audio is not available');
+  // Lets the synth play even when the ring/silent switch is on silent (iOS 17+)
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+  const c = new AC({ latencyHint: 'interactive' });
+  A.ctx = c;
+  c.resume().catch(() => {});
+
+  const gain = v => { const n = c.createGain(); n.gain.value = v; return n; };
+  const filt = (type, f, q) => { const n = c.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; return n; };
+
+  // --- output chain
+  const comp = c.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.18;
+  A.an = c.createAnalyser(); A.an.fftSize = 2048;
+  A.buf = new Uint8Array(A.an.fftSize);
+  A.out = gain(0);
+  comp.connect(A.an); A.an.connect(A.out); A.out.connect(c.destination);
+
+  // --- space: ping-pong delay and a generated reverb impulse
+  const send = gain(0.38), dl = c.createDelay(1.5), dr = c.createDelay(1.5), fb = gain(0.46), tone = filt('lowpass', 2600, 0.5);
+  const merge = c.createChannelMerger(2), wetDelay = gain(0.6);
+  dl.delayTime.value = 0.34; dr.delayTime.value = 0.34;
+  send.connect(tone); tone.connect(dl); dl.connect(dr); dr.connect(fb); fb.connect(tone);
+  dl.connect(merge, 0, 0); dr.connect(merge, 0, 1); merge.connect(wetDelay); wetDelay.connect(comp);
+
+  const rev = c.createConvolver(), len = Math.floor(c.sampleRate * 2.8), ir = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch); let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const p = i / len;
+      lp += (Math.random() * 2 - 1 - lp) * (0.65 - 0.55 * p);   // tail darkens as it fades
+      d[i] = lp * Math.pow(1 - p, 3.2) * Math.min(1, i / 300);
+    }
+  }
+  rev.buffer = ir;
+  A.revSend = gain(0.55); A.revSend.connect(rev); rev.connect(comp);
+
+  // --- voice
+  A.env = gain(0.6); A.f1 = filt('lowpass', 1240, 7); A.f2 = filt('lowpass', 1800, 0.7); A.level = gain(0);
+  A.panner = c.createStereoPanner ? c.createStereoPanner() : null;
+  const lfo = c.createOscillator(); lfo.frequency.value = 5.1;
+  A.vib = gain(5); lfo.connect(A.vib); lfo.start();
+  A.osc = [['sawtooth', 1, -7, 0.2], ['sawtooth', 1, 7, 0.2], ['triangle', 0.5, 0, 0.32], ['sine', 1, 0, 0.18]].map(([type, ratio, det, vol]) => {
+    const o = c.createOscillator(), g = gain(vol);
+    o.type = type; o.frequency.value = 293.66 * ratio; o.detune.value = det;
+    A.vib.connect(o.detune); o.connect(g); g.connect(A.env); o.start();
+    return { o, ratio };
+  });
+  A.env.connect(A.f1); A.f1.connect(A.f2); A.f2.connect(A.level);
+  let voice = A.level;
+  if (A.panner) { voice.connect(A.panner); voice = A.panner; }
+  voice.connect(comp); voice.connect(send); voice.connect(A.revSend);
+
+  // --- drums, lightly saturated so low hits still read on a phone speaker
+  const curve = new Float32Array(1024);
+  for (let i = 0; i < 1024; i++) curve[i] = Math.tanh((i / 511.5 - 1) * 2.4);
+  A.drive = c.createWaveShaper(); A.drive.curve = curve;
+  A.drums = gain(0.6); A.drive.connect(A.drums); A.drums.connect(comp);
+  const dv = gain(0.22); A.drums.connect(dv); dv.connect(rev);
+  A.noise = c.createBuffer(1, c.sampleRate >> 1, c.sampleRate);
+  const nd = A.noise.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+  applyMute();
+}
+const applyMute = () => { if (A.ctx) A.out.gain.setTargetAtTime(A.muted ? 0 : 0.8, A.ctx.currentTime, 0.03); };
+
+function mapSound(dt) {
+  const t = clamp(S.pitch / TUNE.tiltRange, -1, 1) * TUNE.pitchSpan;
+  if (A.quant) {
+    // Nearest scale note, with hysteresis so it never flutters between two
+    const steps = SCALES[A.scale].steps, oct = Math.floor(t / 12);
+    let best = null;
+    for (let o = oct - 1; o <= oct + 1; o++) for (const s of steps) {
+      const n = o * 12 + s;
+      if (best === null || Math.abs(n - t) < Math.abs(best - t)) best = n;
+    }
+    if (A.held === null || Math.abs(best - t) + 0.45 < Math.abs(A.held - t)) { A.held = best; pluck(); }
+    A.midi = TUNE.rootMidi + A.held;
+  } else A.midi = TUNE.rootMidi + t;
+
+  const r = clamp(S.roll / TUNE.tiltRange, -1, 1);
+  A.freq = 440 * Math.pow(2, (A.midi - 69) / 12);
+  A.cut = TUNE.cutLow * Math.pow(TUNE.cutHigh / TUNE.cutLow, (r + 1) / 2);
+  A.pan = r * TUNE.panMax;
+
+  if (!A.ctx || A.ctx.state !== 'running') return;
+  const now = A.ctx.currentTime, glide = A.quant ? 0.012 : 0.045;
+  for (const { o, ratio } of A.osc) o.frequency.setTargetAtTime(A.freq * ratio, now, glide);
+  A.f1.frequency.setTargetAtTime(A.cut, now, 0.04);
+  A.f2.frequency.setTargetAtTime(Math.min(A.cut * 1.5, 12000), now, 0.04);
+  A.vib.gain.setTargetAtTime(A.quant ? 4 : 11, now, 0.1);
+  if (A.panner) A.panner.pan.setTargetAtTime(A.pan, now, 0.04);
+  A.level.gain.setTargetAtTime(0.8 + 0.8 * S.energy, now, 0.08);   // still = soft, moving = full
+}
+function pluck() {
+  if (!A.ctx) return;
+  const t = A.ctx.currentTime, g = A.env.gain;
+  g.cancelScheduledValues(t);
+  g.setTargetAtTime(1, t, 0.008);
+  g.setTargetAtTime(0.6, t + 0.07, 0.35);
+}
+
+const HITS = { kick: ['KICK', '#ff8a2b'], snare: ['SNARE', '#37e0ff'], sub: ['SUB DROP', '#ff3d7f'] };
+let pulse = 0, hitGlow = 0;
+function hit(type, mag, now) {
+  S.lastHit = now;
+  pulse = clamp(0.35 + mag * 0.15, 0.4, 0.8); hitGlow = 1;
+  $('pulse').style.color = $('hit').style.color = HITS[type][1];
+  setText('hit', HITS[type][0]);
+  if (!A.ctx || A.ctx.state !== 'running') return;
+  const c = A.ctx, t = c.currentTime, v = clamp(0.5 + mag * 0.2, 0.6, 1);
+  const tone = (wave, f0, f1, sweep, dur, vol) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = wave; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + sweep);
+    g.gain.setValueAtTime(vol * v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g); g.connect(A.drive); o.start(t); o.stop(t + dur + 0.02);
+  };
+  const noise = (freq, dur, vol) => {
+    const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    n.buffer = A.noise; f.type = 'highpass'; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol * v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    n.connect(f); f.connect(g); g.connect(A.drums); n.start(t); n.stop(t + dur);
+  };
+  if (type === 'kick') { tone('sine', 190, 48, 0.11, 0.38, 1); noise(3000, 0.02, 0.35); }
+  else if (type === 'snare') { tone('triangle', 260, 165, 0.06, 0.16, 0.5); noise(1400, 0.24, 0.7); }
+  else { tone('sine', 230, 34, 0.9, 1.4, 1); tone('triangle', 115, 34, 0.7, 0.8, 0.35); noise(2200, 0.05, 0.4); }
+}
+
+/* ============================================================
+   RENDERING. Glow is a wide faint stroke under a thin bright one,
+   because canvas shadowBlur is too slow for 60 fps on a phone.
+   ============================================================ */
+const views = {};
+for (const id of ['cRadar', 'cGyro', 'cSeis', 'cScope']) views[id] = { el: $(id), x: $(id).getContext('2d'), w: 0, h: 0 };
+function resize() {
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  for (const v of Object.values(views)) {
+    const w = v.el.clientWidth, h = v.el.clientHeight;
+    if (!w || !h) continue;
+    v.w = w; v.h = h;
+    v.el.width = Math.round(w * d); v.el.height = Math.round(h * d);
+    v.x.setTransform(d, 0, 0, d, 0, 0);
+    v.x.lineJoin = v.x.lineCap = 'round';
+  }
+  // Fall back to smaller labels where the condensed iOS fonts are missing or the screen is narrow
+  document.body.classList.remove('tight');
+  const over = [...document.querySelectorAll('#app .btn, #mode span')].some(b => b.scrollWidth > b.clientWidth + 1);
+  document.body.classList.toggle('tight', over || $('app').scrollWidth > innerWidth);
+  const mk = (v, stops) => { const g = v.x.createLinearGradient(0, 0, 0, v.h); stops.forEach(([p, c]) => g.addColorStop(p, c)); return g; };
+  views.cSeis.ink = mk(views.cSeis, [[0, '#ffd23c'], [.25, '#ff3d7f'], [.5, '#a02a5c'], [.75, '#ff3d7f'], [1, '#ffd23c']]);
+}
+function glow(x, color, width) {
+  x.strokeStyle = color;
+  x.globalAlpha = 0.16; x.lineWidth = width * 5; x.stroke();
+  x.globalAlpha = 1; x.lineWidth = width; x.stroke();
+}
+
+const stageGeom = v => ({ cx: v.w / 2, cy: v.h / 2, R: Math.min(v.w / 2, v.h / 2) - 12 });
+const trail = [];
+function drawRadar() {
+  const v = views.cRadar, x = v.x, { cx, cy, R } = stageGeom(v);
+  if (R <= 0) return;
+  x.clearRect(0, 0, v.w, v.h);
+  x.lineWidth = 1; x.strokeStyle = '#5a3a1e';
+  for (const f of [0.25, 0.5, 0.75, 1]) { x.globalAlpha = f === 1 ? 1 : 0.6; x.beginPath(); x.arc(cx, cy, R * f, 0, 7); x.stroke(); }
+  x.beginPath();
+  x.moveTo(cx - R, cy); x.lineTo(cx + R, cy); x.moveTo(cx, cy - R); x.lineTo(cx, cy + R);
+  for (let i = 0; i < 72; i++) {
+    const a = i * 5 * RAD, r = i % 6 ? R - 3 : R - 8;
+    x.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); x.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+  }
+  x.stroke(); x.globalAlpha = 1;
+  x.fillStyle = '#b98352'; x.font = '10px ui-monospace, Menlo, monospace';
+  x.fillText('.5', cx + R * 0.5 + 3, cy - 4); x.fillText('1G', cx + R - 17, cy - 4);
+
+  let gx = S.g[0] / TUNE.radarG, gy = -S.g[1] / TUNE.radarG;
+  const m = Math.hypot(gx, gy); if (m > 1) { gx /= m; gy /= m; }
+  const px = cx + gx * R, py = cy + gy * R;
+  trail.push([gx, gy]); if (trail.length > 26) trail.shift();
+  x.strokeStyle = '#ff8a2b';
+  for (let i = 1; i < trail.length; i++) {
+    x.globalAlpha = i / trail.length * 0.6; x.lineWidth = 1 + i / trail.length * 4;
+    x.beginPath(); x.moveTo(cx + trail[i-1][0]*R, cy + trail[i-1][1]*R); x.lineTo(cx + trail[i][0]*R, cy + trail[i][1]*R); x.stroke();
+  }
+  x.fillStyle = '#ff8a2b';
+  for (const [r, a] of [[24, 0.1], [15, 0.2], [8, 1]]) { x.globalAlpha = a; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); }
+  x.globalAlpha = 1; x.fillStyle = '#fff3e4'; x.beginPath(); x.arc(px, py, 3, 0, 7); x.fill();
+}
+
+// Icosahedron shell with a phone-shaped slab inside, so the true orientation is readable
+const P = (1 + Math.sqrt(5)) / 2, N = Math.hypot(1, P);
+const ICO = [[-1,P,0],[1,P,0],[-1,-P,0],[1,-P,0],[0,-1,P],[0,1,P],[0,-1,-P],[0,1,-P],[P,0,-1],[P,0,1],[-P,0,-1],[-P,0,1]].map(p => p.map(c => c / N));
+const near = Math.hypot(...ICO[0].map((c, i) => c - ICO[1][i])) + 0.01;
+const ICO_E = [];
+ICO.forEach((a, i) => ICO.forEach((b, j) => { if (j > i && Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]) < near) ICO_E.push([i, j]); }));
+const SW = 0.26, SH = 0.54, SD = 0.045;
+const SLAB = [[-SW,-SH,SD],[SW,-SH,SD],[SW,SH,SD],[-SW,SH,SD],[-SW,-SH,-SD],[SW,-SH,-SD],[SW,SH,-SD],[-SW,SH,-SD],
+              [-0.09,SH-0.07,SD],[0.09,SH-0.07,SD]];
+
+function drawGyro() {
+  const v = views.cGyro, x = v.x, { cx, cy, R } = stageGeom(v);
+  if (R <= 0) return;
+  x.clearRect(0, 0, v.w, v.h);
+  // orientation relative to the zeroed pose; screen axes = phone axes at that pose
+  const m = qMat(qMul(qConj(S.q0), S.q)), size = R * 0.72 * (1 + (calmMotion ? 0 : pulse * 0.1));
+  const proj = p => {
+    const X = m[0]*p[0]+m[1]*p[1]+m[2]*p[2], Y = m[3]*p[0]+m[4]*p[1]+m[5]*p[2], Z = m[6]*p[0]+m[7]*p[1]+m[8]*p[2];
+    const k = 3.4 / (3.4 - Z) * size;
+    return [cx + X*k, cy - Y*k, Z];
+  };
+  const pts = ICO.map(proj);
+  for (const pass of [0, 1]) for (const [a, b] of ICO_E) {
+    const A1 = pts[a], B1 = pts[b], z = (A1[2] + B1[2]) / 2;
+    if ((z > 0) !== !!pass) continue;
+    x.beginPath(); x.moveTo(A1[0], A1[1]); x.lineTo(B1[0], B1[1]);
+    if (pass) glow(x, '#b8ff3c', 1.6);
+    else { x.strokeStyle = '#b8ff3c'; x.globalAlpha = 0.24; x.lineWidth = 1; x.stroke(); x.globalAlpha = 1; }
+  }
+  x.fillStyle = '#e9ffc0';
+  for (const p of pts) { x.globalAlpha = p[2] > 0 ? 1 : 0.3; x.beginPath(); x.arc(p[0], p[1], p[2] > 0 ? 2.6 : 1.6, 0, 7); x.fill(); }
+  x.globalAlpha = 1;
+
+  const s = SLAB.map(proj), path = idx => { x.beginPath(); idx.forEach((i, n) => n ? x.lineTo(s[i][0], s[i][1]) : x.moveTo(s[i][0], s[i][1])); };
+  const facing = m[8] > 0;
+  path([4,5,6,7]); x.closePath(); x.strokeStyle = '#6f969c'; x.lineWidth = 1; x.stroke();
+  for (let i = 0; i < 4; i++) { path([i, i + 4]); x.stroke(); }
+  path([0,1,2,3]); x.closePath();
+  x.fillStyle = facing ? 'rgba(220,235,234,.13)' : 'rgba(220,235,234,.03)'; x.fill();
+  glow(x, facing ? '#dcebea' : '#6f969c', 1.5);
+  if (facing) { path([8, 9]); glow(x, '#dcebea', 2.4); }
+}
+
+function drawSeis() {
+  const v = views.cSeis, x = v.x, mid = v.h / 2 + 4, amp = v.h / 2 - 7;
+  if (!v.w) return;
+  x.clearRect(0, 0, v.w, v.h);
+  x.strokeStyle = '#2b1a24'; x.lineWidth = 1; x.beginPath();
+  x.moveTo(0, mid); x.lineTo(v.w, mid);
+  for (let i = 60 - seisHead % 60; i < SEIS_N; i += 60) { const gx = i / SEIS_N * v.w; x.moveTo(gx, 0); x.lineTo(gx, v.h); }
+  x.stroke();
+  // log scale: a fingertip on the table and a hard shake both fit on the strip
+  const top = Math.log1p(20 / 0.04);
+  x.beginPath();
+  for (let i = 0; i < SEIS_N; i++) {
+    const s = seis[(seisHead + i) % SEIS_N], n = Math.min(1, Math.log1p(Math.abs(s) / 0.04) / top);
+    const px = i / (SEIS_N - 1) * v.w, py = mid - Math.sign(s) * n * amp;
+    i ? x.lineTo(px, py) : x.moveTo(px, py);
+  }
+  glow(x, v.ink, 1.3);
+}
+
+function drawScope() {
+  const v = views.cScope, x = v.x, mid = v.h / 2 + 4, amp = v.h / 2 - 7;
+  if (!v.w) return;
+  x.clearRect(0, 0, v.w, v.h);
+  x.strokeStyle = '#13272d'; x.lineWidth = 1; x.beginPath();
+  for (let i = 1; i < 10; i++) { x.moveTo(i / 10 * v.w, 0); x.lineTo(i / 10 * v.w, v.h); }
+  x.moveTo(0, mid); x.lineTo(v.w, mid); x.stroke();
+  x.beginPath();
+  if (A.ctx && A.ctx.state === 'running') {
+    const b = A.buf, n = 960; A.an.getByteTimeDomainData(b);
+    let t = 1; while (t < b.length - n && !(b[t-1] < 128 && b[t] >= 128)) t++;   // rising-edge trigger holds the wave still
+    if (t >= b.length - n) t = 0;
+    for (let i = 0; i < n; i += 2) {
+      const px = i / (n - 2) * v.w, py = mid - clamp((b[t+i] - 128) / 128 * 1.5, -1, 1) * amp;
+      i ? x.lineTo(px, py) : x.moveTo(px, py);
+    }
+  } else { x.moveTo(0, mid); x.lineTo(v.w, mid); }
+  x.globalAlpha = 1; glow(x, A.muted ? '#4f7f8a' : '#37e0ff', 1.5);
+}
+
+/* ---------- text readouts, ~12 per second so they are legible ---------- */
+const shown = {};
+function setText(id, s) { if (shown[id] !== s) { shown[id] = s; $(id).textContent = s; } }
+const sg = (v, d) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(d);
+let textAt = 0;
+function drawText(now) {
+  if (now - textAt < 80) return;
+  textAt = now;
+  const a = v => sg(v, 1).padStart(6) + '°';
+  setText('tP', a(S.pitch)); setText('tR', a(S.roll)); setText('tY', a(S.yaw));
+  setText('tX', sg(S.g[0], 2)); setText('tL', sg(S.g[1], 2)); setText('tK', ' ' + S.peak.toFixed(2)); setText('tG', S.gMag.toFixed(2));
+  setText('tV', (S.vib / GRAV * 1000).toFixed(1) + ' mg');
+  setText('tS', !A.ctx || A.ctx.state !== 'running' ? 'TAP TO RESUME AUDIO' : A.muted ? 'MUTED' : '');
+  setText('note', noteName(A.midi)); setText('freq', A.freq.toFixed(1)); setText('cut', A.cut.toFixed(0));
+  const p = Math.round(A.pan * 100); setText('pan', p === 0 ? 'C' : (p < 0 ? 'L' : 'R') + Math.abs(p));
+}
+
+/* ============================================================
+   MAIN LOOP
+   ============================================================ */
+let running = false, last = 0;
+function frame(now) {
+  if (!running) return;
+  requestAnimationFrame(frame);
+  const dt = clamp((now - last) / 1000, 0.001, 0.1); last = now;
+  if (S.sim) stepSim(dt, now);
+  else if (S.haveMotion && performance.now() - S.lastMotion > 400) S.acc = [0, 0, 0];
+
+  const prev = S.q;
+  S.q = qLerp(S.q, S.qRaw, ease(dt, 0.07));
+  const dot = Math.min(1, Math.abs(prev[0]*S.q[0] + prev[1]*S.q[1] + prev[2]*S.q[2] + prev[3]*S.q[3]));
+  const spin = 2 * Math.acos(dot) * DEG / dt;
+
+  const e = angles(S.q), k = ease(dt, 0.03);
+  S.pitch = wrap(S.pitch + wrap(wrap(e.pitch - S.ref.pitch) - S.pitch) * k);
+  S.roll = lerp(S.roll, e.roll - S.ref.roll, k);
+  S.yaw = wrap(S.yaw + wrap(wrap(e.yaw - S.ref.yaw) - S.yaw) * k);
+
+  const kg = ease(dt, 0.09);
+  for (let i = 0; i < 3; i++) S.g[i] = lerp(S.g[i], S.acc[i] / GRAV, kg);
+  S.gMag = Math.hypot(...S.g);
+  const drive = clamp(spin / 110 + S.gMag * 1.6, 0, 1);
+  S.energy = lerp(S.energy, drive, ease(dt, drive > S.energy ? 0.08 : 0.7));
+
+  mapSound(dt);
+  drawRadar(); drawGyro(); drawSeis(); drawScope(); drawText(now);
+
+  pulse *= Math.exp(-dt / 0.14); hitGlow *= Math.exp(-dt / 0.5);
+  $('pulse').style.opacity = calmMotion ? 0 : pulse < 0.01 ? 0 : pulse.toFixed(3);
+  $('hit').style.opacity = (0.35 + 0.65 * hitGlow).toFixed(2);
+}
+function run() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+
+/* ============================================================
+   START-UP & PERMISSIONS
+   ============================================================ */
+function ask(Ev) {
+  if (!Ev) return Promise.resolve('unsupported');
+  if (typeof Ev.requestPermission !== 'function') return Promise.resolve('granted');   // Android, desktop, iOS 12
+  try { return Ev.requestPermission().catch(err => 'error:' + err.name); }
+  catch (err) { return Promise.resolve('error:' + err.name); }
+}
+let listening = false;
+function engage() {
+  // iOS only honours these while the tap is being handled, so all three
+  // calls are made synchronously here, before anything is awaited.
+  const pMotion = ask(window.DeviceMotionEvent), pOrient = ask(window.DeviceOrientationEvent);
+  let audioError = null;
+  try { initAudio(); } catch (err) { audioError = err; }
+
+  $('engage').disabled = true;
+  Promise.all([pMotion, pOrient]).then(res => {
+    $('engage').disabled = false;
+    if (A.ctx && A.ctx.state !== 'running') A.ctx.resume().catch(() => {});   // the prompt can interrupt audio
+    if (res.some(r => r === 'denied' || r.startsWith('error')))
+      return fail('Motion access was declined, so the phone can’t report its tilt. Safari remembers that choice: fully close Safari, open this page again, tap Engage, then tap Allow.');
+    if (!window.isSecureContext)
+      return fail('Motion sensors only work on a secure page. Open this over https:// to use tilt and shake.');
+    if (!listening) {
+      listening = true;
+      addEventListener('deviceorientation', onOrientation);
+      addEventListener('devicemotion', onMotion);
+    }
+    launch();
+    setTimeout(startSim, 1500);              // still silent: desktop, or sensors blocked
+    if (audioError) toast('Audio isn’t available in this browser. Visuals only.', 5000);
+  });
+}
+function fail(msg) { $('error').textContent = msg; $('error').hidden = $('skip').hidden = false; $('engage').textContent = 'TRY AGAIN'; $('start').classList.add('failed'); }
+function launch() {
+  $('start').classList.add('gone'); $('start').inert = true; $('app').inert = false;
+  if (document.activeElement) document.activeElement.blur();
+  resize(); run(); keepAwake();
+}
+let toastTimer;
+function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), ms); }
+
+// Tilting isn't touching, so without this the screen would dim mid-performance
+async function keepAwake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (_) {} }
+
+$('engage').addEventListener('click', engage);
+$('skip').addEventListener('click', () => { try { initAudio(); } catch (_) {} launch(); startSim(); });
+$('cal').addEventListener('click', () => {
+  calibrate();
+  const b = $('cal'); b.classList.add('done'); b.textContent = 'ZERO SET';
+  clearTimeout(b.t); b.t = setTimeout(() => { b.classList.remove('done'); b.textContent = 'ZERO POSITION'; }, 700);
+});
+$('mode').addEventListener('click', () => {
+  A.quant = !A.quant; A.held = null;
+  $('mode').setAttribute('aria-checked', A.quant); $('scale').disabled = !A.quant;
+  if (!A.quant && A.ctx) { const t = A.ctx.currentTime; A.env.gain.cancelScheduledValues(t); A.env.gain.setTargetAtTime(0.8, t, 0.05); }
+});
+$('scale').addEventListener('click', () => { A.scale = (A.scale + 1) % SCALES.length; A.held = null; $('scale').textContent = SCALES[A.scale].name; });
+$('mute').addEventListener('click', () => {
+  A.muted = !A.muted; applyMute();
+  $('mute').setAttribute('aria-pressed', A.muted); $('mute').textContent = A.muted ? 'MUTED' : 'MUTE SYNTH';
+});
+
+// iOS suspends audio for calls, Siri and tab switches; any tap brings it back
+const wake = () => { if (A.ctx && A.ctx.state !== 'running' && !document.hidden) A.ctx.resume().catch(() => {}); };
+addEventListener('pointerup', wake); addEventListener('touchend', wake);
+document.addEventListener('visibilitychange', () => {
+  if (!A.ctx && !running) return;
+  if (document.hidden) { if (A.ctx) A.ctx.suspend().catch(() => {}); }
+  else { last = performance.now(); wake(); if (running) keepAwake(); }
+});
+
+// No zoom, scroll, or long-press menu
+for (const t of ['gesturestart', 'gesturechange', 'touchmove', 'contextmenu', 'dblclick'])
+  document.addEventListener(t, e => e.preventDefault(), { passive: false });
+
+addEventListener('resize', resize);
+if (window.ResizeObserver) new ResizeObserver(resize).observe($('app'));
+// Rotating the screen swaps the axes, so take a new neutral once it settles
+addEventListener('orientationchange', () => setTimeout(() => { if (S.haveQ) { S.q = S.qRaw.slice(); calibrate(); } }, 350));
+resize();
+})();
+</script>
+</body>
+</html>
