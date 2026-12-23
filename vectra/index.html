@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vectra">
 <meta name="format-detection" content="telephone=no">
-<meta name="build" content="2026-12-23.2">
+<meta name="build" content="2026-12-23.3">
 <meta name="theme-color" content="#05080a">
 <style>
   :root {
@@ -145,6 +145,7 @@
   #speedBox { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; padding-top: 5%; }
   #unit { pointer-events: auto; min-height: 44px; min-width: 88px; font: 700 19px/1 var(--label); letter-spacing: .08em; color: var(--gyro); }
   #spdState { font-size: 12px; color: var(--dim); text-align: center; }
+  #goBar { grid-row: 1; } #gaugeBox { grid-row: 2; } #placeBox { grid-row: 3; } #tripBar { grid-row: 4; } #mapBox { grid-row: 5; } #stats { grid-row: 6; }
   #vDrive.stale #spd { opacity: .3; } #vDrive.stale #spdState { color: var(--g); }
   #placeBox { padding: 11px 12px; }
   #town { font: 700 clamp(30px, 10vw, 46px)/1 var(--label); letter-spacing: .01em; color: var(--wave); overflow-wrap: anywhere; transition: color .6s; }
@@ -188,6 +189,7 @@
   #whereList .btn { height: auto; min-height: 48px; padding: 7px 12px; text-align: left; display: block; width: 100%; min-width: 0; overflow: hidden; } #whereList b { display: block; font: 700 18px/1.15 var(--label); } #whereList span { display: block; font: 12px/1.35 var(--num); letter-spacing: 0; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #whereBtns { display: flex; gap: 7px; } #whereBtns .btn { flex: 1 1 auto; height: 48px; padding: 0 8px; }
   #glass { position: fixed; inset: 0; z-index: 9; background: var(--bg); touch-action: none; } #glassDot { position: absolute; width: 64px; height: 64px; margin: -32px; border-radius: 50%; border: 3px solid var(--gyro); background: radial-gradient(circle, var(--gyro) 0 18%, transparent 22%); box-shadow: 0 0 26px var(--gyro); pointer-events: none; }
+  #glassDot.hit { animation: hit .3s ease-out; } @keyframes hit { 0% { transform: scale(1.7); background: var(--gyro); } }
   #glassText { position: absolute; left: 24px; right: 24px; top: 36%; text-align: center; pointer-events: none; opacity: .85; } #glassText b { font: 700 40px/1 var(--label); } #glassText p { font-size: 13px; margin-top: 6px; } #glassStop { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 12px); height: 44px; width: 120px; }
   @media (max-height: 720px) and (orientation: portrait) { .trip #region { display: none; } #town { font-size: 30px; } #placeBox { padding: 8px 12px; } #road { margin-top: 2px; font-size: 14.5px; } #tripMain { font-size: 16px; -webkit-line-clamp: 1; } }
   @media (max-height: 600px) and (orientation: portrait) { #vDrive #region, .trip #coords { display: none; } #town { font-size: 26px; } }
@@ -255,15 +257,16 @@
 
   /* ---------- lab ---------- */
   #vLab { position: relative; }
-  #labMenu { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 8px; min-height: 0; }
-  .card { text-align: left; padding: 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; min-height: 0; min-width: 0; overflow: hidden; color: var(--text); }
-  .card svg { width: clamp(34px, 8vh, 62px); height: clamp(34px, 8vh, 62px); fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-  .card b { display: block; font: 700 clamp(22px, 3.8vh, 31px)/1 var(--label); letter-spacing: .03em; color: var(--c); } .card span { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.35; color: #a9bfc1; }
+  #labMenu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8px; min-height: 0; }
+  .card { text-align: left; padding: 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; min-height: 0; min-width: 0; overflow: hidden; color: var(--text); }
+  .card svg { width: clamp(28px, 5.6vh, 48px); height: clamp(28px, 5.6vh, 48px); fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .card b { display: block; font: 700 clamp(18px, 2.8vh, 24px)/1 var(--label); letter-spacing: 0; color: var(--c); } .card span { display: block; margin-top: 4px; min-height: 3.6em; font: 400 14px/1.2 var(--label); color: #a9bfc1; }
   #labStage { position: absolute; inset: 0; } #labStage:not([hidden]) { animation: rise .4s cubic-bezier(.16,1,.3,1); }
   #labBack { position: absolute; z-index: 3; top: 8px; left: 8px; height: 42px; }
   #labTop { position: absolute; z-index: 2; top: 13px; right: 13px; text-align: right; font: 700 17px/1.15 var(--label); color: var(--dim); letter-spacing: .04em; pointer-events: none; white-space: pre; }
   #labText { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 80px; text-align: center; pointer-events: none; text-shadow: 0 0 10px var(--bg), 0 0 4px var(--bg); }
   #labText b { display: block; font: 700 clamp(44px, 15vw, 72px)/.95 var(--label); font-variant-numeric: tabular-nums; } #labText span { display: block; margin-top: 6px; font-size: 14px; line-height: 1.4; color: #c3d4d5; }
+  #labIn { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 76px; height: 50px; padding: 0 14px; border: 1px solid var(--dim); border-radius: 10px; background: var(--bg); color: var(--text); font: 700 20px/1 var(--label); text-align: center; -webkit-user-select: text; user-select: text; } #labStage:has(#labIn:not([hidden])) #labText { bottom: 140px; }
   #labGo { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 12px; height: 56px; background: var(--gyro); border-color: var(--gyro); color: var(--bg); font-size: 21px; }
 
   /* ---------- identity ---------- */
@@ -282,12 +285,15 @@
   @media (max-height: 520px) and (orientation: portrait) { #seis { display: none; } #vSynth { grid-template-rows: minmax(0,1fr) 44px 38px 82px; grid-template-areas: "stage" "scope" "read" "ctl"; } .card span { display: none; } }
   @media (orientation: landscape) and (max-height: 560px) {
     #vSynth { grid-template-rows: minmax(0,1fr) minmax(0,1fr) 37px 76px; }
-    #labMenu { grid-template-columns: repeat(3, 1fr); } .card span { display: none; } #labText { bottom: 62px; } #labText b { font-size: 40px; } #labGo { height: 44px; }
+    #labMenu { grid-template-columns: repeat(6, minmax(0, 1fr)); } .card span { display: none; } #labText { bottom: 62px; } #labText b { font-size: 40px; } #labGo { height: 44px; }
     #sheet { gap: 9px; } #sheet h2 { font-size: 30px; } #sheet ol { gap: 7px; }
   }
   @media (prefers-reduced-motion: reduce) { .view.fromR, .view.fromL, #labStage:not([hidden]), #idView, #sheet, #startText { animation: none; } #navInk { transition: opacity .3s; } #cField { transition: opacity .3s; } }
   @media (max-width: 350px) { #sub { display: none !important; } #nav button { font-size: 14px; letter-spacing: .02em; } }
   @media (max-height: 520px) and (orientation: portrait) { #cRite { opacity: .35; } #labNote { font-size: 12.5px; } #labText b { font-size: 38px; } #labText { bottom: 72px; } }
+  @media (max-height: 640px) { .card span { display: none; } }
+  @media (max-width: 350px) { .card { padding: 8px; } .card b { font-size: 16px; } }
+  @media (min-height: 700px) { body.standalone #app { padding-top: calc(env(safe-area-inset-top) + 22px); } }
   /* The free host shows a small badge in the bottom corner. Make room for it until it is closed. */
   body.hosted #app { padding-bottom: max(calc(env(safe-area-inset-bottom) + 8px), 42px); }
   body.hosted #start, body.hosted #idView, body.hosted #sheet { padding-bottom: max(calc(env(safe-area-inset-bottom) + 12px), 46px); }
@@ -377,6 +383,12 @@
 
   <section id="vLab" class="view" hidden aria-label="Experiments">
     <div id="labMenu">
+      <button class="card" data-lab="heart" style="--c:var(--vib)" type="button"><svg viewBox="0 0 48 48"><path d="M24 41S6 30 6 17a9 9 0 0118-3 9 9 0 0118 3c0 13-18 24-18 24z"/><path d="M12 24h7l3-6 4 11 3-5h7"/></svg><div><b>HEART</b><span>Feel your pulse through your chest</span></div></button>
+      <button class="card" data-lab="force" style="--c:var(--wave)" type="button"><svg viewBox="0 0 48 48"><circle cx="24" cy="12" r="7"/><path d="M10 27q14-9 28 0M7 34q17-10 34 0M4 41q20-11 40 0"/></svg><div><b>FORCE</b><span>Move an orb without touching</span></div></button>
+      <button class="card" data-lab="core" style="--c:var(--g)" type="button"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="8"/><path d="M24 4l12 36M36 40l1-7M36 40l-6-3"/></svg><div><b>CORE</b><span>See through the Earth to the far side</span></div></button>
+      <button class="card" data-lab="still" style="--c:#ffd23c" type="button"><svg viewBox="0 0 48 48"><path d="M24 24L6 6M24 24l18-18M24 24L6 42M24 24l18 18M24 14V4M24 34v10M14 24H4M34 24h10"/><circle cx="24" cy="24" r="4"/></svg><div><b>SPEED</b><span>How fast you move while sitting still</span></div></button>
+      <button class="card" data-lab="sound" style="--c:#c79bff" type="button"><svg viewBox="0 0 48 48"><path d="M4 40l7-10 5 5 8-24 7 20 5-7 8 16zM9 20l4-5M37 14l3-5"/></svg><div><b>SOUND</b><span>Turn your voice into mountains</span></div></button>
+      <button class="card" data-lab="whisper" style="--c:var(--gyro)" type="button"><svg viewBox="0 0 48 48"><rect x="5" y="10" width="12" height="28" rx="3"/><rect x="31" y="10" width="12" height="28" rx="3"/><path d="M21 20q3 4 0 8M26 17q5 7 0 14"/></svg><div><b>WHISPER</b><span>Send a word to a phone by sound</span></div></button>
       <button class="card" data-lab="flight" style="--c:var(--gyro)" type="button"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="11"/><path d="M24 20l5 9-5-2-5 2z"/></svg><div><b>FLIGHT</b><span>Steer through the rings by tilting</span></div></button>
       <button class="card" data-lab="sonar" style="--c:var(--wave)" type="button"><svg viewBox="0 0 48 48"><path d="M8 24h4M18 15a13 13 0 010 18M26 9a22 22 0 010 30M42 5v38"/></svg><div><b>SONAR</b><span>Measure a wall using sound, like a bat</span></div></button>
       <button class="card" data-lab="jump" style="--c:var(--g)" type="button"><svg viewBox="0 0 48 48"><path d="M8 43h32M24 36V8M14 18L24 7l10 11"/></svg><div><b>JUMP</b><span>Find out how high you really jump</span></div></button>
@@ -385,7 +397,7 @@
       <button class="card" data-lab="level" style="--c:#ffd23c" type="button"><svg viewBox="0 0 48 48"><rect x="4" y="16" width="40" height="16" rx="8"/><circle cx="24" cy="24" r="5"/><path d="M17 16v16M31 16v16"/></svg><div><b>LEVEL</b><span>Hang a picture perfectly straight</span></div></button>
     </div>
     <div id="labStage" class="panel" hidden><canvas id="cLab"></canvas><button id="labBack" class="btn" type="button">ALL LABS</button><div id="labTop"></div>
-      <div id="labText" role="status"><b id="labBig"></b><span id="labNote"></span></div><button id="labGo" class="btn" type="button"></button></div>
+      <div id="labText" role="status"><b id="labBig"></b><span id="labNote"></span></div><input id="labIn" type="text" maxlength="15" placeholder="Secret word" aria-label="Secret word" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" hidden><button id="labGo" class="btn" type="button"></button></div>
   </section>
 
   <div id="glass" hidden><div id="glassDot"></div><div id="glassText"><b id="glassN"></b><p id="glassMsg" role="status">Tap each glowing dot with a firm fingertip.</p></div><button id="glassStop" class="btn" type="button">STOP</button></div>
@@ -1078,6 +1090,8 @@ function nowPos() {
 }
 function gpsTick(now, dt) {
   const age = (now - G.at) / 1000;
+  // Clocks run faster up high and slower at speed (Einstein, 1905 and 1915). Billionths of a second, but real.
+  if (goMode === 'air' && G.fix && G.v > 45) G.warp = (G.warp || 0) + dt * (GRAV * Math.max(0, G.alt || 0) - (G.v * G.v + 2 * G.v * 465 * Math.cos(G.fix.lat * RAD) * Math.sin((G.head || 0) * RAD)) / 2) / 8.98755e7;
   // iOS can silently stop sending fixes after a call or app switch, so restart the watch
   if (G.wanted && G.id !== null && age > (goMode === 'air' ? 60 : 25) && !document.hidden) { const at = G.at; stopGps(); startGps(); if (G.fix) { G.at = at; G.retry = now; } }
   G.stale = !G.fix || age > (G.v < 1 ? 15 : 5);
@@ -1193,8 +1207,9 @@ function drawRoads(v, dt) {
   x.lineJoin = x.lineCap = 'round';
   for (const c of ['service', 'minor', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway']) { x.strokeStyle = { service: '#24414b', minor: '#39616e', tertiary: '#4d8494', secondary: '#4d8494' }[c] || '#ff8a2b'; x.lineWidth = Math.max(WIDTH[c], WIDTH[c] * 0.28 / s); for (const t of all) if (t.roads[c]) x.stroke(t.roads[c]); }
   if (R && R.o === M.o) { x.strokeStyle = ACC; x.globalAlpha = 0.25; x.lineWidth = Math.max(18, 12 / s); x.stroke(R.path); x.globalAlpha = 1; x.lineWidth = Math.max(5, 4 / s); x.stroke(R.path); }
-  if (G.trail.length > 1) { x.beginPath(); G.trail.forEach((p, i) => { const q = xy(p.lat, p.lon); i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); }); x.strokeStyle = '#fff'; x.globalAlpha = 0.35; x.lineWidth = 1.6 / s; x.stroke(); x.globalAlpha = 1; }
+  if (G.trail.length > 1) { x.beginPath(); G.trail.forEach((p, i) => { const q = xy(p.lat, p.lon); i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); }); const last = xy(pos.lat, pos.lon); x.lineTo(last[0] + M.off[0], last[1] + M.off[1]); x.strokeStyle = R ? '#fff' : ACC; x.globalAlpha = R ? 0.35 : 0.22; x.lineWidth = (R ? 1.6 : 11) / s; x.stroke(); if (!R) { x.globalAlpha = 1; x.lineWidth = 3.5 / s; x.stroke(); } x.globalAlpha = 1; }
   x.restore();
+  if (G.head !== null && !R) { x.save(); x.strokeStyle = '#fff'; x.globalAlpha = 0.5; x.lineWidth = 1.5; x.setLineDash([3, 7]); x.beginPath(); x.moveTo(mx, my - 20); x.lineTo(mx, 26); x.stroke(); x.restore(); }   // the way you're pointing
   x.save(); x.translate(mx, my); x.fillStyle = ACC; x.globalAlpha = 0.18; x.beginPath(); x.arc(0, 0, 21, 0, 7); x.fill(); x.globalAlpha = 1; x.fillStyle = '#fff'; x.strokeStyle = '#05080a'; x.lineWidth = 2; x.beginPath();
   if (G.head === null) x.arc(0, 0, 6, 0, 7); else { x.moveTo(0, -13); x.lineTo(9, 10); x.lineTo(0, 5); x.lineTo(-9, 10); x.closePath(); } x.stroke(); x.fill(); x.restore();
   return all.length;
@@ -1368,7 +1383,7 @@ function drawDrive(now) {
   else {
     const m = views.cMap, y = m.x; y.clearRect(0, 0, m.w, m.h); let drew = 0;
     if (m.w && m.h && G.fix && Map2.o) drew = drawRoads(m, dt);
-    setText('mapTag', !G.fix ? 'MAP' : drew ? (Map2.on ? 'LOCKED TO ROAD' : 'LIVE MAP') : navigator.onLine === false ? 'NO INTERNET: TRAIL ONLY' : 'LOADING MAP'); setText('mapScale', '');
+    setText('mapTag', !G.fix ? 'MAP' : drew ? (Map2.on ? 'LOCKED TO ROAD' : 'LIVE MAP') : navigator.onLine === false ? 'NO INTERNET: TRAIL ONLY' : now - (Map2.dry = Map2.dry || now) > 12000 ? 'NO ROADS YET: TRAIL ONLY' : 'LOADING MAP'); if (drew) Map2.dry = 0; setText('mapScale', '');
   }
   if (now - G.textAt < 100) return; G.textAt = now;
   const T = Trips[goMode], est = air && G.stale && G.fix && G.v > 50, age = (now - G.at) / 1000;
@@ -1393,7 +1408,7 @@ function drawDrive(now) {
     if (first) { const total = T.from ? Math.max(metres(T.from, T), T.left) : T.left, k = total ? 1 - T.left / total : 1, land = Date.now() + T.eta * 1000; tripBar((T.from ? T.from.n : '') + ' → ' + (T.code || T.name), Math.round(k * 100) + '%', k);
       pages.push([['TO GO', howFar(T.left)], ['TIME LEFT', '~' + span(T.eta)], ['LANDS', T.eta ? clock(land, T.tz) : 'Here'], ['TIME THERE', clock(Date.now(), T.tz)], Air.sunset ? [Air.sunset[0], span(Air.sunset[1])] : ['SUN', sa > 0 ? 'Up' : 'Down'], ['FLOWN', howFar(total - T.left)]]); }
     pages.push([head, ['CLIMB', up], ['OUTSIDE', '~' + Math.round(mph ? c * 1.8 + 32 : c) + (mph ? '°F' : '°C')], ['HORIZON', howFar(3780 * Math.sqrt(alt))], ['SUN', sa < -2 ? 'Set' : sa > 75 ? 'Overhead' : sideOf(sb).replace('on the ', '').replace('to the ', '').replace('straight ', '').replace(' you', '')], Air.sunset ? [Air.sunset[0], span(Air.sunset[1])] : ['SUN', '--']],
-      [['TOP SPEED', String(Math.round(unitV(G.max)))], ['HIGHEST', G.top === null ? '--' : high(G.top)], ['PLACES', String(Air.seen.length)], ['TRAVELLED', howFar(G.dist)], ['WATCHING', span(secs)], err]);
+      [['TOP SPEED', String(Math.round(unitV(G.max)))], ['HIGHEST', G.top === null ? '--' : high(G.top)], ['PLACES', String(Air.seen.length)], ['TRAVELLED', howFar(G.dist)], ['TIME WARP', (G.warp || 0) < 0 ? '−' + Math.abs(G.warp).toFixed(1) + ' ns' : '+' + (G.warp || 0).toFixed(1) + ' ns'], err]);
   } else {
     if (first) { const [arrow, words] = turnText(T), k = clamp(1 - T.left / Math.max(T.len0 || 1, T.left), 0, 1); tripBar(arrow + ' ' + words, '', k);
       pages.push([['TO GO', howFar(T.left)], ['TIME LEFT', span(T.eta)], ['ARRIVE', clock(Date.now() + T.eta * 1000)], ['DRIVEN', Math.round(k * 100) + '%'], ['STOPPED', span(G.stopped)], ['AVERAGE', G.moving > 20 ? String(Math.round(unitV(G.dist / (G.moving + G.stopped)))) : '--']]); }
@@ -1494,12 +1509,18 @@ function bodyTurn(q, now) {           // angular velocity in phone axes, from su
   }
   B.qPrev = q; B.qAt = now;
 }
+// Gentle taps count too: while you're being taught, it listens harder the longer it hears nothing
+function trip(now) {
+  if (Teach.on && !Teach.glass) Teach.sens = Math.min(Teach.sens, clamp(1 - (now - Teach.at - 2500) / 6000, 0.3, 1));
+  const full = Mic.on ? Math.max(0.4, B.rms * 4) : Math.max(0.8, G.v > 1 ? B.rms * 6 : Math.min(B.rms * 6, 1.8));
+  return Math.max(full * Teach.sens, Math.min(full, Math.max(0.16, B.rms * 2.6)));
+}
 function bodyJolt(h, now, dt) {
   const m = Math.hypot(...h);
   B.buf.push({ t: now, h, r: S.rot || B.turn.map(v => v * DEG) }); if (B.buf.length > 40) B.buf.shift();
   if (B.ev) { if (m > B.ev.peak) { B.ev.peak = m; if (now - B.ev.t < 45) B.ev.f = h; } if (now - B.ev.t > 130) endTap(now); return; }
   // With the mic on, a jolt also has to make a sound, so lighter taps can count
-  if (m > (Mic.on ? Math.max(0.4, B.rms * 4) : Math.max(0.8, G.v > 1 ? B.rms * 6 : Math.min(B.rms * 6, 1.8))) && now - B.last > 280 && B.calm < 0.9) { B.ev = { t: now, f: h, peak: m }; return; }
+  if (m > trip(now) && now - B.last > 280 && B.calm < 0.9) { B.ev = { t: now, f: h, peak: m }; return; }
   if (now - B.last < 280) return;
   B.rms = lerp(B.rms, m, ease(dt, 0.35));
   B.base = Math.max(0.012, lerp(B.base, B.rms, ease(dt, B.rms < B.base ? 0.6 : 25)));   // your relaxed hold
@@ -1512,7 +1533,7 @@ function endTap(now) {
   const tail = B.buf.filter(b => b.t > ev.t + 85).map(b => Math.hypot(...b.h)); if (tail.length > 1 && tail.reduce((a, b) => a + b, 0) / tail.length > ev.peak * 0.55) return;
   const sound = Mic.on ? tapSound() : null;
   // Moved but no knock: a bump, or a tap drowned out by noise. Only a sharp jolt still counts.
-  if (Mic.on && !sound && (ev.peak < Math.max(0.9, B.rms * 7) || Teach.on && Teach.miss++ < 2)) {
+  if (Mic.on && !sound && (ev.peak < Math.max(0.9, B.rms * 7) * Teach.sens || Teach.on && Teach.miss++ < 2)) {
     if (Teach.on) tapHelp('Didn’t hear that. Tap a little harder.'); return; }           // after two misses, teach by motion alone
   const f = B.lastTap = { m: tapMotion(ev.t), s: sound, q: tapShape(ev.t), t: now };
   if (Teach.on) return teachTap(f, now);
@@ -1540,9 +1561,9 @@ function endTap(now) {
 const ZONES = [['Back, high', 0, .66], ['Back, middle', 0, 0], ['Back, low', 0, -.66], ['Left edge', -1, 0], ['Right edge', 1, 0], ['Top edge', 0, 1], ['Bottom edge', 0, -1]]
   .map(z => ({ name: z[0], u: z[1], v: z[2] }));
 const GLASS = []; for (const v of [.78, .26, -.26, -.7]) for (const u of [-.65, 0, .65]) GLASS.push({ u, v });
-const LESSON = []; for (const [z, v] of [[0, .66], [1, 0], [2, -.66]]) for (const u of [-.6, 0, .6]) LESSON.push({ z, u, v, n: 4 }); for (const z of [3, 4, 5, 6]) LESSON.push({ z, u: ZONES[z].u, v: ZONES[z].v, n: 5 });
+const LESSON = []; for (const [z, v] of [[0, .66], [1, 0], [2, -.66]]) for (const u of [-.6, 0, .6]) LESSON.push({ z, u, v, n: 3 }); for (const z of [3, 4, 5, 6]) LESSON.push({ z, u: ZONES[z].u, v: ZONES[z].v, n: 3 });
 const BACKS = LESSON.reduce((a, l) => a + l.n, 0);
-const Mic = { on: false }, Teach = { on: false, glass: false, k: 0, data: [], full: null, motion: null, miss: 0 }, Spot = { on: null };
+const Mic = { on: false }, Teach = { on: false, glass: false, k: 0, data: [], full: null, motion: null, miss: 0, at: 0, sens: 1 }, Spot = { on: null };
 const lesson = () => { let k = Teach.k; for (const l of LESSON) { if (k < l.n) return { ...l, left: l.n - k }; k -= l.n; } return null; };
 const zoneNames = z => z.length === 1 ? ZONES[z[0]].name : z.every(i => i < 3) ? (z.length === 3 ? 'Back' : 'Back, ' + z.map(i => ZONES[i].name.slice(6)).join(' or ')) : z.map(i => ZONES[i].name).join(' or ');
 // How far off, in your units: a phone is about 7.2 by 14.9 cm
@@ -1726,7 +1747,7 @@ async function teachStart() {
   if (!S.live || !S.haveMotion) return tapHelp('This needs a phone with motion sensors.');
   $('teach').disabled = true; await micOn(); $('teach').disabled = false;
   if (tab !== 'touch') return;
-  Teach.kept = Teach.data; Teach.data = []; B.lastTap = null; Teach.on = Teach.glass = true; Teach.k = 0; Teach.miss = 0; Teach.next = performance.now() + 500; B.taps = []; glassShow(); tapHelp();
+  Teach.kept = Teach.data; Teach.data = []; B.lastTap = null; Teach.on = Teach.glass = true; Teach.sens = 1; Teach.k = 0; Teach.miss = 0; Teach.next = performance.now() + 500; B.taps = []; glassShow(); tapHelp();
 }
 function teachStop() {                                        // keep the glass round if it's finished, otherwise put the old lessons back
   const done = !Teach.glass; Teach.on = Teach.glass = false; $('glass').hidden = true;
@@ -1736,20 +1757,22 @@ function glassShow() {
   $('glass').hidden = false; const g = GLASS[Teach.k]; $('glassDot').style.left = (g.u + 1) * 50 + '%'; $('glassDot').style.top = (1 - g.v) * 50 + '%'; $('glassN').textContent = `${Teach.k} of ${GLASS.length}`;
 }
 $('glass').addEventListener('pointerdown', e => {
-  if (e.target === $('glassStop')) return; const now = performance.now(); if (!Teach.glass || now < Teach.next) return; Teach.next = now + 420;
+  if (e.target === $('glassStop')) return; const now = performance.now(); if (!Teach.glass || now < Teach.next) return; Teach.next = now + 260; const d = $('glassDot'); d.classList.remove('hit'); void d.offsetWidth; d.classList.add('hit');
   const u = e.clientX / innerWidth * 2 - 1, v = 1 - e.clientY / innerHeight * 2;
   setTimeout(() => {
     if (!Teach.glass) return; const w = B.buf.filter(b => b.t > now - 60 && b.t < now + 125), pk = Math.max(0, ...w.map(b => Math.hypot(...b.h)));
-    if (pk < Math.max(0.3, B.rms * 3)) { $('glassMsg').textContent = 'Harder. Give it a proper knock.'; return; }
-    const q = tapShape(now, -1); if (!q) return; $('glassMsg').textContent = 'Tap each glowing dot with a firm fingertip.'; Teach.data.push({ z: -1, u, v, q }); Teach.k++; pulse = 0.2;
-    if (Teach.k === GLASS.length) { Teach.glass = false; Teach.k = 0; $('glass').hidden = true; B.last = performance.now() + 900; B.touchAt = performance.now() + 400; tapHelp(); } else glassShow();
+    // Every touch moves you on. Only a tap the motion sensor could feel is worth learning from.
+    const q = pk > Math.max(0.12, B.rms * 1.6) && tapShape(now, -1); if (q) Teach.data.push({ z: -1, u, v, q });
+    $('glassMsg').textContent = q ? 'Tap each glowing dot with a firm fingertip.' : 'Got it. A firmer tap teaches it more.'; Teach.k++; Teach.at = now; pulse = 0.2;
+    if (Teach.k === GLASS.length) { Teach.glass = false; Teach.k = 0; $('glass').hidden = true; B.last = performance.now() + 900; B.touchAt = performance.now() + 400; Teach.at = performance.now() + 1500; toast('Now the back. Hold it normally and tap behind the dot.', 3500); tapHelp(); } else glassShow();
   }, 150);
 });
+$('cBody').addEventListener('pointerdown', () => { if (Teach.on && !Teach.glass) toast('That’s the screen. Turn your finger round and tap the BACK of the phone, behind the dot.', 3500); });
 $('glassStop').addEventListener('click', teachStop);
 function teachTap(f, now) {
-  const l = lesson(); Teach.data.push({ z: l.z, u: l.u, v: l.v, m: f.m, s: f.s, q: f.q }); Teach.k++; B.taps.push({ u: l.u, v: l.v, err: 0.4, t: now - 1200 }); pulse = 0.25;
+  const l = lesson(); Teach.data.push({ z: l.z, u: l.u, v: l.v, m: f.m, s: f.s, q: f.q }); Teach.k++; Teach.at = now; B.taps.push({ u: l.u, v: l.v, err: 0.4, t: now - 1200 }); pulse = 0.25;
   if (l.left === 1) B.last = now + 800;                                                  // time to move your finger
-  if (Teach.k === BACKS) { Teach.on = false; keepTaps(); }
+  if (Teach.k === BACKS) { Teach.on = false; save('sens', Teach.sens); keepTaps(); }
   tapHelp();
 }
 function tapHelp(msg) {
@@ -1762,7 +1785,7 @@ function tapHelp(msg) {
   else if (O) h.textContent = 'Learned from the glass only. TEACH AGAIN and do the back too for a better dot. Or fix it: touch the picture where you really tapped.';
   else h.textContent = 'Tap the back and watch the dot. It’s guessing until you TEACH IT, which takes about a minute. The mic listens for the knock, and the sound never leaves your phone.';
 }
-function openTouch() { tapHelp(); if (Teach.full || Spot.full) micOn().then(() => tapHelp()); }
+function openTouch() { if (!Teach.on) Teach.sens = load('sens', 1); tapHelp(); if (Teach.full || Spot.full) micOn().then(() => tapHelp()); }
 $('teach').addEventListener('click', teachStart);
 $('copyTaps').addEventListener('click', () => {               // measurements only, no audio
   const round = a => a && a.map(v => +v.toFixed(2)), text = JSON.stringify({ v: 3, err: Spot.on && +Spot.on.err.toFixed(2), blind: Spot.on && +Spot.on.blind.toFixed(2), sound: Spot.on === Spot.full, data: Teach.data.map(r => [r.z, r.u, r.v, round(r.q), round(r.m), round(r.s)]) });
@@ -2131,7 +2154,7 @@ const LABS = {
       if (mag < 4) { if (!this.t0) this.t0 = now; }
       else if (this.t0) { const t = (now - this.t0) / 1000; this.t0 = 0; if (t < 0.18) return; this.st = 2;
         if (t > 1.05) return labSay('TOO LONG', 'That was more of a fall than a jump. Keep hold of the phone!');
-        const cm = Math.round(GRAV * t * t / 8 * 100); this.h = cm; const nb = best('jump', cm, ' cm'); labSay(mph ? (cm / 2.54).toFixed(1) + ' IN' : cm + ' CM', `${(t * 1000).toFixed(0)} ms in the air.` + (nb ? ' New record!' : '')); bell(74, 0.3); bell(81, 0.3, 0.12); $('labGo').textContent = 'AGAIN'; }
+        const cm = Math.round(GRAV * t * t / 8 * 100); this.h = cm; const nb = best('jump', cm, ' cm'); labSay(mph ? (cm / 2.54).toFixed(1) + ' IN' : cm + ' CM', `${(t * 1000).toFixed(0)} ms in the air.` + ` On the Moon that’s ${mph ? (cm * 6.05 / 30.48).toFixed(1) + ' ft' : (cm * 6.05 / 100).toFixed(1) + ' m'}.` + (nb ? ' New record!' : '')); bell(74, 0.3); bell(81, 0.3, 0.12); $('labGo').textContent = 'AGAIN'; }
     },
     tick(dt, now, x, w, h) { this.a = lerp(this.a || 0, this.st === 2 ? this.h || 0 : 0, ease(dt, 0.25)); const base = h * 0.62, s = (base - 84) / 80; x.strokeStyle = '#1c2a30'; x.fillStyle = '#7f979c'; x.font = '12px ui-monospace, Menlo, monospace'; for (let c = 0; c <= 80; c += 20) { x.beginPath(); x.moveTo(58, base - c * s); x.lineTo(w - 20, base - c * s); x.stroke(); x.fillText(mph ? Math.round(c / 2.54) + 'in' : c + 'cm', 14, base - c * s + 4); } const y = base - Math.min(this.a, 80) * s, bob = this.st === 1 ? Math.abs(Math.sin(now / 260)) * 10 : 0; x.beginPath(); x.moveTo(w / 2, base); x.lineTo(w / 2, y); glow(x, '#ff8a2b', 3); x.fillStyle = '#ff8a2b'; x.beginPath(); x.arc(w / 2, y - 12 - bob, 12, 0, 7); x.fill(); } },
   tuner: { go: 'LISTEN', mic: true, open() { this.c = 0; this.f = 0; this.at = 0; $('labTop').textContent = ''; labSay('TUNER', 'Hum, whistle, or play one string at a time.'); },
@@ -2160,11 +2183,117 @@ const LABS = {
       if (flat) { a = Math.acos(clamp(Math.abs(u[2]), -1, 1)) * DEG; const R = Math.min(w, h) * 0.32, k = clamp(1, 0, 1), ok = a < 0.5; for (const f of [0.18, 0.55, 1]) { x.beginPath(); x.arc(cx, cy, R * f, 0, 7); x.strokeStyle = f < 0.2 ? ACC : '#2b3f46'; x.lineWidth = 2; x.stroke(); } const s = R / Math.sin(15 * RAD) * k, bx = clamp(u[0] * s, -R, R), by = clamp(-u[1] * s, -R, R); x.beginPath(); x.arc(cx + bx, cy + by, R * 0.15, 0, 7); x.fillStyle = ok ? ACC : '#ffd23c'; x.fill(); labSay(undefined, 'Lying flat. Centre the bubble.'); }
       else { a = Math.atan2(u[0], u[1]) * DEG; const near = Math.round(a / 90) * 90; const off = a - near, L = Math.hypot(w, h); x.save(); x.translate(cx, cy); x.rotate(-a * RAD); x.fillStyle = Math.abs(off) < 0.5 ? ACC : '#ffd23c'; x.globalAlpha = 0.16; x.fillRect(-L, 0, L * 2, L * 2); x.globalAlpha = 1; x.fillRect(-L, -1.5, L * 2, 3); x.restore(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx - 70, cy); x.lineTo(cx - 22, cy); x.moveTo(cx + 22, cy); x.lineTo(cx + 70, cy); x.stroke(); a = Math.abs(off); labSay(undefined, 'Rest an edge on the thing you’re straightening.'); }
       labSay(a.toFixed(1) + '°'); const ok = a < 0.4; if (ok && !this.ok) bell(81, 0.2); this.ok = ok || (this.ok && a < 0.9);
-    } }
+    } },
+  /* ---------- six more: real physics, all worked out on the phone ---------- */
+  heart: { go: 'BEGIN', open() { this.on = false; this.b = []; this.got = []; this.bpm = 0; $('labTop').textContent = ''; labSay('HEARTBEAT', 'Lie on your back. Rest the phone flat on your chest, screen up. It can feel each beat.'); },
+    press() { this.on = true; this.dull = 0; this.b = []; this.got = []; this.bpm = 0; this.at = 0; labSay('FEELING', 'Breathe gently and don’t talk. This takes about 12 seconds.'); $('labGo').hidden = true; },
+    motion(mag, now) { if (this.on) { this.b.push([now, mag]); while (this.b.length && this.b[0][0] < now - 11000) this.b.shift(); } },
+    read() {                                                    // the chest thumps twice per beat, so look for the rhythm, not the thumps
+      const b = this.b; if (b.length < 200 || b[b.length-1][0] - b[0][0] < 8000) return null;
+      const fs = 50, t0 = b[0][0], n = Math.floor((b[b.length-1][0] - t0) / 1000 * fs), v = new Float32Array(n); let j = 0;
+      for (let i = 0; i < n; i++) { const t = t0 + i * 1000 / fs; while (j < b.length - 2 && b[j+1][0] < t) j++; const p = b[j], q = b[j+1]; v[i] = lerp(p[1], q[1], clamp((t - p[0]) / (q[0] - p[0] || 1), 0, 1)); }
+      const smooth = (a, r) => a.map((_, i) => { let s = 0, c = 0; for (let k = Math.max(0, i - r); k <= Math.min(n - 1, i + r); k++) { s += a[k]; c++; } return s / c; });
+      const slow = smooth(v, 4), hp = v.map((q, i) => q - slow[i]); if (hp.slice(-150).some(q => Math.abs(q) > 1.6)) return { moved: true };
+      let e = smooth(hp.map(q => Math.min(q * q, 0.2)), 3); const base = smooth(e, 40); e = e.map((q, i) => q - base[i]); let e0 = 0; for (const q of e) e0 += q * q;
+      const lo = Math.round(fs * 0.4), hi = Math.round(fs * 1.45), top = hi * 3 + 4, r = new Float32Array(top + 1), sc = new Float32Array(hi + 2); let mx = 0;
+      for (let l = lo - 1; l <= top; l++) { let s = 0; for (let i = 0; i + l < n; i++) s += e[i] * e[i+l]; r[l] = s / (e0 || 1) * n / (n - l); }
+      const near = (l, k) => Math.max(...r.slice(l - k, l + k + 1));                   // a real pulse also lines up two and three beats later
+      for (let l = lo; l <= hi; l++) { sc[l] = Math.min(r[l], 0.9) + near(l * 2, 1) + near(l * 3, 2); mx = Math.max(mx, sc[l]); }
+      let l = lo + 1; while (l < hi && !(sc[l] > mx * 0.86 && sc[l] >= sc[l-1] && sc[l] >= sc[l+1])) l++;
+      const p1 = r[l], p2 = near(l * 2, 2), p3 = near(l * 3, 3); if (p1 < 0.3 || p2 < 0.24 || p1 + p2 + p3 < 0.95) return { weak: true };
+      const d = r[l-1] - 2 * r[l] + r[l+1], L = l + (d ? clamp(0.5 * (r[l-1] - r[l+1]) / d, -1, 1) : 0); return { bpm: 60 * fs / L };
+    },
+    tick(dt, now, x, w, h) {
+      const mid = h * 0.36; if (this.on && now - (this.at || 0) > 600) { this.at = now; const r = this.read();
+        if (r && r.moved) { this.got = []; if (!this.bpm) labSay('HOLD STILL', 'I felt a movement. Settle and breathe gently.'); }
+        else if (r && r.weak) { this.got.shift(); this.dull = (this.dull || 0) + 1; if (!this.bpm && this.dull > 12) labSay('TOO FAINT', 'Slide it a little to the left of your breastbone, flat on thin clothing.'); }
+        else if (r) { this.got.push(r.bpm); if (this.got.length > 6) this.got.shift(); const s = this.got.slice().sort((a, b) => a - b), m = s[s.length >> 1]; if (s.length >= 5 && s[s.length-1] - s[0] < 7) { this.bpm = m; labSay(Math.round(m) + ' BPM', 'Felt through your chest, with no watch. For fun, not a medical reading.'); } } }
+      const rate = this.bpm || (this.on ? 0 : 60), ph = rate ? (now / 60000 * rate) % 1 : 0, beat = rate ? Math.exp(-ph * 7) + 0.6 * Math.exp(-Math.abs(ph - 0.28) * 16) : 0, R = Math.min(w * 0.2, h * 0.13) * (1 + beat * 0.16);
+      x.save(); x.translate(w / 2, mid - h * 0.07); x.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * 2 * Math.PI, px = 16 * Math.sin(a) ** 3 / 16 * R, py = -(13 * Math.cos(a) - 5 * Math.cos(2*a) - 2 * Math.cos(3*a) - Math.cos(4*a)) / 16 * R; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.fillStyle = '#ff3d7f'; x.globalAlpha = 0.12 + beat * 0.3; x.fill(); x.globalAlpha = 1; glow(x, '#ff3d7f', 2.4); x.restore();
+      if (this.on && this.b.length > 20) { const b = this.b, end = b[b.length-1][0], y0 = h * 0.52; let av = b[0][1]; x.beginPath(); b.forEach(([t, m], i) => { av += (m - av) * 0.15; const px = w - (end - t) / 6000 * w, py = y0 - clamp((m - av) * 130, -h * 0.07, h * 0.07); i ? x.lineTo(px, py) : x.moveTo(px, py); }); glow(x, '#ff3d7f', 1.5); }
+    } },
+  force: { go: 'BEGIN', mic: true, open() { this.close(); this.z = 0; this.v = 0; this.k = 0; this.hist = []; $('labTop').textContent = ''; labSay('FORCE', 'Lay the phone on a table and move the orb without touching it. Volume up. It uses a very high tone that children and pets may hear.'); },
+    async press() {
+      if (!await micOn()) return labSay('NO MIC', 'It listens to its own sound bouncing off your hand.'); if (Lab.cur !== this) return;
+      const c = A.ctx, o = c.createOscillator(), g = c.createGain(), an = c.createAnalyser(); this.f = Math.min(18600, c.sampleRate / 2 - 2500); o.frequency.value = this.f; g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(0.3, c.currentTime + 0.3); o.connect(g); g.connect(c.destination); o.start();
+      an.fftSize = 8192; an.smoothingTimeConstant = 0; Mic.src.connect(an); Object.assign(this, { o, g, an, buf: new Float32Array(4096), t0: performance.now(), base: null, z: 0, v: 0, moved: false }); $('labGo').hidden = true; labSay('WAIT', 'Keep your hand away for two seconds.');
+    },
+    close() { if (this.o) { const t = A.ctx.currentTime; this.g.gain.cancelScheduledValues(t); this.g.gain.setTargetAtTime(0, t, 0.02); this.o.stop(t + 0.15); this.an.disconnect(); this.o = null; } },
+    tick(dt, now, x, w, h) {
+      if (this.o && Mic.on) {
+        this.an.getFloatFrequencyData(this.buf); const hz = A.ctx.sampleRate / 8192, kc = Math.round(this.f / hz), amp = i => Math.pow(10, clamp(this.buf[i], -160, 0) / 20); let up = 0, dn = 0, car = 0;
+        for (let i = -2; i <= 2; i++) car = Math.max(car, amp(kc + i)); for (let i = 5; i <= 34; i++) { up += amp(kc + i); dn += amp(kc - i); }
+        const age = now - this.t0; if (age > 700 && age < 2200) this.base = this.base ? [lerp(this.base[0], up, 0.08), lerp(this.base[1], dn, 0.08)] : [up, dn];
+        if (age > 2200 && this.base) {                          // a hand coming closer squashes the echo to a higher pitch, going away stretches it
+          if (car < 1e-5 || car * 3 < up) labSay('CAN’T HEAR IT', 'Turn the volume up. Some phones can’t play or hear a tone this high.');
+          else { const U = Math.max(0, up - this.base[0] * 1.5), D = Math.max(0, dn - this.base[1] * 1.5), s = (U - D) / (U + D + this.base[0] + car * 0.004); this.k = lerp(this.k, Math.abs(s) > 0.12 ? s : 0, 0.3); if (Math.abs(this.k) > 0.3) this.moved = true; labSay(this.k > 0.15 ? 'PUSH' : this.k < -0.15 ? 'PULL' : 'READY', this.moved ? 'It hears the pitch of its own echo change as your hand moves.' : 'Push your palm towards the screen, then pull it away.');
+            this.base[0] = lerp(this.base[0], Math.min(up, this.base[0] * 1.3), 0.002); this.base[1] = lerp(this.base[1], Math.min(dn, this.base[1] * 1.3), 0.002); }
+          this.v += (this.k * 9 - this.z * 5 - this.v * 2.2) * dt; this.z = clamp(this.z + this.v * dt, -1, 1);
+        } }
+      const cx = w / 2, cy = h * 0.4, d = 1 + this.z * 0.75, R = Math.min(w, h) * 0.2 / d; x.lineWidth = 1; for (let i = 1; i <= 7; i++) { const q = Math.min(w, h) * 0.085 * i, near = Math.abs(this.k); x.strokeStyle = this.k < 0 ? '#ff8a2b' : '#37e0ff'; x.globalAlpha = clamp(0.1 + near * (0.6 + 0.4 * Math.sin(now / 60 * (this.k < 0 ? 1 : -1) + i)), 0.08, 0.9); x.beginPath(); x.arc(cx, cy, q, 0, 7); x.stroke(); }
+      const g = x.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, ACC); g.addColorStop(1, '#05080a'); x.globalAlpha = 1; x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill();
+    } },
+  core: { go: '', open() { $('labTop').textContent = ''; startGps(); loadWorld(); this.at = 0; this.t = null; labSay('CORE', 'Point the back of the phone at the ground.'); },
+    tick(dt, now, x, w, h) {
+      skyPlace(); const m = qMat(S.q), t = (K.north || 0) * RAD + K.nudge, e = -(m[2] * Math.cos(t) - m[5] * Math.sin(t)), n = -(m[2] * Math.sin(t) + m[5] * Math.cos(t)), u = -m[8], dip = Math.asin(clamp(-u, -1, 1)), az = (Math.atan2(e, n) * DEG + 360) % 360, RE = 6371;
+      const cx = w / 2, cy = h * 0.37, R = Math.min(w * 0.4, h * 0.27); this.d = lerp(this.d === undefined ? dip : this.d, dip, ease(dt, 0.12)); const a = Math.max(0, this.d);
+      for (const [r, ink] of [[1, '#2a1206'], [0.546, '#7a2c08'], [0.191, '#ffb347']]) { x.fillStyle = ink; x.beginPath(); x.arc(cx, cy, R * r, 0, 7); x.fill(); } x.beginPath(); x.arc(cx, cy, R, 0, 7); glow(x, '#37e0ff', 1.6);
+      const s = e >= 0 ? 1 : -1, ex = cx + s * Math.sin(2 * a) * R, ey = cy - Math.cos(2 * a) * R; if (a > 0.01) { x.beginPath(); x.moveTo(cx, cy - R); x.lineTo(ex, ey); glow(x, ACC, 2.5); const q = (now / 1600) % 1; x.fillStyle = '#fff'; x.beginPath(); x.arc(lerp(cx, ex, q), lerp(cy - R, ey, q), 4, 0, 7); x.fill(); x.fillStyle = ACC; x.beginPath(); x.arc(ex, ey, 7, 0, 7); x.fill(); }
+      x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, cy - R, 6, 0, 7); x.fill(); x.font = '700 14px "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.fillText('YOU', cx, cy - R - 11); x.textAlign = 'left';
+      if (now - this.at < 220) return; this.at = now;
+      if (!World.d) return labSay('CORE', World.fail ? 'The world map isn’t saved yet. Open Vectra once with internet.' : 'Unrolling the world.');
+      if (dip < 0.02) return labSay('AIM LOWER', 'Point the back of the phone at the ground. Straight down is the far side of the world.');
+      if (K.north === null && dip < 1.35) return labSay('FIND NORTH', 'Lay the phone flat for a second so the compass can settle.');
+      const p = travel({ lat: K.lat, lon: K.lon }, az, 2 * dip * RE * 1000), at = placeAt(p), c = cityNear(p, 400000), L = 2 * RE * Math.sin(dip), low = RE * Math.cos(dip), via = low < 1220 ? 'through the solid iron heart of the Earth' : low < 3480 ? 'through an ocean of molten iron' : low < 6336 ? 'through hot rock' : 'just under the ground';
+      this.p = p; labSay(at ? at.n.toUpperCase() : 'OPEN COAST', `${c ? 'Near ' + c.n + '. ' : ''}${far(L)} in a straight line, ${via}. Fall down a tunnel that way and you’d pop out in about 40 minutes.${K.approx ? ' Rough: waiting for GPS.' : ''}`);
+    } },
+  still: { go: 'ZOOM OUT', open() { this.i = 0; this.d = 0; startGps(); if (!this.st) this.st = Array.from({ length: 170 }, () => [Math.random() * 6.283, Math.random(), Math.random()]); this.press(); this.i = 0; this.d = 0; },
+    press() { this.i = (this.i + 1) % 4; this.d = 0; pulse = 0.25; },
+    tick(dt, now, x, w, h) {
+      skyPlace(); if (!this.sun || now - this.sunAt > 60000) { this.sunAt = now; this.sun = skyBodies(Date.now() / 86400000 + 2440587.5, K.lat, K.lon)[0].r; }
+      const V = [[0.4651 * Math.cos(K.lat * RAD), 'the middle of the Earth', 'The ground is carrying you round.'], [29.785 * Math.sqrt(2 / this.sun - 1), 'the Sun', 'That’s today’s speed. It’s fastest in early January.'], [230, 'the middle of the Milky Way', 'One lap takes about 230 million years.'], [370, 'the oldest light in the universe', 'The closest thing there is to standing still.']][this.i], kmh = V[0] * 3600; this.d += V[0] * dt; this.s = lerp(this.s || 0, 0.12 + this.i * 0.32, ease(dt, 0.5));
+      const cx = w / 2, cy = h * 0.36, L = Math.hypot(w, h) * 0.6; x.lineCap = 'round'; for (const s of this.st) { s[2] = (s[2] + dt * this.s * (0.3 + s[1])) % 1; const z = s[2] * s[2], r = 12 + z * L, len = 2 + this.s * 90 * z; x.globalAlpha = Math.min(1, s[2] * 1.5); x.strokeStyle = s[1] > 0.8 ? ACC : s[1] > 0.6 ? '#37e0ff' : '#dcebea'; x.lineWidth = 1 + z * 1.6; x.beginPath(); x.moveTo(cx + Math.cos(s[0]) * r, cy + Math.sin(s[0]) * r); x.lineTo(cx + Math.cos(s[0]) * (r + len), cy + Math.sin(s[0]) * (r + len)); x.stroke(); } x.globalAlpha = 1;
+      labSay(big(mph ? kmh * 0.621371 : kmh), `${mph ? 'miles' : 'kilometres'} an hour is how fast you’re moving right now, compared to ${V[1]}. ${V[2]}`); $('labTop').textContent = 'SINCE YOU LOOKED\n' + far(this.d);
+    } },
+  sound: { go: 'LISTEN', mic: true, open() { this.rows = []; this.an = null; this.at = 0; this.hi = 0; $('labTop').textContent = ''; labSay('SOUNDSCAPE', 'See sound as mountains. Talk, whistle, clap, or hold it near a TV or charger to find sounds you can’t hear.'); },
+    async press() { if (!await micOn()) return labSay('NO MIC', 'It needs the microphone to see sound. Nothing is recorded.'); if (Lab.cur !== this) return; this.an = A.ctx.createAnalyser(); this.an.fftSize = 4096; this.an.smoothingTimeConstant = 0.35; Mic.src.connect(this.an); this.b = new Float32Array(2048); $('labGo').hidden = true; labSay('--', 'Make a noise'); },
+    close() { if (this.an) { this.an.disconnect(); this.an = null; } },
+    tick(dt, now, x, w, h) {
+      const N = 56, D = 34;
+      if (this.an && Mic.on && now - this.at > 42) { this.at = now; const b = this.b, hz = A.ctx.sampleRate / 4096; this.an.getFloatFrequencyData(b); const row = []; let top = -200, ti = 0;
+        for (let i = 0; i < N; i++) { const f0 = 90 * Math.pow(150, i / N), f1 = 90 * Math.pow(150, (i + 1) / N); let m = -200; for (let k = Math.floor(f0 / hz); k <= Math.ceil(f1 / hz); k++) m = Math.max(m, b[k]); row.push(clamp((m + 88) / 62, 0, 1)); }
+        for (let k = Math.ceil(70 / hz); k < 15000 / hz; k++) if (b[k] > top) { top = b[k]; ti = k; } this.rows.unshift(row); if (this.rows.length > D) this.rows.pop();
+        const lo = Math.round(17000 / hz), hi = Math.min(2040, Math.round(21500 / hz)), s = Array.from(b.slice(lo, hi)), md = s.slice().sort((p, q) => p - q)[s.length >> 1]; let hk = 0; s.forEach((v, i) => { if (v > s[hk]) hk = i; }); this.hi = s[hk] > md + 24 && s[hk] > -92 ? this.hi + 1 : 0;
+        if (top > -62) { const f = ti * hz, m = 69 + 12 * Math.log2(f / 440); this.quiet = 0; labSay(big(f) + ' HZ', `is the loudest part, close to the note ${noteName(Math.max(0, m))}. Each wave is ${f > 343 ? (mph ? (34300 / f / 2.54).toFixed(1) + ' in' : (34300 / f).toFixed(1) + ' cm') : (mph ? (343 / f * 3.28).toFixed(1) + ' ft' : (343 / f).toFixed(1) + ' m')} long in the air.`); } else if ((this.quiet = (this.quiet || 0) + 1) > 30) labSay('QUIET', 'Make a noise');
+        $('labTop').textContent = this.hi > 8 ? 'HIDDEN SOUND\n' + ((lo + hk) * hz / 1000).toFixed(1) + ' KHZ' : ''; }
+      const base = h * 0.6, far0 = h * 0.2; for (let r = this.rows.length - 1; r >= 0; r--) { const k = r / D, y = lerp(base, far0, Math.pow(k, 0.7)), half = lerp(w * 0.47, w * 0.2, k), up = lerp(h * 0.3, h * 0.07, k), row = this.rows[r]; x.beginPath(); x.moveTo(w / 2 - half, y); for (let i = 0; i < N; i++) x.lineTo(w / 2 - half + (i + 0.5) / N * half * 2, y - row[i] * row[i] * up); x.lineTo(w / 2 + half, y); x.fillStyle = '#05080a'; x.globalAlpha = 0.85; x.fill(); x.strokeStyle = `hsl(${lerp(190, 330, k)} 95% ${lerp(62, 40, k)}%)`; x.globalAlpha = 1 - k * 0.75; x.lineWidth = r ? 1.3 : 2.6; x.stroke(); } x.globalAlpha = 1;
+    } },
+  whisper: { go: 'START LISTENING', mic: true, open() { this.close(); this.st = null; this.log = []; this.lv = []; $('labTop').textContent = ''; $('labIn').hidden = true; labSay('WHISPER', 'Send a secret word to another phone with nothing but sound. No Wi-Fi or Bluetooth. Open WHISPER on both phones.'); },
+    async press() {
+      if (!this.an) { if (!await micOn()) return labSay('NO MIC', 'It needs the microphone to hear the other phone.'); if (Lab.cur !== this) return; this.an = A.ctx.createAnalyser(); this.an.fftSize = 2048; this.an.smoothingTimeConstant = 0; Mic.src.connect(this.an); this.b = new Float32Array(1024); $('labIn').hidden = false; $('labGo').textContent = 'SEND'; return labSay('LISTENING', 'Type a word and tap SEND, or wait for the other phone.'); }
+      const s = $('labIn').value.trim().replace(/[^\x20-\xff]/g, '').slice(0, 15); $('labIn').blur(); if (!s) return labSay(undefined, 'Type a word first.'); if (this.sending) return; const c = A.ctx, seq = this.code(s), t0 = c.currentTime + 0.1, o = c.createOscillator(), g = c.createGain(); g.gain.value = 0; o.connect(g); g.connect(c.destination); let t = t0;
+      const tone = (f, d) => { o.frequency.setValueAtTime(f, t); g.gain.setTargetAtTime(0.5, t, 0.004); g.gain.setTargetAtTime(0, t + d - 0.016, 0.004); t += d; }; tone(1200, 0.22); seq.forEach((q, i) => tone((i % 2 ? 3750 : 1500) + q * 125, 0.12)); o.start(t0); o.stop(t + 0.1);
+      this.sending = { t0, seq, s, end: t }; labSay('SENDING', s); setTimeout(() => { this.sending = null; if (Lab.cur === this) labSay('SENT', `“${s}” just flew through the air as ${seq.length} notes.`); }, (t - c.currentTime + 0.25) * 1000);
+    },
+    code(s) { const q = [s.length]; for (const ch of s) q.push(ch.charCodeAt(0) >> 4, ch.charCodeAt(0) & 15); q.push(q.reduce((a, b, i) => (a + b * (i % 7 + 1)) % 16, 5)); return q; },
+    close() { if (this.an) { this.an.disconnect(); this.an = null; } $('labIn').hidden = true; },
+    hear(now) {                                                 // notes swap between a low and a high set, so every change marks a new one
+      this.an.getFloatFrequencyData(this.b); const hz = A.ctx.sampleRate / 2048, b = this.b; let k = 0, av = 0, n = 0; for (let i = Math.round(1080 / hz); i < 5720 / hz; i++) { if (!k || b[i] > b[k]) k = i; av += b[i]; n++; }
+      const loud = b[k] > av / n + 20 && b[k] > -85, d = b[k-1] - 2 * b[k] + b[k+1], f = (k + (d ? clamp(0.5 * (b[k-1] - b[k+1]) / d, -0.5, 0.5) : 0)) * hz; this.lv.push(loud ? f : 0); if (this.lv.length > 90) this.lv.shift(); if (this.sending) { this.st = null; return; }
+      if (loud && Math.abs(f - 1200) < 45) { this.mark = (this.mark || 0) + 1; if (this.mark > 4) this.st = { out: [], v: {}, n: 0, t: now }; return; } this.mark = 0;
+      const s = this.st; if (!s) return; if (now - s.t > 700) { this.st = null; if (s.out.length > 2) labSay('LOST IT', 'I heard part of a message. Move closer and send it again.'); return; } if (!loud) { if (s.need && s.out.length === s.need - 1 && s.n > 1) this.take(s); return; }
+      const hi = f > 3560, q = Math.round((f - (hi ? 3750 : 1500)) / 125); if (q < 0 || q > 15) return; const want = s.out.length % 2 === 1;   // a change within 70 ms is only the last note echoing
+      if (hi === want) { s.v[q] = (s.v[q] || 0) + 1; if (!s.n) s.from = now; s.n++; s.t = now; } else if (s.n > 1 && now - s.from > 70) { this.take(s); if (this.st) { s.v = { [q]: 1 }; s.n = 1; s.t = s.from = now; } }
+    },
+    take(s) { s.out.push(+Object.entries(s.v).sort((a, b) => b[1] - a[1])[0][0]); s.v = {}; s.n = 0; if (s.out.length === 1) { if (!s.out[0]) { this.st = null; return; } s.need = s.out[0] * 2 + 2; labSay('INCOMING', ''); }
+      let w = ''; for (let i = 1; i + 1 < s.out.length && w.length < s.out[0]; i += 2) w += String.fromCharCode(s.out[i] * 16 + s.out[i+1]); if (w) labSay(undefined, w);
+      if (s.out.length === s.need) { this.st = null; const ok = this.code(w).pop() === s.out[s.out.length-1]; this.last = ok ? w : null; labSay(ok ? w : 'GARBLED', ok ? 'arrived through the air, as sound.' : 'The room got in the way. Try again, a little closer.'); if (ok) { bell(74, 0.25); bell(81, 0.25, 0.12); pulse = 0.4; } } },
+    tick(dt, now, x, w, h) { if (this.an && Mic.on) this.hear(now); const mid = h * 0.38, n = 90; x.lineCap = 'round'; for (let i = 0; i < n; i++) { const f = this.lv[this.lv.length - n + i], px = (i + 0.5) / n * w; if (f) { const py = lerp(h * 0.54, h * 0.18, (f - 1100) / 4600); x.fillStyle = f > 3560 ? '#ff8a2b' : '#37e0ff'; x.globalAlpha = 0.2; x.beginPath(); x.arc(px, py, 9, 0, 7); x.fill(); x.globalAlpha = 1; x.beginPath(); x.arc(px, py, 3.5, 0, 7); x.fill(); } else { x.fillStyle = '#24414b'; x.fillRect(px - 1, mid - 1, 2, 2); } } x.globalAlpha = 1; } }
 };
-function labOpen(k) { const L = Lab.cur = LABS[k]; $('labMenu').hidden = true; $('labStage').hidden = false; $('labGo').hidden = !L.go; $('labGo').textContent = L.go; resize(); L.open(); }
-function labClose() { Lab.cur = null; $('labStage').hidden = true; $('labMenu').hidden = false; micOff(); }
+function labOpen(k) { $('labIn').hidden = true; const L = Lab.cur = LABS[k]; $('labMenu').hidden = true; $('labStage').hidden = false; $('labGo').hidden = !L.go; $('labGo').textContent = L.go; resize(); L.open(); }
+function labClose() { if (Lab.cur && Lab.cur.close) Lab.cur.close(); Lab.cur = null; $('labStage').hidden = true; $('labMenu').hidden = false; micOff(); }
 for (const c of document.querySelectorAll('.card')) c.addEventListener('click', () => labOpen(c.dataset.lab));
+$('labIn').addEventListener('keydown', e => { if (e.key === 'Enter') Lab.cur && Lab.cur.press(); });
 $('labBack').addEventListener('click', labClose); $('labGo').addEventListener('click', () => Lab.cur && Lab.cur.press());
 function drawLab(dt, now) { const v = views.cLab; if (!Lab.cur || !v.w) return; v.x.globalAlpha = 1; v.x.clearRect(0, 0, v.w, v.h); Lab.cur.tick(dt, now, v.x, v.w, v.h); }
 
@@ -2264,7 +2393,7 @@ $('idBtn').addEventListener('click', idOpen);
    ============================================================ */
 const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 let androidPrompt = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); androidPrompt = e; });
-$('install').hidden = standalone;
+$('install').hidden = standalone; document.body.classList.toggle('standalone', standalone);
 $('install').addEventListener('click', () => {
   if (androidPrompt) { androidPrompt.prompt(); androidPrompt = null; return; }
   const ua = navigator.userAgent, ios = /iPhone|iPad/.test(ua), safari = /Version\/[\d.]+.*Safari/.test(ua) || /CriOS|FxiOS|EdgiOS/.test(ua);
